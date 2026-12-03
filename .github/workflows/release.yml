@@ -74,3 +74,21 @@ jobs:
           releaseBodyPath: release-notes.md
           releaseDraft: false
           prerelease: ${{ startsWith(needs.version.outputs.version, '0.') }}
+
+  announce:
+    name: Tell Telegram
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send screenshots, links and the PDF guide
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then
+            echo "Telegram secrets are not set; skipping."
+            exit 0
+          fi
+          bash scripts/telegram-announce.sh
