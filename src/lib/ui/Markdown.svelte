@@ -11,8 +11,10 @@
       (_m, target: string, label?: string) =>
         `<a href="#" class="wikilink" data-target="${escape(target.trim())}">${escape((label ?? target).trim())}</a>`,
     );
-    const withoutFrontmatter = linked.replace(/^---\n[\s\S]*?\n---\n/, "");
-    return marked.parse(withoutFrontmatter, { async: false });
+    const clean = linked
+      .replace(/^---\n[\s\S]*?\n---\n/, "") // frontmatter
+      .replace(/%%[\s\S]*?%%/g, ""); // Obsidian comments, like the index markers
+    return marked.parse(clean, { async: false });
   }
 
   function escape(s: string) {

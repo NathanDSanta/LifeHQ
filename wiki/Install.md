@@ -1,0 +1,40 @@
+# Install LifeHQ
+
+Download LifeHQ from the [Releases page](https://github.com/NathanDSanta/LifeHQ/releases/latest). Pick the file for your system from the **Assets** list.
+
+## Windows 10 and 11
+
+1. Download `LifeHQ_x.y.z_x64-setup.exe`.
+2. Double-click it. If Windows SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed yet).
+3. Click through the installer. LifeHQ appears in the Start menu.
+
+Prefer an MSI for managed installs? Use `LifeHQ_x.y.z_x64_en-US.msi` instead.
+
+## CachyOS, Manjaro and other Arch-based systems
+
+The AppImage works on any Arch-based system.
+
+1. Download `LifeHQ_x.y.z_amd64.AppImage`.
+2. Make sure FUSE 2 is installed (AppImages need it):
+   ```sh
+   sudo pacman -S --needed fuse2 webkit2gtk-4.1
+   ```
+3. Make it runnable and start it:
+   ```sh
+   chmod +x LifeHQ_*.AppImage
+   ./LifeHQ_*.AppImage
+   ```
+
+To get a menu entry, move the AppImage to `~/Applications` and use a tool such as _Gear Lever_ or _AppImageLauncher_, or add a `.desktop` file (see [Desktop companion](Desktop-companion) for a niri example).
+
+## Debian, Ubuntu, Fedora
+
+Use `LifeHQ_x.y.z_amd64.deb` (Debian/Ubuntu: `sudo apt install ./LifeHQ_*.deb`) or `LifeHQ-x.y.z-1.x86_64.rpm` (Fedora: `sudo dnf install ./LifeHQ-*.rpm`).
+
+## First launch
+
+LifeHQ creates a vault folder at `Documents/LifeHQ` with a few welcome notes. You can pick a different folder (for example your existing Obsidian vault) in **Settings → Vault**. Continue with [First steps](First-steps).
+
+## Updating
+
+Download the new version and install it over the old one. Your notes live in your vault folder, so they are never touched by an update.

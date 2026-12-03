@@ -13,3 +13,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Folder index toggle: turn any folder into a hub with a plain `Index.md`.
 - Tasks from `- [ ]` checkboxes anywhere in the vault.
 - CI for develop and a release workflow for main.
+- Normal mode: sidebar, diary, notes, tasks, music and settings pages.
+- Editable widget dashboard: move, resize, add and remove widgets; choose rows and columns.
+- Music: local files and YouTube Music (your own account) with shared controls.
+- 3D hub: isometric rooms (Starter room, Spaceship bridge, Mountain shelter, Gamer bedroom), skins (Neon, Cozy, Retro terminal, Sakura), capsule character and pet, keyboard/mouse/controller, roaming and seats, console pop-ups per furniture.
+- Your own rooms, characters and pets from Blender (`.glb` with `lifehq` custom properties).
+- Desktop companion window.
+- Website, guides (wiki) and a Blender example script.

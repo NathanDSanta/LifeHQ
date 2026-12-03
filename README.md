@@ -11,6 +11,8 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
   <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
 </p>
 
+<p align="center"><img src="website/img/hub-shelter.webp" width="720" alt="The 3D hub: a mountain shelter with a campfire"></p>
+
 ## What it does
 
 - **Plain files.** Every note is a Markdown file in a folder you choose. Obsidian opens it too.
