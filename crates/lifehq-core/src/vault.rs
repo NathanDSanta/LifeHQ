@@ -75,6 +75,19 @@ impl Vault {
         Ok(fs::write(path, content)?)
     }
 
+    pub fn read_bytes(&self, rel: &str) -> Result<Vec<u8>> {
+        Ok(fs::read(self.resolve(rel)?)?)
+    }
+
+    /// Like [`Vault::write`], for binary files such as 3D models.
+    pub fn write_bytes(&self, rel: &str, bytes: &[u8]) -> Result<()> {
+        let path = self.resolve(rel)?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        Ok(fs::write(path, bytes)?)
+    }
+
     pub fn remove(&self, rel: &str) -> Result<()> {
         let path = self.resolve(rel)?;
         if path == self.root {
@@ -141,6 +154,18 @@ mod tests {
         assert!(vault.read("../secret").is_err());
         assert!(vault.write("/etc/passwd", "").is_err());
         assert!(vault.remove("").is_err());
+    }
+
+    #[test]
+    fn binary_files_round_trip() {
+        let (_dir, vault) = temp_vault();
+        vault
+            .write_bytes(".lifehq/maps/room.glb", &[0, 159, 146, 150])
+            .unwrap();
+        assert_eq!(
+            vault.read_bytes(".lifehq/maps/room.glb").unwrap(),
+            [0, 159, 146, 150]
+        );
     }
 
     #[test]

@@ -18,6 +18,15 @@ export class TauriStore implements FileStore {
   exists(path: string): Promise<boolean> {
     return invoke("vault_exists", { path });
   }
+  async readBytes(path: string): Promise<Uint8Array> {
+    return new Uint8Array(await invoke<ArrayBuffer>("vault_read_bytes", { path }));
+  }
+  writeBytes(path: string, bytes: Uint8Array): Promise<void> {
+    // Sent as the raw request body, so large models are not turned into JSON.
+    return invoke("vault_write_bytes", bytes, {
+      headers: { "x-vault-path": encodeURIComponent(path) },
+    });
+  }
 }
 
 export function isTauri(): boolean {

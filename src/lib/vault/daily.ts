@@ -36,8 +36,7 @@ export function dailyPath(date: Date): string {
 }
 
 export function dailyTemplate(date: Date): string {
-  const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
-  return `---\ntype: daily\ndate: ${isoDate(date)}\n---\n# ${weekday}, ${isoDate(date)}\n\n`;
+  return `---\ntype: daily\ndate: ${isoDate(date)}\n---\n`;
 }
 
 /**

@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use lifehq_core::{find_audio_files, AudioFile, Entry, Vault};
+use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager, State};
 
 use crate::{settings, AppState};
@@ -53,6 +54,50 @@ pub fn vault_remove(state: State<AppState>, path: String) -> CmdResult<()> {
 #[tauri::command]
 pub fn vault_exists(state: State<AppState>, path: String) -> CmdResult<bool> {
     with_vault(&state, |v| v.exists(&path))
+}
+
+/// Sends a binary file back as raw bytes (an ArrayBuffer in the UI).
+#[tauri::command]
+pub fn vault_read_bytes(state: State<AppState>, path: String) -> CmdResult<Response> {
+    with_vault(&state, |v| v.read_bytes(&path)).map(Response::new)
+}
+
+/// Receives a binary file as the raw request body; its vault path is in a header.
+#[tauri::command]
+pub fn vault_write_bytes(state: State<AppState>, request: Request) -> CmdResult<()> {
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err("expected raw bytes".into());
+    };
+    let path = request
+        .headers()
+        .get("x-vault-path")
+        .and_then(|v| v.to_str().ok())
+        .map(decode_path)
+        .ok_or("missing x-vault-path header")?;
+    with_vault(&state, |v| v.write_bytes(&path, bytes))
+}
+
+/// Undoes the UI's encodeURIComponent (headers must be ASCII).
+fn decode_path(encoded: &str) -> String {
+    let bytes = encoded.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = bytes
+            .get(i + 1..i + 3)
+            .and_then(|h| std::str::from_utf8(h).ok());
+        match (bytes[i], hex.and_then(|h| u8::from_str_radix(h, 16).ok())) {
+            (b'%', Some(byte)) => {
+                out.push(byte);
+                i += 3;
+            }
+            (b, _) => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// Lists audio files in a folder and lets the UI play them through the asset protocol.
