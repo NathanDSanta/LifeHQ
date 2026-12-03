@@ -54,10 +54,9 @@
 </section>
 
 <style>
+  /* Full width so the scrollbar sits at the window edge; the padding centres a 46rem column. */
   .tasks {
-    max-width: 46rem;
-    margin: 0 auto;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem max(2rem, calc((100% - 46rem) / 2));
     overflow: auto;
     height: 100%;
   }

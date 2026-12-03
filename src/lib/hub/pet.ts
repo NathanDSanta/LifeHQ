@@ -6,7 +6,7 @@ import {
   ConeGeometry,
   type Object3D,
 } from "three";
-import { distance, stepTowards, type Vec2 } from "./movement";
+import { distance, freeSpotNear, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
 
 /** A small pet that follows the character around. A Blender model can replace it. */
 export class Pet {
@@ -24,12 +24,17 @@ export class Pet {
     this.root.add(model);
   }
 
-  /** Stays about a metre from its owner, hopping while it moves. */
-  update(dt: number, time: number, owner: Vec2) {
+  /** Puts the pet on a free spot next to its owner, never inside furniture. */
+  placeNear(owner: Vec2, floor: Box2, solids: Box2[]) {
+    this.pos = freeSpotNear(owner, floor, solids);
+  }
+
+  /** Stays about a metre from its owner, hopping while it moves, and walks around furniture. */
+  update(dt: number, time: number, owner: Vec2, floor: Box2, solids: Box2[]) {
     const goal = { x: owner.x + 0.8, z: owner.z + 0.6 };
     const moving = distance(this.pos, goal) > 0.4;
     if (moving) {
-      const next = stepTowards(this.pos, goal, 2.4 * dt);
+      const next = resolveMove(this.pos, stepTowards(this.pos, goal, 2.4 * dt), floor, solids);
       this.root.rotation.y = Math.atan2(next.x - this.pos.x, next.z - this.pos.z);
       this.pos = next;
     }
