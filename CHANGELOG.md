@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-03
+
 ### Added
 
 - Project skeleton: Tauri 2 desktop shell, Svelte UI, `lifehq-core` Rust crate.
@@ -20,3 +22,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Your own rooms, characters and pets from Blender (`.glb` with `lifehq` custom properties).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
+
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0
