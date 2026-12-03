@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "youtube-music",
+  "description": "The YouTube Music window may only report what is playing.",
+  "windows": ["youtube"],
+  "remote": { "urls": ["https://music.youtube.com/*"] },
+  "permissions": ["core:event:allow-emit"]
+}
