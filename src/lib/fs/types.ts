@@ -12,4 +12,7 @@ export interface FileStore {
   write(path: string, content: string): Promise<void>;
   remove(path: string): Promise<void>;
   exists(path: string): Promise<boolean>;
+  /** Binary files, such as 3D models (.glb). */
+  readBytes(path: string): Promise<Uint8Array>;
+  writeBytes(path: string, bytes: Uint8Array): Promise<void>;
 }

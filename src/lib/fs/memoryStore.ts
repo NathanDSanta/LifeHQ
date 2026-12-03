@@ -4,6 +4,7 @@ import { baseName, joinPath } from "./path";
 /** Keeps the vault in memory. Used in the browser preview and in tests. */
 export class MemoryStore implements FileStore {
   private files = new Map<string, string>();
+  private binaries = new Map<string, Uint8Array>();
 
   constructor(seed: Record<string, string> = {}) {
     for (const [path, content] of Object.entries(seed)) this.files.set(joinPath(path), content);
@@ -37,6 +38,17 @@ export class MemoryStore implements FileStore {
     for (const key of [...this.files.keys()]) {
       if (key === target || key.startsWith(target + "/")) this.files.delete(key);
     }
+  }
+
+  async readBytes(path: string): Promise<Uint8Array> {
+    const bytes = this.binaries.get(joinPath(path));
+    if (!bytes) throw new Error(`Not found: ${path}`);
+    return bytes;
+  }
+
+  async writeBytes(path: string, bytes: Uint8Array): Promise<void> {
+    this.binaries.set(joinPath(path), bytes);
+    this.files.set(joinPath(path), ""); // so list() and exists() see it
   }
 
   async exists(path: string): Promise<boolean> {

@@ -36,6 +36,8 @@ pub fn run() {
             commands::vault_write,
             commands::vault_remove,
             commands::vault_exists,
+            commands::vault_read_bytes,
+            commands::vault_write_bytes,
             commands::music_scan,
             windows::companion_open,
             windows::companion_close,
