@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LifeHQ: your life's headquarters</title>
+    <meta
+      name="description"
+      content="A diary, notes, tasks and music in plain Markdown files, with a widget dashboard and a cozy isometric 3D hub. For Linux and Windows."
+    />
+    <link rel="icon" href="img/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#"><img src="img/logo.svg" alt="" width="32" height="32" />LifeHQ</a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#hub">3D hub</a>
+        <a href="#start">Get started</a>
+        <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
+        <a class="button small" href="https://github.com/NathanDSanta/LifeHQ/releases/latest"
+          >Download</a
+        >
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Free and open source · Linux and Windows</p>
+        <h1>Your life's <span class="grad">headquarters</span>.</h1>
+        <p class="lead">
+          A diary, notes, tasks and music, kept as plain Markdown files you own. Use it as a calm
+          dashboard, or walk around a cozy 3D room where every piece of furniture opens a feature.
+        </p>
+        <div class="cta">
+          <a class="button" href="https://github.com/NathanDSanta/LifeHQ/releases/latest"
+            >Download LifeHQ</a
+          >
+          <a class="button ghost" href="https://github.com/NathanDSanta/LifeHQ/wiki/First-steps"
+            >Read the 5-minute guide</a
+          >
+        </div>
+      </div>
+      <figure class="hero-shot">
+        <img
+          src="img/hub-shelter.webp"
+          alt="The LifeHQ 3D hub: a log shelter in the mountains with a campfire"
+        />
+      </figure>
+    </section>
+
+    <section id="features" class="section">
+      <h2>Everything in one calm place</h2>
+      <p class="sub">The normal mode is a fast, simple app. Nothing to set up.</p>
+      <div class="split">
+        <img
+          src="img/dashboard.webp"
+          alt="The LifeHQ dashboard with clock, diary, tasks, calendar, music and notes widgets"
+        />
+        <ul class="features">
+          <li>
+            <b>Widget dashboard.</b> Move and resize widgets on a grid. Choose how many rows and
+            columns; it always fills your window.
+          </li>
+          <li>
+            <b>Diary with real time stamps.</b> Press <kbd>Ctrl</kbd>+<kbd>T</kbd> as you start
+            writing and the time is stamped, even if the entry takes ten minutes.
+          </li>
+          <li>
+            <b>Linked notes.</b> Type <code>[[</code> to link notes. Every note shows what links to
+            it.
+          </li>
+          <li>
+            <b>Folder hubs.</b> Switch on an index for any folder and it gets an
+            <code>Index.md</code> that lists its contents and stays up to date.
+          </li>
+          <li>
+            <b>Tasks everywhere.</b> Write <code>- [ ]</code> in any note; LifeHQ gathers them all.
+          </li>
+          <li>
+            <b>Plain files.</b> Your vault is a normal folder of Markdown. Obsidian opens it too.
+          </li>
+        </ul>
+      </div>
+      <div class="split reverse">
+        <img
+          src="img/dashboard-edit.webp"
+          alt="Editing the dashboard: dashed grid cells, drag handles and resize corners"
+        />
+        <div>
+          <h3>Make the dashboard yours</h3>
+          <p>
+            Click <b>Edit</b>, drag a widget by its title, pull its corner to resize, and set the
+            number of rows and columns. A teal outline shows where it lands; red means it would
+            overlap. Your layout is saved in your vault, so it follows you between computers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="hub" class="section dark">
+      <h2>Or walk into your HQ</h2>
+      <p class="sub">
+        The 3D hub is the same app as a little game. Same notes, same tasks, more fun.
+      </p>
+      <div class="gallery">
+        <figure>
+          <img src="img/hub-starter.webp" alt="Starter room" />
+          <figcaption>Starter room</figcaption>
+        </figure>
+        <figure>
+          <img src="img/hub-spaceship.webp" alt="Spaceship bridge" />
+          <figcaption>Spaceship bridge</figcaption>
+        </figure>
+        <figure>
+          <img src="img/hub-shelter.webp" alt="Mountain shelter" />
+          <figcaption>Mountain shelter</figcaption>
+        </figure>
+        <figure>
+          <img src="img/hub-bedroom.webp" alt="Gamer bedroom" />
+          <figcaption>Gamer bedroom</figcaption>
+        </figure>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>Furniture is the menu</h3>
+          <p>
+            Click the desk to write in your diary, the board for tasks, the speaker for music. Each
+            opens a small console.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Keyboard, mouse or controller</h3>
+          <p>
+            Click to walk, use WASD or a gamepad stick, press E or A to use things. Sit on the sofa
+            and stay there.
+          </p>
+        </div>
+        <div class="card">
+          <h3>It lives on when you look away</h3>
+          <p>
+            When the window loses focus your character roams on its own, unless it's sitting. A pet
+            follows it around.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Skins and your own rooms</h3>
+          <p>
+            Four skins, four rooms, and any room, character or pet you model in Blender, tagged with
+            one custom property.
+          </p>
+        </div>
+      </div>
+      <figure class="wide">
+        <img
+          src="img/hub-console.webp"
+          alt="A console pop-up over the 3D room, adding a diary entry"
+        />
+        <figcaption>Writing a diary entry from the desk console.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section">
+      <div class="split">
+        <div>
+          <h2>Music that reacts</h2>
+          <p>
+            Play your local files, or open YouTube Music with your own account (Premium included: no
+            ads, your playlists). Speakers, jukeboxes and RGB towers in the hub pulse while music
+            plays.
+          </p>
+          <h2>A companion on your desktop</h2>
+          <p>
+            Your character and pet can wander along the bottom of your screen while you work, in a
+            small transparent window. Works on Windows and on Wayland compositors like niri.
+          </p>
+        </div>
+        <img src="img/diary.webp" alt="The diary page with time-stamped entries" />
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <h2>Get started in three steps</h2>
+      <ol class="steps">
+        <li>
+          <span>1</span>
+          <h3>Download</h3>
+          <p>
+            From the
+            <a href="https://github.com/NathanDSanta/LifeHQ/releases/latest">Releases page</a>: the
+            <code>.exe</code> for Windows, the <code>.AppImage</code> for CachyOS, Manjaro and other
+            Linux.
+          </p>
+        </li>
+        <li>
+          <span>2</span>
+          <h3>Open it</h3>
+          <p>
+            LifeHQ creates a vault folder with a few welcome notes. Or pick your existing Obsidian
+            vault in Settings.
+          </p>
+        </li>
+        <li>
+          <span>3</span>
+          <h3>Write</h3>
+          <p>Open the Diary, press <kbd>Ctrl</kbd>+<kbd>T</kbd>, and write. Then try the 3D hub.</p>
+        </li>
+      </ol>
+      <p class="center">
+        Step-by-step help for every system is in the
+        <a href="https://github.com/NathanDSanta/LifeHQ/wiki/Install">install guide</a>.
+      </p>
+    </section>
+
+    <footer>
+      <img src="img/logo.svg" alt="" width="28" height="28" />
+      <span>LifeHQ is free software under the MIT license.</span>
+      <a href="https://github.com/NathanDSanta/LifeHQ">Source</a>
+      <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
+      <a href="https://github.com/NathanDSanta/LifeHQ/releases">Releases</a>
+    </footer>
+  </body>
+</html>
