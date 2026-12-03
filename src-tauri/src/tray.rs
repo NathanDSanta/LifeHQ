@@ -21,7 +21,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     tray.on_menu_event(|app, event| match event.id.as_ref() {
         "open" => windows::show_main(app),
         "companion" => {
-            let _ = windows::companion_open(app.clone());
+            // Opening a window must run off the event loop, or it deadlocks on Windows.
+            tauri::async_runtime::spawn(windows::companion_open(app.clone()));
         }
         "quit" => app.exit(0),
         _ => {}
