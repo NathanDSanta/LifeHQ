@@ -1,12 +1,120 @@
+/* Design tokens. Everything else uses these variables. */
 :root {
   color-scheme: dark;
-  --bg: #0f1226;
+  --bg: #0e1124;
+  --panel: #161a33;
+  --panel-2: #1d2240;
+  --line: #2a3057;
   --text: #e8e6f0;
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --muted: #9aa0c3;
+  --accent: #8b7bff;
+  --accent-2: #4fd1c5;
+  --warm: #ffb347;
+  --danger: #ff6b81;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  /* Motion tokens from the design doc. */
+  --instant: 80ms;
+  --quick: 160ms;
+  --move: 240ms cubic-bezier(0.2, 0.8, 0.2, 1.1);
+  --font: Inter, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  font-family: var(--font);
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --panel: #ffffff;
+  --panel-2: #f0eee8;
+  --line: #dedbd2;
+  --text: #1d1d2b;
+  --muted: #6b6b80;
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --instant: 0ms;
+    --quick: 0ms;
+    --move: 0ms;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 html,
 body {
   margin: 0;
+  height: 100%;
   background: var(--bg);
   color: var(--text);
+}
+
+body.transparent {
+  background: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  transition:
+    background var(--instant),
+    transform var(--instant),
+    border-color var(--instant);
+}
+button:hover {
+  border-color: var(--accent);
+}
+button:active {
+  transform: scale(0.97);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+a {
+  color: var(--accent-2);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
