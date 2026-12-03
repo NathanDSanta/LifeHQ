@@ -21,8 +21,13 @@ jobs:
             echo "::error::TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID secret is missing"
             exit 1
           fi
-          curl -sf "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+          response=$(curl -s "https://api.telegram.org/bot${TOKEN}/sendMessage" \
             --form-string chat_id="${CHAT}" \
             --form-string text="$(cat reports/telegram.md)" \
-            --form-string disable_web_page_preview=true > /dev/null
+            --form-string disable_web_page_preview=true)
+          if ! echo "$response" | grep -q '"ok":true'; then
+            # Telegram's own explanation, e.g. "Unauthorized" or "chat not found".
+            echo "::error::Telegram refused: $(echo "$response" | jq -r .description)"
+            exit 1
+          fi
           echo "Sent."
