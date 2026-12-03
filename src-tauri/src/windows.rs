@@ -62,10 +62,11 @@ fn move_to_bottom_right(window: &WebviewWindow) {
     let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.outer_size()) else {
         return;
     };
-    let area = monitor.size();
+    // The work area leaves out the taskbar or panel, so the companion never sits on it.
+    let area = monitor.work_area();
     let margin = 48;
-    let x = area.width.saturating_sub(size.width + margin) as i32;
-    let y = area.height.saturating_sub(size.height + margin) as i32;
+    let x = area.position.x + area.size.width.saturating_sub(size.width + margin) as i32;
+    let y = area.position.y + area.size.height.saturating_sub(size.height + margin) as i32;
     let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
