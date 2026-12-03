@@ -1,6 +1,6 @@
 import { Group, Mesh } from "three";
 import { nextMode } from "./controlMode";
-import { approachPoint, resolveMove, screenToFloor, stepTowards } from "./movement";
+import { approachPoint, freeSpotNear, resolveMove, screenToFloor, stepTowards } from "./movement";
 import { findFloor, findInteractables, findSolids, interactableFor } from "./tags";
 
 describe("control mode", () => {
@@ -38,6 +38,12 @@ describe("movement", () => {
 
   it("walks up to the nearest side of furniture", () => {
     expect(approachPoint({ x: -3, z: 0 }, sofa, 0.5)).toEqual({ x: 0.5, z: 0 });
+  });
+
+  it("puts the pet beside its owner, never inside furniture", () => {
+    const spot = freeSpotNear({ x: 0.5, z: -0.5 }, floor, [sofa]);
+    expect(spot.x).toBeCloseTo(-0.3);
+    expect(spot.z).toBeCloseTo(0.1);
   });
 
   it("maps screen-up to the far corner of the room", () => {

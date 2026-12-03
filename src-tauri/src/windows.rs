@@ -28,8 +28,9 @@ pub fn show_main(app: &AppHandle) {
 }
 
 /// A transparent, always-on-top window where the character and pets live on the desktop.
+/// Commands that create windows must be async: a sync one deadlocks on Windows.
 #[tauri::command]
-pub fn companion_open(app: AppHandle) -> Result<(), String> {
+pub async fn companion_open(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(COMPANION) {
         return window.show().map_err(|e| e.to_string());
     }
@@ -71,7 +72,7 @@ fn move_to_bottom_right(window: &WebviewWindow) {
 /// Opens music.youtube.com in its own window. You sign in there once with your own
 /// Google account, so YouTube Premium (no ads, background play) works as usual.
 #[tauri::command]
-pub fn youtube_open(app: AppHandle) -> Result<(), String> {
+pub async fn youtube_open(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(YOUTUBE) {
         window.show().map_err(|e| e.to_string())?;
         return window.set_focus().map_err(|e| e.to_string());

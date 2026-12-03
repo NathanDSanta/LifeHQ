@@ -52,6 +52,25 @@ export function resolveMove(from: Vec2, to: Vec2, floor: Box2, solids: Box2[]): 
   return from;
 }
 
+/** The first spot around `centre` that is on the floor and outside furniture. */
+export function freeSpotNear(centre: Vec2, floor: Box2, solids: Box2[]): Vec2 {
+  const offsets = [
+    [0.8, 0.6],
+    [-0.8, 0.6],
+    [0.8, -0.6],
+    [-0.8, -0.6],
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+  ];
+  for (const [dx, dz] of offsets) {
+    const spot = clampTo({ x: centre.x + dx, z: centre.z + dz }, floor);
+    if (!solids.some((s) => inside(spot, s))) return spot;
+  }
+  return centre;
+}
+
 /** The point just in front of a piece of furniture that is closest to the character. */
 export function approachPoint(from: Vec2, box: Box2, gap: number): Vec2 {
   return clampTo(from, grow(box, gap));

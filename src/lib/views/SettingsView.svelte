@@ -151,10 +151,9 @@
 </section>
 
 <style>
+  /* Full width so the scrollbar sits at the window edge; the padding centres a 44rem column. */
   .settings {
-    max-width: 44rem;
-    margin: 0 auto;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem max(2rem, calc((100% - 44rem) / 2));
     display: flex;
     flex-direction: column;
     gap: 1rem;

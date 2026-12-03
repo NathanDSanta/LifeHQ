@@ -34,7 +34,7 @@ export class CompanionScene {
     this.last = now;
     this.wander(dt);
     this.character.update(dt, now, AREA, []);
-    this.pet.update(dt, now, this.character.pos);
+    this.pet.update(dt, now, this.character.pos, AREA, []);
     this.stage.render();
   };
 

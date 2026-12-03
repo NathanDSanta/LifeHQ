@@ -64,7 +64,7 @@ export class HubEngine {
     this.character.target = null;
     this.character.pos = { x: -0.5, z: 0.3 };
     this.character.root.rotation.y = Math.PI / 4; // face the camera
-    this.pet.pos = { x: 0.4, z: 1 };
+    this.pet.placeNear(this.character.pos, this.room.floor, this.room.solids);
     this.setMode(this.mode === "seated" ? "player" : this.mode);
   }
 
@@ -105,7 +105,7 @@ export class HubEngine {
     this.readInput(room);
     if (this.mode === "roaming") this.roamer.update(dt, this.character, room);
     this.character.update(dt, now, room.floor, room.solids);
-    this.pet.update(dt, now, this.character.pos);
+    this.pet.update(dt, now, this.character.pos, room.floor, room.solids);
     this.arriveAtPending(room);
     room.update(now);
     room.pulse(this.cb.musicLevel());
