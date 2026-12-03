@@ -1,0 +1,12 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1226;
+  --text: #e8e6f0;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}

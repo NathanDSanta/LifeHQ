@@ -1,0 +1,13 @@
+[package]
+name = "lifehq-core"
+description = "Vault file access for LifeHQ, kept free of any UI code so it is easy to test."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,151 @@
+use std::fs;
+use std::path::{Component, Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::{Error, Result};
+
+/// A file or folder, with its path relative to the vault root using `/`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Entry {
+    pub path: String,
+    pub name: String,
+    pub is_dir: bool,
+}
+
+/// The vault folder. All operations take paths relative to its root.
+#[derive(Debug, Clone)]
+pub struct Vault {
+    root: PathBuf,
+}
+
+impl Vault {
+    pub fn new(root: impl Into<PathBuf>) -> Self {
+        Self { root: root.into() }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// Turns a relative vault path into a real path, refusing `..` and absolute paths.
+    pub fn resolve(&self, rel: &str) -> Result<PathBuf> {
+        let mut out = self.root.clone();
+        for part in Path::new(rel).components() {
+            match part {
+                Component::Normal(p) => out.push(p),
+                Component::CurDir => {}
+                _ => return Err(Error::OutsideVault(rel.to_string())),
+            }
+        }
+        Ok(out)
+    }
+
+    /// Children of a folder: folders first, then files, each sorted by name.
+    pub fn list(&self, dir: &str) -> Result<Vec<Entry>> {
+        let path = self.resolve(dir)?;
+        if !path.exists() {
+            return Ok(Vec::new());
+        }
+        let mut entries = Vec::new();
+        for item in fs::read_dir(path)? {
+            let item = item?;
+            let name = item.file_name().to_string_lossy().into_owned();
+            entries.push(Entry {
+                path: join(dir, &name),
+                name,
+                is_dir: item.file_type()?.is_dir(),
+            });
+        }
+        entries.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name)));
+        Ok(entries)
+    }
+
+    pub fn read(&self, rel: &str) -> Result<String> {
+        Ok(fs::read_to_string(self.resolve(rel)?)?)
+    }
+
+    /// Writes a file, creating any missing parent folders.
+    pub fn write(&self, rel: &str, content: &str) -> Result<()> {
+        let path = self.resolve(rel)?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        Ok(fs::write(path, content)?)
+    }
+
+    pub fn remove(&self, rel: &str) -> Result<()> {
+        let path = self.resolve(rel)?;
+        if path == self.root {
+            return Err(Error::OutsideVault(rel.to_string()));
+        }
+        if path.is_dir() {
+            fs::remove_dir_all(path)?;
+        } else if path.exists() {
+            fs::remove_file(path)?;
+        }
+        Ok(())
+    }
+
+    pub fn exists(&self, rel: &str) -> Result<bool> {
+        Ok(self.resolve(rel)?.exists())
+    }
+}
+
+fn join(dir: &str, name: &str) -> String {
+    let dir = dir.trim_matches('/');
+    if dir.is_empty() {
+        name.to_string()
+    } else {
+        format!("{dir}/{name}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_vault() -> (tempfile::TempDir, Vault) {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Vault::new(dir.path());
+        (dir, vault)
+    }
+
+    #[test]
+    fn writes_into_new_folders_and_reads_back() {
+        let (_dir, vault) = temp_vault();
+        vault.write("Diary/2026/a.md", "hello").unwrap();
+        assert_eq!(vault.read("Diary/2026/a.md").unwrap(), "hello");
+        assert!(vault.exists("Diary/2026").unwrap());
+    }
+
+    #[test]
+    fn lists_folders_first_with_relative_paths() {
+        let (_dir, vault) = temp_vault();
+        vault.write("b.md", "").unwrap();
+        vault.write("A/x.md", "").unwrap();
+        let names: Vec<_> = vault
+            .list("")
+            .unwrap()
+            .into_iter()
+            .map(|e| e.path)
+            .collect();
+        assert_eq!(names, ["A", "b.md"]);
+        assert_eq!(vault.list("A").unwrap()[0].path, "A/x.md");
+    }
+
+    #[test]
+    fn refuses_paths_that_escape_the_vault() {
+        let (_dir, vault) = temp_vault();
+        assert!(vault.read("../secret").is_err());
+        assert!(vault.write("/etc/passwd", "").is_err());
+        assert!(vault.remove("").is_err());
+    }
+
+    #[test]
+    fn missing_folder_lists_as_empty() {
+        let (_dir, vault) = temp_vault();
+        assert!(vault.list("Nope").unwrap().is_empty());
+    }
+}
