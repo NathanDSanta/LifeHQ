@@ -12,3 +12,4 @@ Next: Windows screenshots, then release v0.1.0.
 
 PRs: https://github.com/NathanDSanta/LifeHQ/pulls?q=is%3Apr
 Guides: https://github.com/NathanDSanta/LifeHQ/wiki
+Sent 15:01 UTC.
