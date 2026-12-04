@@ -1,0 +1,177 @@
+/**
+ * Open files and how the window is split, as plain data so it is easy to test and save.
+ * Like Neovim with splitright/splitbelow: a vertical split adds a column to the right,
+ * a horizontal split adds a row below, inside the current column.
+ */
+
+export type TabKind = "note" | "dashboard" | "tasks" | "music" | "settings";
+
+export interface Tab {
+  kind: TabKind;
+  /** Vault path, for notes. */
+  path?: string;
+}
+
+export interface Pane {
+  tabs: Tab[];
+  active: number;
+}
+
+export interface Layout {
+  /** Columns from left to right; each column holds panes from top to bottom. */
+  columns: Pane[][];
+  focus: { col: number; row: number };
+}
+
+export type Direction = "left" | "right" | "up" | "down";
+
+export const HOME: Tab = { kind: "dashboard" };
+
+export function emptyLayout(): Layout {
+  return { columns: [[{ tabs: [HOME], active: 0 }]], focus: { col: 0, row: 0 } };
+}
+
+export function sameTab(a: Tab, b: Tab): boolean {
+  return a.kind === b.kind && (a.path ?? "") === (b.path ?? "");
+}
+
+export function focusedPane(layout: Layout): Pane {
+  return layout.columns[layout.focus.col][layout.focus.row];
+}
+
+export function activeTab(layout: Layout): Tab | undefined {
+  const pane = focusedPane(layout);
+  return pane.tabs[pane.active];
+}
+
+/** Changes only the focused pane, returning a new layout. */
+function withFocusedPane(layout: Layout, change: (pane: Pane) => Pane): Layout {
+  const { col, row } = layout.focus;
+  const columns = layout.columns.map((column, c) =>
+    c === col ? column.map((pane, r) => (r === row ? change(pane) : pane)) : column,
+  );
+  return { ...layout, columns };
+}
+
+/** Shows a tab in the focused pane: switches to it if open there, else opens it after the current one. */
+export function openTab(layout: Layout, tab: Tab): Layout {
+  return withFocusedPane(layout, (pane) => {
+    const index = pane.tabs.findIndex((t) => sameTab(t, tab));
+    if (index !== -1) return { ...pane, active: index };
+    const at = pane.tabs.length ? pane.active + 1 : 0;
+    const tabs = [...pane.tabs.slice(0, at), tab, ...pane.tabs.slice(at)];
+    return { tabs, active: at };
+  });
+}
+
+/** Replaces the current tab instead of adding one, like :e in Vim. */
+export function replaceTab(layout: Layout, tab: Tab): Layout {
+  const pane = focusedPane(layout);
+  if (!pane.tabs.length || pane.tabs.some((t) => sameTab(t, tab))) return openTab(layout, tab);
+  return withFocusedPane(layout, (p) => ({
+    ...p,
+    tabs: p.tabs.map((t, i) => (i === p.active ? tab : t)),
+  }));
+}
+
+export function cycleTab(layout: Layout, delta: number): Layout {
+  return withFocusedPane(layout, (pane) => {
+    const count = pane.tabs.length;
+    if (count === 0) return pane;
+    return { ...pane, active: (((pane.active + delta) % count) + count) % count };
+  });
+}
+
+/** Closes the current tab. An emptied pane closes too, unless it is the last one. */
+export function closeTab(layout: Layout): Layout {
+  const pane = focusedPane(layout);
+  const tabs = pane.tabs.filter((_, i) => i !== pane.active);
+  if (tabs.length === 0 && paneCount(layout) > 1) return closePane(layout);
+  const next = withFocusedPane(layout, () => ({
+    tabs: tabs.length ? tabs : [HOME],
+    active: Math.min(pane.active, Math.max(tabs.length - 1, 0)),
+  }));
+  return next;
+}
+
+/** Closes the focused pane and every tab in it, like :close. */
+export function closePane(layout: Layout): Layout {
+  if (paneCount(layout) === 1) return layout;
+  const { col, row } = layout.focus;
+  const columns = layout.columns
+    .map((column, c) => (c === col ? column.filter((_, r) => r !== row) : column))
+    .filter((column) => column.length > 0);
+  const newCol = Math.min(col, columns.length - 1);
+  const newRow = Math.min(columns[newCol].length - 1, newCol === col ? row : 0);
+  return { columns, focus: { col: newCol, row: Math.max(newRow, 0) } };
+}
+
+/** Keeps only the focused pane, like :only. */
+export function onlyPane(layout: Layout): Layout {
+  return { columns: [[focusedPane(layout)]], focus: { col: 0, row: 0 } };
+}
+
+export function paneCount(layout: Layout): number {
+  return layout.columns.reduce((sum, column) => sum + column.length, 0);
+}
+
+/** Splits the focused pane; the new pane shows the same tab and gets the focus. */
+export function split(layout: Layout, kind: "vertical" | "horizontal", tab?: Tab): Layout {
+  const current = activeTab(layout) ?? HOME;
+  const pane: Pane = { tabs: [tab ?? current], active: 0 };
+  const { col, row } = layout.focus;
+  if (kind === "vertical") {
+    const columns = [...layout.columns];
+    columns.splice(col + 1, 0, [pane]);
+    return { columns, focus: { col: col + 1, row: 0 } };
+  }
+  const columns = layout.columns.map((column, c) =>
+    c === col ? [...column.slice(0, row + 1), pane, ...column.slice(row + 1)] : column,
+  );
+  return { columns, focus: { col, row: row + 1 } };
+}
+
+/** Moves the focus to the neighbouring pane, like <C-w>h/j/k/l. */
+export function moveFocus(layout: Layout, direction: Direction): Layout {
+  const { col, row } = layout.focus;
+  if (direction === "up" || direction === "down") {
+    const rows = layout.columns[col].length;
+    const next = clampIndex(row + (direction === "down" ? 1 : -1), rows);
+    return { ...layout, focus: { col, row: next } };
+  }
+  const nextCol = clampIndex(col + (direction === "right" ? 1 : -1), layout.columns.length);
+  const nextRow = Math.min(row, layout.columns[nextCol].length - 1);
+  return { ...layout, focus: { col: nextCol, row: nextRow } };
+}
+
+export function focusPane(layout: Layout, col: number, row: number): Layout {
+  const c = clampIndex(col, layout.columns.length);
+  return { ...layout, focus: { col: c, row: clampIndex(row, layout.columns[c].length) } };
+}
+
+/** Points every tab of a renamed note at its new path. */
+export function renamePath(layout: Layout, from: string, to: string): Layout {
+  const rename = (tab: Tab): Tab => (tab.path === from ? { ...tab, path: to } : tab);
+  const columns = layout.columns.map((column) =>
+    column.map((pane) => ({ ...pane, tabs: pane.tabs.map(rename) })),
+  );
+  return { ...layout, columns };
+}
+
+/** Repairs a saved layout that is missing parts or points outside itself. */
+export function repairLayout(saved: unknown): Layout {
+  const layout = saved as Layout;
+  if (!layout?.columns?.length) return emptyLayout();
+  const columns = layout.columns
+    .map((column) => (Array.isArray(column) ? column.filter((p) => p?.tabs?.length) : []))
+    .filter((column) => column.length > 0)
+    .map((column) =>
+      column.map((p) => ({ tabs: p.tabs, active: clampIndex(p.active ?? 0, p.tabs.length) })),
+    );
+  if (!columns.length) return emptyLayout();
+  return focusPane({ columns, focus: { col: 0, row: 0 } }, layout.focus?.col, layout.focus?.row);
+}
+
+function clampIndex(value: number, length: number): number {
+  return Math.max(0, Math.min(Number.isFinite(value) ? value : 0, length - 1));
+}
