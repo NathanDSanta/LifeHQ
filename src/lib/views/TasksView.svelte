@@ -1,60 +1,81 @@
 <script lang="ts">
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
-  import { appendTask, findTasks, toggleTaskLine, type Task } from "../vault/tasks";
+  import { noteTitle } from "../fs/path";
+  import { findTasks, groupTasks, toggleTaskLine, type Task } from "../vault/tasks";
 
-  let draft = $state("");
+  /**
+   * Read-only: tasks are written in project notes and the diary. Here you only see
+   * what is due and tick things off.
+   */
   let showDone = $state(false);
 
-  const tasks = $derived(noteIndex.notes.flatMap(findTasks).filter((t) => showDone || !t.done));
-  const groups = $derived(
-    Object.entries(Object.groupBy(tasks, (t) => t.path) as Record<string, Task[]>),
-  );
+  const groups = $derived(groupTasks(noteIndex.notes.flatMap(findTasks), new Date()));
+  const sections = $derived([
+    { title: "Overdue", tasks: groups.overdue, tone: "danger" },
+    { title: "Today", tasks: groups.today, tone: "accent" },
+    { title: "Upcoming", tasks: groups.upcoming, tone: "" },
+    { title: "Someday", tasks: groups.other, tone: "" },
+    ...(showDone ? [{ title: "Done", tasks: groups.done, tone: "" }] : []),
+  ]);
 
   async function toggle(task: Task) {
     const content = await app.vault!.read(task.path);
     await app.vault!.save(task.path, toggleTaskLine(content, task.line));
     await noteIndex.reload();
   }
-
-  /** New tasks go to today's diary, so you can see when you added them. */
-  async function add(event: SubmitEvent) {
-    event.preventDefault();
-    if (!draft.trim() || !app.vault) return;
-    const path = await app.vault.openDaily(new Date());
-    await app.vault.save(path, appendTask(await app.vault.read(path), draft.trim()));
-    draft = "";
-    await noteIndex.reload();
-  }
 </script>
 
 <section class="tasks">
   <header>
-    <h1>Tasks</h1>
-    <label><input type="checkbox" bind:checked={showDone} /> Show done</label>
+    <div>
+      <h1>Tasks</h1>
+      <p class="muted">
+        Write tasks as <code>- [ ] something</code> in any note; add <code>📅 2026-12-24</code> for a
+        due date.
+      </p>
+    </div>
+    <label>
+      <input type="checkbox" bind:checked={showDone} /> Show done ({groups.done.length})
+    </label>
   </header>
-  <form onsubmit={add}><input placeholder="Add a task to today…" bind:value={draft} /></form>
-  {#each groups as [path, items] (path)}
-    <h2>
-      <button class="ghost" onclick={() => app.open(path)}>{path.replace(/\.md$/, "")}</button>
-    </h2>
-    <ul>
-      {#each items as task (task.line)}
-        <li class:done={task.done}>
-          <label>
-            <input type="checkbox" checked={task.done} onchange={() => toggle(task)} />
-            {task.text}
-          </label>
-        </li>
-      {/each}
-    </ul>
-  {:else}
-    <p class="muted">No tasks. Write "- [ ] something" in any note.</p>
+
+  <div class="summary">
+    <div class="stat today"><strong>{groups.today.length}</strong> today</div>
+    <div class="stat danger"><strong>{groups.overdue.length}</strong> overdue</div>
+    <div class="stat"><strong>{groups.upcoming.length}</strong> upcoming</div>
+  </div>
+
+  {#each sections as section (section.title)}
+    {#if section.tasks.length}
+      <h2 class={section.tone}>
+        {section.title} <span class="muted">{section.tasks.length}</span>
+      </h2>
+      <ul>
+        {#each section.tasks as task (task.path + task.line)}
+          <li class:done={task.done}>
+            <input
+              type="checkbox"
+              checked={task.done}
+              aria-label="Done"
+              onchange={() => toggle(task)}
+            />
+            <span class="text">{task.text}</span>
+            {#if task.due}<span class="due">📅 {task.due}</span>{/if}
+            <button class="ghost source" onclick={() => app.open(task.path, task.line)}>
+              {noteTitle(task.path)}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {/each}
+  {#if !groups.today.length && !groups.overdue.length}
+    <p class="muted empty">Nothing due today. Enjoy it.</p>
+  {/if}
 </section>
 
 <style>
-  /* Full width so the scrollbar sits at the window edge; the padding centres a 46rem column. */
   .tasks {
     padding: 1.5rem max(2rem, calc((100% - 46rem) / 2));
     overflow: auto;
@@ -62,35 +83,89 @@
   }
   header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: 1rem;
   }
-  form input {
-    width: 100%;
+  h1 {
+    margin: 0;
+  }
+  header p {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+  }
+  header label {
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .summary {
+    display: flex;
+    gap: 0.6rem;
+    margin: 1.2rem 0 0.5rem;
+  }
+  .stat {
+    flex: 1;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .stat strong {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--text);
+  }
+  .stat.today strong,
+  h2.accent {
+    color: var(--accent);
+  }
+  .stat.danger strong,
+  h2.danger {
+    color: var(--danger);
   }
   h2 {
     font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     margin: 1.4rem 0 0.3rem;
-  }
-  h2 button {
-    color: var(--muted);
-    padding: 0;
   }
   ul {
     list-style: none;
     padding: 0;
     margin: 0;
   }
-  li label {
+  li {
     display: flex;
+    align-items: center;
     gap: 0.6rem;
-    padding: 0.35rem 0;
+    padding: 0.35rem 0.2rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
   }
-  li.done {
+  .text {
+    flex: 1;
+  }
+  li.done .text {
     color: var(--muted);
     text-decoration: line-through;
   }
+  .due {
+    font-size: 0.8rem;
+    color: var(--warm);
+  }
+  .source {
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0.1rem 0.4rem;
+  }
+  .source:hover {
+    color: var(--accent);
+  }
   input[type="checkbox"] {
     accent-color: var(--accent);
+  }
+  .empty {
+    margin-top: 2rem;
+    text-align: center;
   }
 </style>
