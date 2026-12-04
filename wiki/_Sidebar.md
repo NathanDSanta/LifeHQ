@@ -8,6 +8,7 @@
 **Use**
 
 - [Diary and notes](Diary-and-notes)
+- [Keys and commands](Keys-and-commands)
 - [Dashboard](Dashboard)
 - [3D hub](3D-Hub)
 - [Music](Music)

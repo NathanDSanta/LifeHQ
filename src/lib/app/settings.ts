@@ -1,5 +1,16 @@
 import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
 import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
+import type { KeymapOverrides } from "../keys/keymap";
+
+export type CalendarView = "month" | "week" | "workweek" | "day";
+export type SidebarTab = "files" | "types" | "music";
+
+/** Your local profile. Multiplayer rooms will use it later; for now it lives in settings. */
+export interface Profile {
+  id: string;
+  name: string;
+  color: string;
+}
 
 /** Settings saved in the vault at .lifehq/settings.json, so they follow the vault between machines. */
 export interface Settings {
@@ -14,6 +25,14 @@ export interface Settings {
   pet: string;
   avatar: AvatarLook;
   pets: PetLook[];
+  vimMode: boolean;
+  lineNumbers: "off" | "relative" | "absolute";
+  banners: "all" | "daily" | "off";
+  keymaps: KeymapOverrides;
+  calendarView: CalendarView;
+  sidebarOpen: boolean;
+  sidebarTab: SidebarTab;
+  profile: Profile;
 }
 
 export const SETTINGS_PATH = ".lifehq/settings.json";
@@ -28,6 +47,14 @@ export const DEFAULT_SETTINGS: Settings = {
   pet: "builtin",
   avatar: DEFAULT_LOOK,
   pets: DEFAULT_PETS,
+  vimMode: true,
+  lineNumbers: "relative",
+  banners: "all",
+  keymaps: { leader: {}, ctrl: {} },
+  calendarView: "week",
+  sidebarOpen: true,
+  sidebarTab: "files",
+  profile: { id: "", name: "", color: "#8b7bff" },
 };
 
 /** Names used before v0.2 for the built-in character and pet. */
@@ -35,16 +62,28 @@ const LEGACY_BUILTIN = ["capsule", "blob"];
 
 /** Reads saved settings, filling anything missing or broken with defaults. */
 export function parseSettings(json: string | null): Settings {
-  if (!json) return { ...DEFAULT_SETTINGS };
+  if (!json) return withProfileId({ ...DEFAULT_SETTINGS });
   try {
     const saved = JSON.parse(json);
-    const merged: Settings = { ...DEFAULT_SETTINGS, ...saved };
+    const merged: Settings = {
+      ...DEFAULT_SETTINGS,
+      ...saved,
+      keymaps: { leader: {}, ctrl: {}, ...saved.keymaps },
+      profile: { ...DEFAULT_SETTINGS.profile, ...saved.profile },
+    };
     merged.avatar = normalizeLook(saved.avatar);
     merged.pets = saved.pets === undefined ? DEFAULT_PETS : normalizePets(saved.pets);
     if (LEGACY_BUILTIN.includes(merged.hubCharacter)) merged.hubCharacter = "builtin";
     if (LEGACY_BUILTIN.includes(merged.pet)) merged.pet = "builtin";
-    return merged;
+    return withProfileId(merged);
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return withProfileId({ ...DEFAULT_SETTINGS });
   }
+}
+
+/** Gives the profile a stable id the first time, so rooms can tell people apart later. */
+function withProfileId(settings: Settings): Settings {
+  if (settings.profile.id) return settings;
+  const id = globalThis.crypto?.randomUUID?.() ?? `p-${Date.now().toString(36)}`;
+  return { ...settings, profile: { ...settings.profile, id } };
 }

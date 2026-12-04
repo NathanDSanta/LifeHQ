@@ -1,7 +1,8 @@
 <script lang="ts">
   import FileTree from "./FileTree.svelte";
-  import Icon from "./Icon.svelte";
+  import Icon from "../ui/Icon.svelte";
   import { app } from "../app/state.svelte";
+  import { workspace } from "../workspace/workspace.svelte";
   import { isIndexFile } from "../vault/folderIndex";
   import type { Entry } from "../fs/types";
 
@@ -58,7 +59,7 @@
       {:else if entry.name.endsWith(".md")}
         <button
           class="ghost name file"
-          class:active={app.openNote === entry.path}
+          class:active={workspace.activePath === entry.path}
           class:hub={isIndexFile(entry.path)}
           onclick={() => app.open(entry.path)}
         >
