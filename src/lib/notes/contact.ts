@@ -75,6 +75,14 @@ export function contactTemplate(name: string): string {
   return `---\n${fields.join("\n")}\nrelationship: 5\n---\n## How we met\n\n`;
 }
 
+/** Their Instagram profile, from a handle ("@ana.ruiz") or a full link. */
+export function instagramUrl(handle: string): string | null {
+  const value = handle.trim();
+  if (/^https?:\/\//.test(value)) return value;
+  const name = value.replace(/^@/, "");
+  return /^[\w.]+$/.test(name) ? `https://www.instagram.com/${name}/` : null;
+}
+
 function clean(value: string): string {
   return value.replace(/^["']|["']$/g, "").trim();
 }

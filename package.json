@@ -41,6 +41,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "codemirror": "^6.0.2",
+    "lucide": "^1.87.0",
     "three": "^0.187.0"
   }
 }

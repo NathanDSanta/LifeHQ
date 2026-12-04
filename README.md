@@ -25,6 +25,10 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
 
 Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows.
 
+## Credits
+
+- Folder and note icons: [Lucide](https://lucide.dev), ISC licence.
+
 ## License
 
 MIT
