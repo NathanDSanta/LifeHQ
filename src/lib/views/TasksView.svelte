@@ -2,6 +2,7 @@
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { noteTitle } from "../fs/path";
+  import Icon from "../ui/Icon.svelte";
   import { findTasks, groupTasks, toggleTaskLine, type Task } from "../vault/tasks";
 
   /**
@@ -61,7 +62,7 @@
               onchange={() => toggle(task)}
             />
             <span class="text">{task.text}</span>
-            {#if task.due}<span class="due">📅 {task.due}</span>{/if}
+            {#if task.due}<span class="due"><Icon name="calendar" size={13} />{task.due}</span>{/if}
             <button class="ghost source" onclick={() => app.open(task.path, task.line)}>
               {noteTitle(task.path)}
             </button>
@@ -150,8 +151,11 @@
     text-decoration: line-through;
   }
   .due {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     font-size: 0.8rem;
-    color: var(--warm);
+    color: var(--muted);
   }
   .source {
     font-size: 0.8rem;

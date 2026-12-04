@@ -9,12 +9,13 @@ import { diaryDay } from "../vault/tasks";
  */
 export interface BannerInfo {
   title: string;
+  /** The note's own `banner_icon:`, usually an emoji. */
   icon: string;
+  /** An SVG icon name for the note's type, used when it has no icon of its own. */
+  typeIcon: string | null;
   image: string | null;
   type: string | null;
   crumbs: string[];
-  /** Hue for the gradient when there is no image, stable for each note. */
-  hue: number;
   day: DayInfo | null;
 }
 
@@ -34,11 +35,11 @@ export function bannerInfo(path: string, content: string, now = new Date()): Ban
   const day = iso ? dayInfo(iso, now) : null;
   return {
     title: day ? day.weekday : noteTitle(path),
-    icon: unquote(fields.banner_icon ?? fields.icon ?? "") || (day ? "" : defaultIcon(fields.type)),
+    icon: unquote(fields.banner_icon ?? fields.icon ?? ""),
+    typeIcon: day ? null : typeIcon(fields.type),
     image: unquote(fields.banner ?? "") || null,
     type: fields.type ? unquote(fields.type) : null,
     crumbs: parentOf(path).split("/").filter(Boolean),
-    hue: hashHue(path),
     day,
   };
 }
@@ -87,24 +88,19 @@ export function setField(content: string, key: string, value: string | null): st
   return lines.join("\n");
 }
 
+/** Icon names (see ui/Icon.svelte) for the note types LifeHQ knows. */
 const TYPE_ICONS: Record<string, string> = {
-  person: "👤",
-  project: "🚀",
-  index: "🗂️",
-  book: "📚",
-  place: "📍",
+  person: "person",
+  project: "flag",
+  index: "index",
+  book: "book",
+  place: "pin",
 };
 
-function defaultIcon(type?: string): string {
-  return (type && TYPE_ICONS[unquote(type)]) || "";
+function typeIcon(type?: string): string | null {
+  return (type && TYPE_ICONS[unquote(type)]) || null;
 }
 
 function unquote(value: string): string {
   return value.replace(/^["']|["']$/g, "").trim();
-}
-
-function hashHue(text: string): number {
-  let hash = 0;
-  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
-  return Math.abs(hash) % 360;
 }

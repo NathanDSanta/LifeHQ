@@ -35,8 +35,7 @@
     overflow: auto;
   }
   .page {
-    max-width: 48rem;
-    margin: 0 auto;
-    padding: 1rem 1.5rem 0;
+    /* Use the width, keeping comfortable side margins that grow with the pane. */
+    padding: 0.5rem clamp(1rem, 5%, 4rem) 0;
   }
 </style>

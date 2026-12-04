@@ -197,10 +197,10 @@
   }
   .editor :global(.cm-activeLine),
   .editor :global(.cm-activeLineGutter) {
-    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    background: color-mix(in srgb, var(--text) 3%, transparent);
   }
   .editor :global(.cm-activeLineGutter) {
-    color: var(--warm);
+    color: var(--text);
   }
   .editor :global(.cm-selectionBackground),
   .editor :global(.cm-focused .cm-selectionBackground) {
@@ -229,10 +229,6 @@
   }
   .editor :global(.cm-lp-h3) {
     font-size: 1.2em;
-  }
-  .editor :global(.cm-lp-h2),
-  .editor :global(.cm-lp-h3) {
-    color: var(--warm);
   }
   .editor :global(.cm-lp-strong) {
     font-weight: 700;
@@ -273,7 +269,7 @@
     padding: 0 0.2em;
   }
   .editor :global(.cm-lp-tag) {
-    color: var(--accent-2);
+    color: var(--accent);
   }
   .editor :global(.cm-lp-bullet) {
     color: var(--accent);
@@ -296,7 +292,7 @@
   }
   /* Flash */
   .editor :global(.cm-flash-match) {
-    background: color-mix(in srgb, var(--accent-2) 30%, transparent);
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
     border-radius: 3px;
   }
   .editor :global(.cm-flash-anchor) {

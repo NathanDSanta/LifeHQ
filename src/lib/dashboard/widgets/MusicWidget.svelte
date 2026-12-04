@@ -40,8 +40,7 @@
     border-radius: 50%;
     background:
       radial-gradient(circle, var(--panel) 14%, transparent 15%),
-      conic-gradient(var(--accent), var(--accent-2), var(--warm), var(--accent));
-    box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 40%, transparent);
+      conic-gradient(var(--accent), var(--panel-2), var(--accent));
   }
   .disc.spin {
     animation: spin 3s linear infinite;

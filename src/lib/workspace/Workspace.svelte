@@ -24,15 +24,14 @@
   .columns {
     display: flex;
     height: 100%;
-    gap: 1px;
-    background: var(--line);
+    gap: 0.5rem;
   }
   .column {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 0.5rem;
   }
   .column > :global(*) {
     flex: 1;

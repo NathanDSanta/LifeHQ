@@ -73,7 +73,7 @@
     text-align: center;
     font-family: var(--mono);
     font-weight: 700;
-    color: var(--warm);
+    color: var(--accent);
   }
   .arrow {
     color: var(--muted);
