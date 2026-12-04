@@ -97,7 +97,7 @@
     border: none;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
     background: var(--panel-2);
   }
   .thumb.current {

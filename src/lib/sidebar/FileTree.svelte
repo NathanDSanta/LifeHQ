@@ -5,6 +5,11 @@
   import { workspace } from "../workspace/workspace.svelte";
   import { isIndexFile } from "../vault/folderIndex";
   import type { Entry } from "../fs/types";
+  import { noteIndex } from "../app/noteIndex.svelte";
+  import { parseNote } from "../vault/frontmatter";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { noteIcons } from "./icons.svelte";
+  import { defaultFolderIcon, defaultNoteIcon } from "./noteIcons";
 
   let { dir = "", depth = 0 }: { dir?: string; depth?: number } = $props();
 
@@ -21,6 +26,28 @@
     if (!app.vault) return;
     entries = await app.vault.list(d);
     for (const e of entries) if (e.isDir) indexed[e.path] = await app.vault.isIndexed(e.path);
+  }
+
+  const types = $derived(
+    new Map(noteIndex.notes.map((n) => [n.path, parseNote(n.content).fields.type?.trim()])),
+  );
+
+  function iconOf(entry: Entry): string {
+    return noteIcons.chosen[entry.path] ?? fallbackOf(entry);
+  }
+
+  function fallbackOf(entry: Entry): string {
+    return entry.isDir
+      ? defaultFolderIcon(entry.name)
+      : defaultNoteIcon(entry.path, types.get(entry.path));
+  }
+
+  /** Right-click a folder or note to give it another icon. */
+  function pickIcon(event: MouseEvent, entry: Entry) {
+    event.preventDefault();
+    const x = Math.min(event.clientX, window.innerWidth - 300);
+    const y = Math.min(event.clientY, window.innerHeight - 340);
+    noteIcons.picking = { path: entry.path, x, y, fallback: fallbackOf(entry) };
   }
 
   /** The folder Index toggle: adds or removes the folder's Index.md hub. */
@@ -40,8 +67,13 @@
     <li>
       {#if entry.isDir}
         <div class="row">
-          <button class="ghost name" onclick={() => (open[entry.path] = !open[entry.path])}>
-            <Icon name="folder" size={16} />
+          <button
+            class="ghost name"
+            title="Right-click to change the icon"
+            onclick={() => (open[entry.path] = !open[entry.path])}
+            oncontextmenu={(e) => pickIcon(e, entry)}
+          >
+            <span class="chip folder"><LucideIcon name={iconOf(entry)} size={15} /></span>
             {entry.name}
           </button>
           <button
@@ -62,8 +94,9 @@
           class:active={workspace.activePath === entry.path}
           class:hub={isIndexFile(entry.path)}
           onclick={() => app.open(entry.path)}
+          oncontextmenu={(e) => pickIcon(e, entry)}
         >
-          <Icon name={isIndexFile(entry.path) ? "index" : "file"} size={16} />
+          <span class="chip"><LucideIcon name={iconOf(entry)} size={15} /></span>
           {entry.name.replace(/\.md$/, "")}
         </button>
       {/if}
@@ -86,10 +119,26 @@
     align-items: center;
     width: 100%;
     text-align: left;
-    padding: 0.3rem 0.5rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: var(--radius-sm);
+  }
+  .chip {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.55rem;
+  }
+  .chip.folder {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
   }
   .file {
     color: var(--muted);
+  }
+  .file.active .chip {
+    color: var(--accent);
   }
   .file.active {
     color: var(--text);

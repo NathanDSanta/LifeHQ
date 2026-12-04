@@ -52,15 +52,15 @@ The **Tasks** page (the checklist icon in the top bar, or **Space a t**) is for 
 
 ## The sidebar
 
-The sidebar on the left shows your vault: folders and notes. **Space e** or **Ctrl+B** hides it. The tabs of the note you're in sit in the top bar, next to the diary, tasks, 3D hub and settings buttons.
+The sidebar on the left shows your vault: folders and notes, each with an icon that fits what it is (a notebook for the diary, people for contacts…). Right-click a folder or note to pick another icon, or run `:Icon heart` in a note (`:Icon!` puts the default back). **Space e** or **Ctrl+B** hides it. The tabs of the note you're in sit in the top bar, next to the diary, tasks, 3D hub and settings buttons.
 
 ## Contacts
 
 A contact is a note in `People/` with `type: person`. Run `:Contact Ana Ruiz` to make one (or open it if it exists). The top of a contact shows:
 
-- **Name, Birthday, Instagram and Phone** on the left. Click a value to change it; Enter saves.
+- **Name, Birthday, Instagram and Phone** on the right. Click a value to change it; Enter saves.
 - **Relationship**: a ring with a number from 0 to 10. Drag it up or down (or scroll, or use the arrow keys) to change it.
-- **A picture** on the right. Click it to upload one.
+- **A picture** on the left, sized for square and vertical photos (like Instagram's). Click it to upload one, drop an image on it, or click it and paste. The arrow next to their Instagram handle opens their profile.
 
 Under the book icon you write your stories with that person, one `##` heading each. At the bottom, the **Gallery** keeps every picture you've uploaded, newest first; click one to see it big or to use it as their picture again. Pictures are saved in `Attachments/People/<name>/` in your vault.
 

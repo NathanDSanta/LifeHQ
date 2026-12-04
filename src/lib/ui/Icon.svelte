@@ -37,6 +37,7 @@
     maximize: "M5 5h14v14H5z",
     restore: "M8 8h11v11H8zM5 16V5h11",
     image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01",
+    external: "M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
     bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
     keyboard: "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10",
   };

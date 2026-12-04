@@ -2,6 +2,7 @@
   import { cmdline } from "../cmdline/cmdline.svelte";
   import Icon from "../ui/Icon.svelte";
   import FileTree from "./FileTree.svelte";
+  import IconPicker from "./IconPicker.svelte";
 </script>
 
 <aside class="sidebar">
@@ -17,6 +18,7 @@
   </div>
   <div class="body"><FileTree /></div>
 </aside>
+<IconPicker />
 
 <style>
   .sidebar {

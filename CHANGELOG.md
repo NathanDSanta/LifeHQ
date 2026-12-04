@@ -8,6 +8,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Folder and note icons that say what they hold, and a picker to change them (right-click, or `:Icon`).
 - Contact notes (`:Contact Name`): name, birthday, Instagram, phone and a relationship dial next to their picture, stories underneath and a gallery of every picture at the bottom.
 - LifeHQ draws its own title bar with minimize, maximize and close buttons.
 - Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.

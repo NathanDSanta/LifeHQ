@@ -2,6 +2,7 @@ import {
   clampLevel,
   contactTemplate,
   galleryOrder,
+  instagramUrl,
   isContact,
   photoDate,
   photoFolder,
@@ -36,6 +37,10 @@ describe("contact notes", () => {
     ]);
     expect(sorted).toEqual(["x/2026-12-04 090000.png", "x/2026-01-02 100000.jpg"]);
     expect(photoDate("x/2026-12-04 090000.png")).toBe("2026-12-04");
+  });
+  it("links to their Instagram", () => {
+    expect(instagramUrl("@ana.ruiz")).toBe("https://www.instagram.com/ana.ruiz/");
+    expect(instagramUrl("not a handle")).toBe(null);
   });
   it("starts new contacts with every field", () => {
     expect(isContact(contactTemplate("Bo"))).toBe(true);

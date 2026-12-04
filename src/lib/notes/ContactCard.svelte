@@ -1,7 +1,8 @@
 <script lang="ts">
   import { noteTitle, parentOf } from "../fs/path";
   import Icon from "../ui/Icon.svelte";
-  import { CONTACT_FIELDS, readContact } from "./contact";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { CONTACT_FIELDS, instagramUrl, readContact } from "./contact";
   import { addPhoto, saveField } from "./contactStore";
   import RelationshipKnob from "./RelationshipKnob.svelte";
   import { imageUrl } from "./vaultImages";
@@ -13,6 +14,8 @@
   const crumbs = $derived(parentOf(path).split("/").filter(Boolean).join(" / "));
   let photoUrl = $state<string | null>(null);
   let picker = $state<HTMLInputElement>();
+  let dropping = $state(false);
+  const instagram = $derived(instagramUrl(contact.instagram));
 
   $effect(() => {
     const photo = contact.photo;
@@ -36,6 +39,18 @@
     event.stopPropagation();
   }
 
+  /** A picture dropped on the frame, or pasted while the frame has focus. */
+  function take(files: FileList | null | undefined) {
+    const file = [...(files ?? [])].find((f) => f.type.startsWith("image/"));
+    if (file) void addPhoto(path, file);
+  }
+
+  function drop(event: DragEvent) {
+    event.preventDefault();
+    dropping = false;
+    take(event.dataTransfer?.files);
+  }
+
   function upload(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -48,10 +63,29 @@
   {#if crumbs}<div class="crumbs">{crumbs}</div>{/if}
   <h1>{contact.name}</h1>
   <div class="split">
+    <button
+      class="photo"
+      class:dropping
+      style:background-image={photoUrl ? `url("${photoUrl}")` : null}
+      title="Click, drop or paste a picture"
+      onclick={() => picker?.click()}
+      ondragover={(e) => (e.preventDefault(), (dropping = true))}
+      ondragleave={() => (dropping = false)}
+      ondrop={drop}
+      onpaste={(e) => take(e.clipboardData?.files)}
+    >
+      {#if !photoUrl}
+        <Icon name="person" size={40} />
+        <span>Click, drop or paste a picture</span>
+      {:else}
+        <span class="change"><Icon name="plus" size={14} /> New picture</span>
+      {/if}
+    </button>
+    <input bind:this={picker} type="file" accept="image/*" hidden onchange={upload} />
     <dl class="info">
       {#each CONTACT_FIELDS as field (field.key)}
         <dt><label for="{path}-{field.key}">{field.label}</label></dt>
-        <dd>
+        <dd class:link={field.key === "instagram" && instagram}>
           <input
             id="{path}-{field.key}"
             value={contact[field.key]}
@@ -59,6 +93,11 @@
             onchange={(e) => edit(field.key, e)}
             onkeydown={fieldKey}
           />
+          {#if field.key === "instagram" && instagram}
+            <a href={instagram} target="_blank" rel="noreferrer" title="Open their Instagram">
+              <Icon name="external" size={14} />
+            </a>
+          {/if}
         </dd>
       {/each}
       <dt>Relationship</dt>
@@ -69,22 +108,8 @@
         />
       </dd>
     </dl>
-    <button
-      class="photo"
-      style:background-image={photoUrl ? `url("${photoUrl}")` : null}
-      title="Upload a picture"
-      onclick={() => picker?.click()}
-    >
-      {#if !photoUrl}
-        <Icon name="person" size={40} />
-        <span>Upload a picture</span>
-      {:else}
-        <span class="change"><Icon name="plus" size={14} /> New picture</span>
-      {/if}
-    </button>
-    <input bind:this={picker} type="file" accept="image/*" hidden onchange={upload} />
   </div>
-  <div class="divider" aria-hidden="true"><Icon name="book" size={20} /></div>
+  <div class="divider" aria-hidden="true"><LucideIcon name="book-open" size={22} /></div>
 </header>
 
 <style>
@@ -102,15 +127,16 @@
   }
   .split {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    align-items: stretch;
+    grid-template-columns: minmax(11rem, 16rem) 1fr;
+    gap: 2rem;
+    align-items: start;
   }
   .info {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 0.35rem 1rem;
+    max-width: 30rem;
     margin: 0;
   }
   dt {
@@ -134,7 +160,8 @@
   }
   .photo {
     position: relative;
-    min-height: 15rem;
+    width: 100%;
+    aspect-ratio: 4 / 5;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -143,12 +170,36 @@
     padding: 0;
     border: 1px dashed var(--line);
     border-radius: var(--radius);
-    background: var(--panel-2) center / cover no-repeat;
+    background: var(--panel-2) center top / cover no-repeat;
     color: var(--muted);
     overflow: hidden;
   }
   .photo[style] {
     border-style: solid;
+  }
+  .photo.dropping {
+    border: 2px dashed var(--accent);
+  }
+  .photo span {
+    max-width: 80%;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  dd.link {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  dd a {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.35rem;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  dd a:hover {
+    color: var(--accent);
+    background: var(--panel-2);
   }
   .change {
     position: absolute;
@@ -184,6 +235,9 @@
   @container (max-width: 34rem) {
     .split {
       grid-template-columns: 1fr;
+    }
+    .photo {
+      max-width: 16rem;
     }
   }
 </style>
