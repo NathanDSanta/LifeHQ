@@ -52,7 +52,17 @@ The **Tasks** page (the checklist icon in the top bar, or **Space a t**) is for 
 
 ## The sidebar
 
-The sidebar has three tabs: **Vault** (your folders and files), **Types** (notes grouped by the `type:` in their frontmatter, with filters) and **Music** (player, YouTube Music and your queue). **Space e** or **Ctrl+B** hides it.
+The sidebar on the left shows your vault: folders and notes. **Space e** or **Ctrl+B** hides it. The tabs of the note you're in sit in the top bar, next to the diary, tasks, 3D hub and settings buttons.
+
+## Contacts
+
+A contact is a note in `People/` with `type: person`. Run `:Contact Ana Ruiz` to make one (or open it if it exists). The top of a contact shows:
+
+- **Name, Birthday, Instagram and Phone** on the left. Click a value to change it; Enter saves.
+- **Relationship**: a ring with a number from 0 to 10. Drag it up or down (or scroll, or use the arrow keys) to change it.
+- **A picture** on the right. Click it to upload one.
+
+Under the book icon you write your stories with that person, one `##` heading each. At the bottom, the **Gallery** keeps every picture you've uploaded, newest first; click one to see it big or to use it as their picture again. Pictures are saved in `Attachments/People/<name>/` in your vault.
 
 ## Quick notes
 

@@ -44,8 +44,6 @@ export const DEFAULT_LEADER: KeyMap = {
   "<leader>ah": "view.hub",
   "<leader>au": "profile.open",
   "<leader>sf": "sidebar.files",
-  "<leader>st": "sidebar.types",
-  "<leader>sm": "sidebar.music",
   "<leader>tt": "view.tasks",
   "<leader>tx": "task.toggle",
   "<leader>mp": "music.toggle",

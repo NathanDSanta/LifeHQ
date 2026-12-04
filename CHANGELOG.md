@@ -8,6 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Contact notes (`:Contact Name`): name, birthday, Instagram, phone and a relationship dial next to their picture, stories underneath and a gallery of every picture at the bottom.
+- LifeHQ draws its own title bar with minimize, maximize and close buttons.
 - Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.
 - noice-style command line for `:` commands and note search (path and first lines shown).
 - flash.nvim style jumping (`s`, `S`, `/`).
@@ -28,7 +30,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- One workspace instead of separate pages: a quiet top bar (logo, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
+- One workspace instead of separate pages: a single top bar (logo, the open tabs, diary, tasks, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar, and notes in tabs and splits.
 - Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
 - Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
 - Calendar widget switches between month, week, work week and day.

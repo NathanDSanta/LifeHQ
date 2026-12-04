@@ -3,6 +3,7 @@
   import { workspace } from "./workspace.svelte";
 
   const layout = $derived(workspace.layout);
+  const split = $derived(layout.columns.length > 1 || layout.columns.some((c) => c.length > 1));
 </script>
 
 <div class="columns">
@@ -13,6 +14,7 @@
           {pane}
           {col}
           {row}
+          {split}
           focused={layout.focus.col === col && layout.focus.row === row}
         />
       {/each}

@@ -1,7 +1,6 @@
 import type { EditorView } from "@codemirror/view";
 import { app } from "../app/state.svelte";
 import { ui } from "../app/ui.svelte";
-import type { SidebarTab } from "../app/settings";
 import { noteIndex } from "../app/noteIndex.svelte";
 import { cmdline } from "../cmdline/cmdline.svelte";
 import { notify } from "../cmdline/notify.svelte";
@@ -36,11 +35,6 @@ function withEditor(fn: (view: EditorView) => unknown) {
     if (view) return fn(view);
     notify.show("Open a note first", "warn");
   };
-}
-
-function openSidebar(tab: SidebarTab) {
-  const same = app.settings.sidebarOpen && app.settings.sidebarTab === tab;
-  app.updateSettings({ sidebarOpen: !same, sidebarTab: tab });
 }
 
 function startFlash(mode: FlashMode) {
@@ -108,9 +102,11 @@ export const ACTIONS: Action[] = [
   { id: "pane.down", desc: "Focus lower window", run: () => workspace.move("down") },
   { id: "pane.close", desc: "Close window", run: () => workspace.closePane() },
   { id: "sidebar.toggle", desc: "Toggle sidebar", run: toggleSidebar },
-  { id: "sidebar.files", desc: "Vault files", run: () => openSidebar("files") },
-  { id: "sidebar.types", desc: "Notes by type", run: () => openSidebar("types") },
-  { id: "sidebar.music", desc: "Music", run: () => openSidebar("music") },
+  {
+    id: "sidebar.files",
+    desc: "Vault files",
+    run: () => app.updateSettings({ sidebarOpen: true }),
+  },
   { id: "diary.today", desc: "Today's diary", run: () => app.openDay(new Date()) },
   { id: "diary.next", desc: "Next day", run: shiftDay(1) },
   { id: "diary.prev", desc: "Previous day", run: shiftDay(-1) },
