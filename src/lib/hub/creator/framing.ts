@@ -14,7 +14,7 @@ export function framing(avatar: Avatar, view: View): { target: Vector3; distance
     case "legs":
       return { target: avatar.partPosition("knees").add(new Vector3(0, 0.15, 0)), distance: 1.7 };
     case "feet":
-      return { target: avatar.partPosition("feet").add(new Vector3(0, 0.05, 0)), distance: 0.9 };
+      return { target: avatar.partPosition("feet").add(new Vector3(0, 0.12, 0)), distance: 1.5 };
     default:
       return { target: avatar.partPosition("hips").add(new Vector3(0, -0.05, 0)), distance: 4.3 };
   }

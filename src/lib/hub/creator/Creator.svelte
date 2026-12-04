@@ -10,6 +10,7 @@
   import PetPanel from "./PetPanel.svelte";
   import { SECTIONS, type View } from "./sections";
   import { POSES, Studio, type StudioPose } from "./studio";
+  import { EXPRESSIONS, type Expression } from "../avatar/face";
   import Tile from "./Tile.svelte";
 
   /**
@@ -45,6 +46,7 @@
   let history = $state<Draft[]>([]);
   let page = $state("presets");
   let pose = $state<StudioPose>("idle");
+  let expression = $state<Expression | null>(null);
   let petIndex = $state(0);
   let thumbs = $state<Record<string, string>>({});
   let kit = $state<Catalog | null>(null);
@@ -124,6 +126,8 @@
   });
 
   $effect(() => studio?.setPose(pose));
+  // Expressions are tried on the face page only; elsewhere the face follows the pose.
+  $effect(() => studio?.setExpression(page === "face" ? expression : null));
 
   // Ask for pictures of every option on the open page, drawn on the current look.
   let thumbTimer: ReturnType<typeof setTimeout> | undefined;
@@ -202,6 +206,18 @@
         ›
       </button>
     </div>
+    {#if page === "face"}
+      <div class="moods" aria-label="Try an expression">
+        {#each EXPRESSIONS as e (e)}
+          <button
+            class:on={(expression ?? "neutral") === e}
+            onclick={() => (expression = e === "neutral" ? null : e)}
+          >
+            {e[0].toUpperCase() + e.slice(1)}
+          </button>
+        {/each}
+      </div>
+    {/if}
     <div class="poses">
       {#each POSES as p (p)}
         <button class:on={pose === p} onclick={() => (pose = p)}>
@@ -388,6 +404,20 @@
     background: rgb(8 9 24 / 0.6);
     backdrop-filter: blur(6px);
   }
+  .moods {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 14px;
+    background: rgb(8 9 24 / 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .moods button,
   .poses button {
     border-radius: 999px;
     padding: 0.3rem 0.85rem;
@@ -395,6 +425,7 @@
     background: transparent;
     border-color: transparent;
   }
+  .moods button.on,
   .poses button.on {
     background: var(--hl, var(--accent));
     color: #fff;

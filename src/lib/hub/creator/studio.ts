@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { Avatar } from "../avatar/avatar";
+import type { Expression } from "../avatar/face";
 import type { AvatarLook } from "../avatar/look";
 import type { Activity } from "../avatar/pose";
 import { buildPet, type PetBody, type PetMood } from "../pets";
@@ -73,6 +74,11 @@ export class Studio {
 
   spin(angle: number) {
     this.preview.spin(angle);
+  }
+
+  /** Holds an expression on the character's face, or null to follow the pose. */
+  setExpression(expression: Expression | null) {
+    this.avatar?.setExpression(expression);
   }
 
   setPose(pose: StudioPose) {

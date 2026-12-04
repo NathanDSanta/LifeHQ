@@ -4,6 +4,7 @@ import {
   HAIR_COLORS,
   LIP_COLORS,
   SKIN_TONES,
+  type Body,
   type ColorField,
   type FacePart,
   type Slider,
@@ -18,7 +19,11 @@ export type Group =
   | { kind: "slot"; label: string; slot: Slot; view: View }
   | { kind: "face"; label: string; part: FacePart; view: View }
   | { kind: "colors"; label: string; field: ColorField; palette: readonly string[] }
-  | { kind: "sliders"; label: string; fields: { field: Slider; low: string; high: string }[] };
+  | {
+      kind: "sliders";
+      label: string;
+      fields: { field: Slider; low: string; high: string; only?: Body }[];
+    };
 
 export interface Section {
   id: string;
@@ -56,6 +61,7 @@ export const SECTIONS: Section[] = [
           { field: "waist", low: "Narrow waist", high: "Wide waist" },
           { field: "hips", low: "Narrow hips", high: "Wide hips" },
           { field: "neck", low: "Short neck", high: "Long neck" },
+          { field: "bust", low: "Small bust", high: "Large bust", only: "female" },
         ],
       },
       { kind: "colors", label: "Skin", field: "skin", palette: [...SKIN_TONES, ...FANTASY_SKINS] },

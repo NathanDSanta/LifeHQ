@@ -115,7 +115,7 @@
         }}
       />
     {:else}
-      {#each group.fields as s (s.field)}
+      {#each group.fields.filter((f) => !f.only || f.only === look.body) as s (s.field)}
         <label class="slider">
           <input
             type="range"

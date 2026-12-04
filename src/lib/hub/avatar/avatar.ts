@@ -25,6 +25,8 @@ import {
 } from "./kit";
 import { FACE_PARTS, SLOTS, type AvatarLook, type FacePart, type Slot } from "./look";
 import { SEATED, type Activity, type PoseInput } from "./pose";
+import { applyBust } from "./bust";
+import { Face, type Expression } from "./face";
 
 /** Which kit animation plays for each activity. */
 export const CLIP_FOR: Record<Activity, string> = {
@@ -38,6 +40,15 @@ export const CLIP_FOR: Record<Activity, string> = {
   dance: "dance",
   stretch: "fold",
   look: "look",
+};
+
+/** The face each activity puts on, unless an expression is picked on purpose. */
+const MOOD: Partial<Record<Activity, Expression>> = {
+  lie: "sleepy",
+  wave: "happy",
+  play: "happy",
+  dance: "laugh",
+  stretch: "sleepy",
 };
 
 /** How high the hip joint sits above the character's origin when seated or lying, in metres. */
@@ -79,6 +90,8 @@ export class Avatar {
   private wantBook = false;
   private version = 0;
   private activity: Activity = "idle";
+  private face: Face | null = null;
+  private expression: Expression | null = null;
 
   constructor(look: AvatarLook) {
     this.root.add(this.stance);
@@ -123,6 +136,7 @@ export class Avatar {
       null,
       materials,
     );
+    const regions = bodyRegions(model);
     worn.forEach((w, i) => {
       dress(
         parts[i],
@@ -135,9 +149,12 @@ export class Avatar {
       this.attach(parts[i], model);
     });
     this.materials = [...materials.values()];
+    const chest = this.bones.get(BONE.chest);
+    if (chest && look.body === "female") applyBust(model, chest, (look.bust - 0.5) * 2);
     setupFace(model, kit, look);
+    this.face = new Face(model);
     hideCovered(
-      model,
+      regions,
       worn.flatMap((w) => w.style.hides),
     );
     this.shape(model, look);
@@ -288,6 +305,13 @@ export class Avatar {
     }
     this.mixer?.update(dt);
     this.place(dt);
+    this.face?.set(this.expression ?? MOOD[this.activity] ?? "neutral");
+    this.face?.update(dt);
+  }
+
+  /** Holds an expression on the face; null goes back to the one that fits the activity. */
+  setExpression(expression: Expression | null) {
+    this.expression = expression;
   }
 
   /** Slides the body onto the seat or bed for seated poses, and back for standing. */
@@ -315,6 +339,8 @@ export class Avatar {
   private clear() {
     if (!this.model) return;
     this.mixer?.stopAllAction();
+    this.face?.dispose();
+    this.face = null;
     this.stance.remove(this.model);
     for (const m of this.materials) m.dispose();
     this.book?.traverse((o) => (o as Mesh).geometry?.dispose());
@@ -433,11 +459,18 @@ function tintIris(mat: MeshStandardMaterial, eye: string) {
 }
 
 /** Hides body regions under clothes (e.g. "uBody" under a top). */
-function hideCovered(model: Object3D, regions: string[]) {
+/** The body's own meshes, one per region (upper body, hands, feet...). Parts can reuse the name. */
+function bodyRegions(model: Object3D): Object3D[] {
+  const found: Object3D[] = [];
   model.traverse((o) => {
-    if ((o as Mesh).isMesh && /BaseMesh/.test(o.name))
-      o.visible = !regions.some((r) => o.name.includes(r));
+    if ((o as Mesh).isMesh && /BaseMesh/.test(o.name)) found.push(o);
   });
+  return found;
+}
+
+/** Hides the body regions under clothes, so skin never pokes through. */
+function hideCovered(regions: Object3D[], covered: string[]) {
+  for (const o of regions) o.visible = !covered.some((r) => o.name.includes(r));
 }
 
 /** Two pages and a cover, opened in a shallow V. */
