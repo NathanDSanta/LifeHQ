@@ -2,9 +2,14 @@
   import { app } from "../app/state.svelte";
   import { ui } from "../app/ui.svelte";
   import { runAction } from "../keys/actions";
+  import { isTauri } from "../fs/tauriStore";
+  import TabStrip from "../workspace/TabStrip.svelte";
   import { workspace } from "../workspace/workspace.svelte";
   import Icon from "./Icon.svelte";
   import ProfileMenu from "./ProfileMenu.svelte";
+  import WindowControls from "./WindowControls.svelte";
+
+  const desktop = isTauri();
 
   const profile = $derived(app.settings.profile);
   const initials = $derived(
@@ -20,32 +25,26 @@
   );
 </script>
 
-<header class="topbar">
-  <button class="ghost icon" onclick={() => runAction("sidebar.toggle")} title="Toggle sidebar">
-    <Icon name="sidebar" size={18} />
-  </button>
+<!-- One bar for everything: logo, the focused pane's tabs, shortcuts and the window buttons. -->
+<header class="topbar" data-tauri-drag-region>
   <button class="ghost brand" onclick={() => app.go("dashboard")} title="Dashboard">
-    <img src="/logo.svg" alt="" width="22" height="22" />
-    <span>LifeHQ</span>
+    <img src="/logo.svg" alt="LifeHQ" width="22" height="22" />
   </button>
-  <nav>
-    <button class="ghost icon" onclick={() => app.go("diary")} title="Today's diary">
-      <Icon name="diary" size={16} />
-    </button>
-    <button class="ghost icon" onclick={() => app.go("tasks")} title="Tasks">
-      <Icon name="tasks" size={16} />
-    </button>
-  </nav>
-
-  <span class="spacer"></span>
+  <TabStrip />
   <span class="mode" class:on={modeLabel !== "NORMAL" && modeLabel !== "CTRL"} title="Editor mode">
     {modeLabel}
   </span>
+  <button class="ghost icon" onclick={() => app.go("diary")} title="Today's diary">
+    <Icon name="diary" size={17} />
+  </button>
+  <button class="ghost icon" onclick={() => app.go("tasks")} title="Tasks">
+    <Icon name="tasks" size={17} />
+  </button>
   <button class="ghost icon" onclick={() => runAction("view.hub")} title="Open the 3D hub">
-    <Icon name="hub" size={18} />
+    <Icon name="hub" size={17} />
   </button>
   <button class="ghost icon" onclick={() => app.go("settings")} title="Settings">
-    <Icon name="settings" size={18} />
+    <Icon name="settings" size={17} />
   </button>
   <div class="profile">
     <button
@@ -58,6 +57,7 @@
     </button>
     {#if ui.profileOpen}<ProfileMenu />{/if}
   </div>
+  {#if desktop}<WindowControls />{/if}
 </header>
 
 <style>
@@ -73,13 +73,9 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    font-weight: 600;
-    padding: 0.25rem 0.5rem;
-  }
-  nav {
-    display: flex;
-    gap: 0.1rem;
+    padding: 0.3rem;
+    margin-right: 0.4rem;
+    border: none;
   }
   .icon {
     display: inline-flex;
@@ -91,15 +87,13 @@
     color: var(--text);
     background: var(--panel-2);
   }
-  .spacer {
-    flex: 1;
-  }
   .mode {
     font-family: var(--mono);
     font-size: 0.7rem;
     letter-spacing: 0.04em;
     color: var(--muted);
-    margin-right: 0.4rem;
+    margin: 0 0.4rem;
+    white-space: nowrap;
   }
   .mode.on {
     color: var(--accent);

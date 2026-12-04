@@ -4,7 +4,8 @@ import { dailyPath, dailyTemplate } from "../vault/daily";
 export function welcomeNotes(today: Date): Record<string, string> {
   return {
     "Welcome.md": WELCOME,
-    "People/Ana Ruiz.md": "---\ntype: person\nbirthday: 1999-05-14\n---\n# Ana Ruiz\n\n## Story\n",
+    "People/Ana Ruiz.md":
+      "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
     "Projects/LifeHQ.md":
       "---\ntype: project\n---\n# LifeHQ\n\n- [ ] Design my own room in Blender\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
     [dailyPath(today)]:

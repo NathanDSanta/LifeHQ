@@ -42,7 +42,7 @@ class AppState {
   /** Opens one of the app's places as a tab. */
   go(view: ViewId) {
     if (view === "diary") void this.openDay(new Date());
-    else if (view === "notes") this.updateSettings({ sidebarOpen: true, sidebarTab: "files" });
+    else if (view === "notes") this.updateSettings({ sidebarOpen: true });
     else workspace.open({ kind: view });
   }
 
