@@ -33,7 +33,8 @@ export interface Pose {
   pitch: number;
 }
 
-export type Activity = "idle" | "walk" | "sit" | "lie" | "wave" | "dance" | "stretch" | "look";
+export type Activity =
+  "idle" | "walk" | "sit" | "lie" | "read" | "play" | "wave" | "dance" | "stretch" | "look";
 
 export interface PoseInput {
   activity: Activity;
@@ -49,7 +50,7 @@ export interface PoseInput {
   beat?: number;
 }
 
-const { sin, cos, abs, PI, min } = Math;
+const { sin, cos, abs, PI, min, max } = Math;
 const relaxedArms = (spread = 0.07): Pose["joints"] => ({
   shoulderL: [0.05, 0, spread],
   shoulderR: [0.05, 0, -spread],
@@ -117,6 +118,40 @@ export function sitPose(t: number): Pose {
       shoulderR: [-0.35, 0, -0.12],
       elbowL: [-0.6, 0, 0],
       elbowR: [-0.6, 0, 0],
+    },
+  };
+}
+
+/** Sitting with a book held up in both hands, eyes on the page, turning one now and then. */
+export function readPose(t: number): Pose {
+  const base = sitPose(t);
+  const turn = max(0, sin(t * 0.35)) ** 12; // a page turn every so often
+  return {
+    ...base,
+    joints: {
+      ...base.joints,
+      head: [0.38, sin(t * 0.6) * 0.05, 0],
+      shoulderL: [-0.95, 0, 0.32 + turn * 0.25],
+      shoulderR: [-0.95, 0, -0.32],
+      elbowL: [-1.25, 0, 0],
+      elbowR: [-1.25, 0, 0],
+    },
+  };
+}
+
+/** Sitting forward and teasing the pet with one hand. */
+export function playPose(t: number): Pose {
+  const base = sitPose(t);
+  const tease = sin(t * 5);
+  return {
+    ...base,
+    joints: {
+      ...base.joints,
+      spine: [0.25, 0, 0],
+      head: [0.45, sin(t * 1.3) * 0.25, 0],
+      shoulderR: [-1.0 + tease * 0.15, 0, -0.25 + tease * 0.2],
+      elbowR: [-0.3, 0, 0],
+      shoulderL: [-0.4, 0, 0.15],
     },
   };
 }
@@ -214,6 +249,10 @@ export function poseFor(input: PoseInput): Pose {
       return sitPose(t);
     case "lie":
       return liePose(t);
+    case "read":
+      return readPose(t);
+    case "play":
+      return playPose(t);
     case "wave":
       return wavePose(t, since);
     case "stretch":

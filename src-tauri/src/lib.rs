@@ -39,6 +39,7 @@ pub fn run() {
             commands::vault_read_bytes,
             commands::vault_write_bytes,
             commands::music_scan,
+            windows::hub_open,
             windows::companion_open,
             windows::companion_close,
             windows::youtube_open,

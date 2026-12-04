@@ -20,6 +20,20 @@ describe("settings", () => {
     expect(s.pets).toEqual([]);
   });
 
+  it("keeps hub pop-up choices, board pictures and the place", () => {
+    const s = parseSettings(
+      JSON.stringify({
+        hubPanels: { music: ["playing", "bogus"] },
+        boardPictures: ["Gallery/cat.png", 4],
+        place: { name: "Lisbon", lat: 38.7, lon: -9.1 },
+      }),
+    );
+    expect(s.hubPanels).toEqual({ music: ["playing"] });
+    expect(s.boardPictures).toEqual(["Gallery/cat.png"]);
+    expect(s.place?.name).toBe("Lisbon");
+    expect(parseSettings("{}").place).toBeNull();
+  });
+
   it("falls back to defaults on broken JSON", () => {
     expect(parseSettings("{oops").avatar).toEqual(DEFAULT_LOOK);
   });

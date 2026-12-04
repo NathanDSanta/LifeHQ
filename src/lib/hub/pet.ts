@@ -16,11 +16,13 @@ const SLOTS: Vec2[] = [
 export interface Owner {
   pos: Vec2;
   activity: Activity;
+  /** Which way the owner faces (rotation about y), used to come and play in front of them. */
+  facing?: number;
 }
 
 /** What a pet does once it has caught up with its owner. */
 export function restMood(restFor: number, owner: Activity): PetMood {
-  if (owner === "dance" || owner === "wave") return "happy";
+  if (owner === "dance" || owner === "wave" || owner === "play") return "happy";
   if (owner === "lie" && restFor > 2) return "sleep";
   if (restFor > 25) return "sleep";
   if (owner === "sit" && restFor > 3) return "sit";
@@ -83,11 +85,13 @@ export class Pet {
 
   /** Follows its owner around furniture, then sits, plays or naps depending on what the owner does. */
   update(dt: number, time: number, owner: Owner, floor: Box2, solids: Box2[]) {
-    const slot = SLOTS[this.slot % SLOTS.length];
-    const goal = { x: owner.pos.x + slot.x, z: owner.pos.z + slot.z };
+    const goal = this.goalNear(owner);
     const speed = this.body?.speed ?? 2.4;
     const chasing = distance(this.pos, goal) > (this.mood === "walk" ? 0.12 : 0.5);
     const moved = chasing ? this.walk(goal, speed * dt, floor, solids, dt) : false;
+    // Stuck behind furniture when called to play: hop over to the owner.
+    if (chasing && !moved && owner.activity === "play")
+      this.pos = freeSpotNear(goal, floor, solids);
     if (moved) {
       this.mood = "walk";
       this.restFor = 0;
@@ -99,6 +103,20 @@ export class Pet {
     this.root.position.set(this.pos.x, 0, this.pos.z);
     this.body?.animate({ t: time / 1000, dt, mood: this.mood });
     if (this.model) this.hop(time, moved);
+  }
+
+  /** Its own spot beside the owner, or right in front of them when they want to play. */
+  private goalNear(owner: Owner): Vec2 {
+    if (owner.activity === "play" && owner.facing !== undefined) {
+      const side = (this.slot - 0.5) * 0.35;
+      const f = owner.facing;
+      return {
+        x: owner.pos.x + Math.sin(f) * 0.75 + Math.cos(f) * side,
+        z: owner.pos.z + Math.cos(f) * 0.75 - Math.sin(f) * side,
+      };
+    }
+    const slot = SLOTS[this.slot % SLOTS.length];
+    return { x: owner.pos.x + slot.x, z: owner.pos.z + slot.z };
   }
 
   private walk(goal: Vec2, step: number, floor: Box2, solids: Box2[], dt: number) {

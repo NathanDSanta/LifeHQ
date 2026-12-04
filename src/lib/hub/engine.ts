@@ -8,6 +8,9 @@ import { Room } from "./room";
 import { Stage } from "./stage";
 import { interactableFor, type Interactable } from "./tags";
 import type { BuiltRoom } from "./maps";
+import { pinPictures } from "./board";
+import type { SeatPose } from "./character";
+import type { Daylight } from "./sky/daylight";
 
 const REACH = 0.9; // how close you must be to use furniture, in metres
 
@@ -62,6 +65,29 @@ export class HubEngine {
     this.stage.scene.add(built.root);
     this.crew.enter(this.room);
     this.setMode(this.mode === "seated" ? "player" : this.mode);
+    pinPictures(this.room, this.pictures);
+    if (this.daylight) this.setDaylight(this.daylight);
+  }
+
+  private pictures: string[] = [];
+  private daylight: Daylight | null = null;
+
+  /** Pins pictures (image URLs) to the room's picture boards. */
+  setPictures(urls: string[]) {
+    this.pictures = urls;
+    if (this.room) pinPictures(this.room, urls);
+  }
+
+  /** Lights the room and paints its windows for the time of day and the weather. */
+  setDaylight(light: Daylight) {
+    this.daylight = light;
+    this.stage.setDaylight(light);
+    for (const sky of this.room?.built.skies ?? []) sky.setDaylight(light);
+  }
+
+  /** Sit, lie down, read or play with the pet, while seated. */
+  setSeatPose(pose: SeatPose) {
+    this.character.setSeatPose(pose);
   }
 
   get character() {
@@ -108,6 +134,7 @@ export class HubEngine {
     this.crew.update(dt, now, this.cb.musicLevel());
     this.arriveAtPending(room);
     room.update(now);
+    for (const sky of room.built.skies ?? []) sky.update(now);
     room.pulse(this.cb.musicLevel());
   }
 

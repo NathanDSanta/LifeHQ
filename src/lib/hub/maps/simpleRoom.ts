@@ -8,6 +8,8 @@ import {
   petBed,
   pottedPlant,
 } from "./decor";
+import type { MeshStandardMaterial } from "three";
+import { skyWindow } from "../sky/skyView";
 import { box, cylinder, glow, item, light, mat, roomShell, sphere } from "./kit";
 import type { BuiltRoom } from "./types";
 
@@ -22,14 +24,14 @@ export function buildSimpleRoom(): BuiltRoom {
 
   const desk = item(
     "diary",
-    "Diary desk",
+    "Desk",
     -3,
     -2.2,
     box(1.6, 0.08, 0.8, wood, 0, 0.72, 0),
     box(0.08, 0.72, 0.7, wood, -0.74, 0, 0),
     box(0.08, 0.72, 0.7, wood, 0.74, 0, 0),
-    box(0.5, 0.03, 0.35, dark, 0, 0.8, 0),
-    box(0.5, 0.32, 0.03, glow("#9fd8ff", 1.2), 0, 0.83, -0.17),
+    ...computer(dark),
+    ...papers(),
   );
   desk.rotation.y = Math.PI / 2;
 
@@ -44,14 +46,12 @@ export function buildSimpleRoom(): BuiltRoom {
   }
 
   const board = item(
-    "tasks",
-    "Task board",
+    "board",
+    "Picture board",
     0.6,
     -3.92,
-    box(1.6, 1, 0.05, mat("#c69c6d"), 0, 1.2, 0),
-    box(0.3, 0.3, 0.02, mat("#ffd166"), -0.45, 1.6, 0.04),
-    box(0.3, 0.3, 0.02, mat("#06d6a0"), 0, 1.45, 0.04),
-    box(0.3, 0.3, 0.02, mat("#ef476f"), 0.45, 1.6, 0.04),
+    box(1.8, 1.1, 0.05, mat("#c69c6d"), 0, 1.15, 0),
+    box(0.25, 0.25, 0.02, mat("#ffd166"), 0.72, 1.95, 0.04),
   );
 
   const speaker = item(
@@ -108,7 +108,38 @@ export function buildSimpleRoom(): BuiltRoom {
   root.add(desk, shelf, board, speaker, sofa, screen, calendar, settings);
   root.add(...decorations());
   root.add(light("#ffd9a0", 6, 0, 2.6, 0, 9));
-  return { root };
+  const outside = skyWindow(8, 2.75, 1.1, 1.1, 1.2);
+  root.add(outside.group);
+  return { root, skies: [outside.view] };
+}
+
+/** A monitor, keyboard and mouse; the screen glows. */
+function computer(dark: MeshStandardMaterial) {
+  const screen = box(0.56, 0.34, 0.025, glow("#9fd8ff", 1.2), 0, 0.92, -0.2);
+  screen.rotation.x = -0.08;
+  return [
+    box(0.62, 0.4, 0.04, dark, 0, 0.89, -0.23),
+    screen,
+    box(0.06, 0.12, 0.06, dark, 0, 0.78, -0.24),
+    box(0.22, 0.015, 0.16, dark, 0, 0.78, -0.24),
+    box(0.46, 0.02, 0.15, mat("#3d405b"), 0, 0.8, 0.08),
+    box(0.06, 0.02, 0.09, mat("#3d405b"), 0.36, 0.8, 0.1),
+  ];
+}
+
+/** A few loose sheets of paper and a pencil. */
+function papers() {
+  const paper = mat("#fbf8ee");
+  const sheets = [
+    box(0.21, 0.004, 0.29, paper, -0.5, 0.8, 0.05),
+    box(0.21, 0.004, 0.29, paper, -0.46, 0.805, 0.08),
+    box(0.21, 0.004, 0.29, mat("#fff3b0"), 0.5, 0.8, -0.05),
+  ];
+  sheets[1].rotation.y = 0.25;
+  sheets[2].rotation.y = -0.15;
+  const pencil = box(0.012, 0.012, 0.17, mat("#f2b632"), -0.36, 0.81, 0.12);
+  pencil.rotation.y = 0.6;
+  return [...sheets, pencil];
 }
 
 function decorations() {

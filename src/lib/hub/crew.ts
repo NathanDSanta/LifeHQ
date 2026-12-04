@@ -49,7 +49,7 @@ export class Crew {
     if (!room) return;
     const c = this.character;
     c.update(dt, now, room.floor, room.solids, music);
-    const owner = { pos: c.pos, activity: c.activity };
+    const owner = { pos: c.pos, activity: c.activity, facing: c.root.rotation.y };
     for (const pet of this.pets) pet.update(dt, now, owner, room.floor, room.solids);
   }
 }

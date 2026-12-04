@@ -11,6 +11,7 @@ import {
   WebGLRenderer,
   type Object3D,
 } from "three";
+import { mix, type Daylight } from "./sky/daylight";
 
 /** The camera looks at its focus point from this direction (isometric). */
 const VIEW_OFFSET = new Vector3(12, 12, 12);
@@ -61,8 +62,30 @@ export class Stage {
     this.resize();
   }
 
+  private tint = "#ffffff";
+  private light: Daylight | null = null;
+
+  /** The skin's light colour. */
   setTint(color: string) {
-    this.sun.color.set(color);
+    this.tint = color;
+    this.applyLight();
+  }
+
+  /** Time of day and weather: the sun gets lower, warmer or dimmer; nights are blue. */
+  setDaylight(light: Daylight) {
+    this.light = light;
+    this.applyLight();
+  }
+
+  private applyLight() {
+    const d = this.light;
+    this.sun.color.set(d ? mix(this.tint, d.sun, 0.45) : this.tint);
+    if (!d) return;
+    this.sun.intensity = 0.7 + d.sunIntensity * 0.6;
+    this.sky.intensity = 0.55 + d.ambient * 0.6;
+    this.sky.color.set(mix("#5a68b0", "#dfe6ff", d.day));
+    const height = 4 + Math.max(0, Math.sin(d.elevation)) * 8;
+    this.sun.position.set(5, height, 7);
   }
 
   resize() {
