@@ -1,3 +1,5 @@
+import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
+import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
 import type { KeymapOverrides } from "../keys/keymap";
 
 export type CalendarView = "month" | "week" | "workweek" | "day";
@@ -17,8 +19,12 @@ export interface Settings {
   musicFolder: string;
   hubMap: string;
   hubSkin: string;
+  /** "builtin" for the character you dress in the hub, or the name of a Blender model. */
   hubCharacter: string;
+  /** "builtin" for the pets below, or the name of a Blender model for the first pet. */
   pet: string;
+  avatar: AvatarLook;
+  pets: PetLook[];
   vimMode: boolean;
   lineNumbers: "off" | "relative" | "absolute";
   banners: "all" | "daily" | "off";
@@ -37,8 +43,10 @@ export const DEFAULT_SETTINGS: Settings = {
   musicFolder: "",
   hubMap: "simple",
   hubSkin: "neon",
-  hubCharacter: "capsule",
-  pet: "blob",
+  hubCharacter: "builtin",
+  pet: "builtin",
+  avatar: DEFAULT_LOOK,
+  pets: DEFAULT_PETS,
   vimMode: true,
   lineNumbers: "relative",
   banners: "all",
@@ -49,17 +57,25 @@ export const DEFAULT_SETTINGS: Settings = {
   profile: { id: "", name: "", color: "#8b7bff" },
 };
 
+/** Names used before v0.2 for the built-in character and pet. */
+const LEGACY_BUILTIN = ["capsule", "blob"];
+
 /** Reads saved settings, filling anything missing or broken with defaults. */
 export function parseSettings(json: string | null): Settings {
   if (!json) return withProfileId({ ...DEFAULT_SETTINGS });
   try {
-    const saved = JSON.parse(json) as Partial<Settings>;
-    return withProfileId({
+    const saved = JSON.parse(json);
+    const merged: Settings = {
       ...DEFAULT_SETTINGS,
       ...saved,
       keymaps: { leader: {}, ctrl: {}, ...saved.keymaps },
       profile: { ...DEFAULT_SETTINGS.profile, ...saved.profile },
-    });
+    };
+    merged.avatar = normalizeLook(saved.avatar);
+    merged.pets = saved.pets === undefined ? DEFAULT_PETS : normalizePets(saved.pets);
+    if (LEGACY_BUILTIN.includes(merged.hubCharacter)) merged.hubCharacter = "builtin";
+    if (LEGACY_BUILTIN.includes(merged.pet)) merged.pet = "builtin";
+    return withProfileId(merged);
   } catch {
     return withProfileId({ ...DEFAULT_SETTINGS });
   }

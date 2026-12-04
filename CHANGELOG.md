@@ -6,14 +6,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
-
-- One workspace instead of separate pages: a top bar (logo, search, 3D hub, settings, profile), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
-- Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
-- Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
-- Calendar widget switches between month, week, work week and day.
-- Backlinks stay at the bottom of each note with a fixed height.
-
 ### Added
 
 - Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.
@@ -21,6 +13,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - flash.nvim style jumping (`s`, `S`, `/`).
 - Banners on notes; diary banners show the date, week, entries and open tasks.
 - A local profile, ready for multiplayer rooms later.
+- Built-in character you can dress in the hub's new **Wardrobe**: female or male, height, skin, 12 hair styles, hats, face shape, eyes, brows, nose, mouth, extras, glasses, tops, bottoms and shoes, each in any colour.
+- Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
+- Up to four pets: cats (7 coats), dogs (7 breeds), snakes, hamsters, bunnies, birds and turtles, with their own walks, naps and moods.
+- Blender characters can use `Sleep`, `Wave`, `Dance` and `Stretch` animations too.
+
+### Changed
+
+- One workspace instead of separate pages: a top bar (logo, search, 3D hub, settings, profile), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
+- Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
+- Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
+- Calendar widget switches between month, week, work week and day.
+- Backlinks stay at the bottom of each note with a fixed height.
+- The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
+- The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
 
 ## [0.1.0] - 2026-12-03
 

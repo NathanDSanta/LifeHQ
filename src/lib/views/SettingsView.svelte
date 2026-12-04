@@ -108,7 +108,7 @@
         value={app.settings.hubCharacter}
         onchange={(e) => app.updateSettings({ hubCharacter: e.currentTarget.value })}
       >
-        <option value="capsule">Capsule</option>
+        <option value="builtin">Built-in (dress it in the hub's wardrobe)</option>
         {#each models.characters as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     </label>
@@ -118,7 +118,7 @@
         value={app.settings.pet}
         onchange={(e) => app.updateSettings({ pet: e.currentTarget.value })}
       >
-        <option value="blob">Blob</option>
+        <option value="builtin">Built-in (pick them in the hub's wardrobe)</option>
         {#each models.pets as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     </label>
@@ -145,7 +145,8 @@
     <div class="card group">
       <h2>Desktop companion</h2>
       <p class="muted">
-        Your character and pet wander along the bottom of your screen while you work.
+        Your whole room floats on your desktop as a little diorama, with your character and pets
+        living in it while you work. Drag it anywhere.
       </p>
       <div class="row">
         <button class="primary" onclick={() => companion("open")}>Show companion</button>

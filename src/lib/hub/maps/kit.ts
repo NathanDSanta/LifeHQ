@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   CanvasTexture,
+  RepeatWrapping,
   SRGBColorSpace,
   CylinderGeometry,
   Group,
@@ -95,20 +96,70 @@ export interface Shell {
   height: number;
   floor: MeshStandardMaterial;
   wall: MeshStandardMaterial;
+  /** Wooden planks (default), square tiles, or a plain floor. */
+  pattern?: "planks" | "tiles" | "plain";
 }
 
 /** Floor plus the two back walls (on -x and -z), the only ones the isometric camera sees. */
-export function roomShell({ size, height, floor, wall }: Shell): Group {
+export function roomShell({ size, height, floor, wall, pattern = "planks" }: Shell): Group {
   const half = size / 2;
   const t = 0.2;
   const shell = new Group();
+  if (pattern !== "plain") floor.map = floorTexture(pattern, size);
   const floorMesh = box(size, t, size, floor, 0, -t, 0);
   floorMesh.userData.lifehq = "floor";
   const left = box(t, height, size + t, wall, -half - t / 2, -t, -t / 2);
   const right = box(size, height, t, wall, 0, -t, -half - t / 2);
   left.castShadow = right.castShadow = false;
-  shell.add(floorMesh, left, right);
+  shell.add(floorMesh, left, right, baseboards(size, wall));
   return shell;
+}
+
+/** A skirting board along the bottom of both walls, a shade darker than the wall. */
+function baseboards(size: number, wall: MeshStandardMaterial) {
+  const half = size / 2;
+  const trim = mat(wall.color.clone().multiplyScalar(0.7));
+  const g = new Group();
+  g.add(
+    box(0.04, 0.12, size, trim, -half + 0.02, 0, 0),
+    box(size, 0.12, 0.04, trim, 0, 0, -half + 0.02),
+  );
+  return g;
+}
+
+/** Light-and-dark lines painted in grey, so the floor's own colour still shows through. */
+function floorTexture(pattern: "planks" | "tiles", size: number) {
+  const canvas = paint(512, 512, (ctx) => {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 512, 512);
+    if (pattern === "tiles") return drawTiles(ctx);
+    drawPlanks(ctx);
+  });
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  texture.repeat.set(size / 4, size / 4);
+  return texture;
+}
+
+function drawPlanks(ctx: CanvasRenderingContext2D) {
+  const row = 512 / 8;
+  for (let r = 0; r < 8; r++) {
+    const shift = (r * 197) % 512;
+    for (let x = -512; x < 512; x += 256) {
+      const tone = 225 + ((r * 7 + x / 32) % 4) * 8;
+      ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
+      ctx.fillRect(x + shift, r * row, 254, row - 3);
+    }
+  }
+}
+
+function drawTiles(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#c8c8c8";
+  for (let i = 0; i <= 512; i += 128) {
+    ctx.fillRect(i - 2, 0, 4, 512);
+    ctx.fillRect(0, i - 2, 512, 4);
+  }
 }
 
 /** A framed window on the left wall (x = -size/2), showing a picture behind it. */

@@ -1,52 +1,53 @@
-import { Mesh, PlaneGeometry, ShadowMaterial } from "three";
-import { Character } from "./character";
-import { Pet } from "./pet";
+import { Crew } from "./crew";
+import type { MapDef } from "./maps";
+import { Roamer } from "./roamer";
+import { Room } from "./room";
 import { Stage } from "./stage";
-import type { Box2 } from "./movement";
 
-const AREA: Box2 = { minX: -1.6, maxX: 1.6, minZ: -1, maxZ: 1 };
-
-/** A tiny scene with only the character and pet, drawn on a transparent window. */
+/**
+ * The desktop companion: the whole room as a little diorama on a transparent
+ * window, with the character and pets living in it on their own.
+ */
 export class CompanionScene {
-  private stage: Stage;
-  private character = new Character();
-  private pet = new Pet();
+  readonly crew = new Crew();
+  readonly stage: Stage;
+  private room: Room | null = null;
+  private roamer = new Roamer();
   private frame = 0;
   private last = performance.now();
-  private wait = 1;
+  private building = 0;
 
-  constructor(container: HTMLElement, color: string) {
+  constructor(container: HTMLElement) {
     this.stage = new Stage(container);
-    this.stage.viewSize = 4.2;
-    this.stage.resize();
-    const ground = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ opacity: 0.25 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    this.character.setColor(color);
-    this.character.pos = { x: 0, z: 0 };
-    this.stage.scene.add(ground, this.character.root, this.pet.root);
+    this.stage.scene.add(this.crew.group);
     this.frame = requestAnimationFrame(this.loop);
+  }
+
+  async setRoom(def: MapDef) {
+    const ticket = ++this.building; // ignore rooms that finish loading after a newer one
+    const built = await def.build();
+    if (ticket !== this.building) return;
+    if (this.room) this.stage.scene.remove(this.room.built.root);
+    this.room = new Room(built);
+    this.stage.scene.add(built.root);
+    this.crew.enter(this.room);
+    this.stage.fitTo(built.root);
   }
 
   private loop = (now: number) => {
     this.frame = requestAnimationFrame(this.loop);
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
-    this.wander(dt);
-    this.character.update(dt, now, AREA, []);
-    this.pet.update(dt, now, this.character.pos, AREA, []);
+    if (this.room) {
+      this.roamer.update(dt, this.crew.character, this.room);
+      this.crew.update(dt, now);
+      this.room.update(now);
+    }
     this.stage.render();
   };
 
-  private wander(dt: number) {
-    if (this.character.walking) return;
-    this.wait -= dt;
-    if (this.wait > 0) return;
-    this.wait = 3 + Math.random() * 5;
-    this.character.walkTo({
-      x: AREA.minX + Math.random() * (AREA.maxX - AREA.minX),
-      z: AREA.minZ + Math.random() * (AREA.maxZ - AREA.minZ),
-    });
+  resize() {
+    if (this.room) this.stage.fitTo(this.room.built.root);
   }
 
   dispose() {

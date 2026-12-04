@@ -57,7 +57,8 @@ Open **Settings → 3D hub** and click **Import room**, **Import character** or 
 
 - Model it facing **−Y**, which is the way it faces you in Blender's Front view (numpad 1).
 - Put the feet at the origin.
-- Optional animations (Action names): `Idle`, `Walk`, `Sit`. LifeHQ plays whichever exists for what the character is doing. Push each action to an NLA track so the exporter includes it.
+- Optional animations (Action names): `Idle`, `Walk`, `Sit`, `Sleep`, `Wave`, `Dance`, `Stretch`. LifeHQ plays whichever exists for what the character is doing, and falls back to `Idle` (or `Sit` for `Sleep`). Push each action to an NLA track so the exporter includes it.
+- To go back to the built-in character or pets, pick **Built-in** under Character or Pet in **Settings → 3D hub**. A Blender pet replaces your first pet.
 
 ## Tips for a good look
 

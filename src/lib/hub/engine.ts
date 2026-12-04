@@ -1,9 +1,8 @@
 import { Plane, Raycaster, Vector2, Vector3 } from "three";
-import { Character } from "./character";
+import { Crew } from "./crew";
 import { nextMode, type ControlEvent, type ControlMode } from "./controlMode";
 import { Input } from "./input";
 import { approachPoint, grow, inside } from "./movement";
-import { Pet } from "./pet";
 import { Roamer } from "./roamer";
 import { Room } from "./room";
 import { Stage } from "./stage";
@@ -24,11 +23,10 @@ export interface HubCallbacks {
   musicLevel: () => number;
 }
 
-/** The game loop: room, character, pet, input and camera together. */
+/** The game loop: room, character, pets, input and camera together. */
 export class HubEngine {
   readonly stage: Stage;
-  readonly character = new Character();
-  readonly pet = new Pet();
+  readonly crew = new Crew();
   mode: ControlMode = "player";
   /** While a console is open, the hub ignores movement keys. */
   paused = false;
@@ -45,7 +43,7 @@ export class HubEngine {
     private cb: HubCallbacks,
   ) {
     this.stage = new Stage(container);
-    this.stage.scene.add(this.character.root, this.pet.root);
+    this.stage.scene.add(this.crew.group);
     this.input.attach();
     const canvas = this.stage.renderer.domElement;
     canvas.addEventListener("pointermove", this.onPointerMove);
@@ -60,12 +58,28 @@ export class HubEngine {
     if (this.room) this.stage.scene.remove(this.room.built.root);
     this.room = new Room(built);
     this.stage.scene.add(built.root);
-    this.character.stand();
-    this.character.target = null;
-    this.character.pos = { x: -0.5, z: 0.3 };
-    this.character.root.rotation.y = Math.PI / 4; // face the camera
-    this.pet.placeNear(this.character.pos, this.room.floor, this.room.solids);
+    this.crew.enter(this.room);
     this.setMode(this.mode === "seated" ? "player" : this.mode);
+  }
+
+  get character() {
+    return this.crew.character;
+  }
+
+  /** Stops and turns to face the camera, e.g. while you change clothes. */
+  startPosing() {
+    if (this.mode === "seated") this.standUp();
+    const c = this.character;
+    c.target = null;
+    this.pending = null;
+    c.root.rotation.y = Math.PI / 4;
+    // Look a little to the right of the character, so the wardrobe panel doesn't cover it.
+    const side = 0.55;
+    this.stage.setFocus(new Vector3(c.pos.x + side, 0.85, c.pos.z - side), 2.6);
+  }
+
+  stopPosing() {
+    this.stage.setFocus(null);
   }
 
   toggleRoaming() {
@@ -103,9 +117,8 @@ export class HubEngine {
 
   private tick(dt: number, now: number, room: Room) {
     this.readInput(room);
-    if (this.mode === "roaming") this.roamer.update(dt, this.character, room);
-    this.character.update(dt, now, room.floor, room.solids);
-    this.pet.update(dt, now, this.character.pos, room.floor, room.solids);
+    if (this.mode === "roaming" && !this.paused) this.roamer.update(dt, this.character, room);
+    this.crew.update(dt, now, this.cb.musicLevel());
     this.arriveAtPending(room);
     room.update(now);
     room.pulse(this.cb.musicLevel());
@@ -155,7 +168,7 @@ export class HubEngine {
 
   private use(item: Interactable) {
     if (item.action === "seat") {
-      this.character.sitOn(item.object);
+      this.character.sitOn(item.object, item.label);
       this.event("sit");
     } else {
       this.cb.onInteract(item);
@@ -192,15 +205,22 @@ export class HubEngine {
     return hits.length ? interactableFor(hits[0].object, this.room.interactables) : null;
   }
 
+  /** Did the click land on the character? */
+  private hitCharacter(event: MouseEvent): boolean {
+    return this.pick(event).intersectObject(this.character.root, true).length > 0;
+  }
+
   private onPointerMove = (event: PointerEvent) => {
     const item = this.paused ? null : this.hit(event);
-    this.stage.renderer.domElement.style.cursor = item ? "pointer" : "default";
-    this.cb.onHover(item?.label ?? null);
+    const you = !item && !this.paused && this.hitCharacter(event);
+    this.stage.renderer.domElement.style.cursor = item || you ? "pointer" : "default";
+    this.cb.onHover(item?.label ?? (you ? "Say hi" : null));
   };
 
   private onClick = (event: MouseEvent) => {
     if (this.paused || !this.room) return;
     this.event("input");
+    if (this.hitCharacter(event)) return this.character.play("wave");
     const item = this.hit(event);
     if (item) return this.goUse(item);
     const point = this.pick(event).ray.intersectPlane(

@@ -1,63 +1,128 @@
-import {
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  SphereGeometry,
-  ConeGeometry,
-  type Object3D,
-} from "three";
+import { Group, type Object3D } from "three";
+import type { Activity } from "./avatar/pose";
 import { distance, freeSpotNear, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
+import { buildPet, type PetBody, type PetMood } from "./pets";
+import { DEFAULT_PETS, type PetLook } from "./pets/look";
+import { disposeTree } from "./shapes";
 
-/** A small pet that follows the character around. A Blender model can replace it. */
+/** Where each pet likes to be, relative to its owner, so several pets don't pile up. */
+const SLOTS: Vec2[] = [
+  { x: 0.8, z: 0.6 },
+  { x: -0.75, z: 0.7 },
+  { x: 0.75, z: -0.65 },
+  { x: -0.7, z: -0.7 },
+];
+
+export interface Owner {
+  pos: Vec2;
+  activity: Activity;
+}
+
+/** What a pet does once it has caught up with its owner. */
+export function restMood(restFor: number, owner: Activity): PetMood {
+  if (owner === "dance" || owner === "wave") return "happy";
+  if (owner === "lie" && restFor > 2) return "sleep";
+  if (restFor > 25) return "sleep";
+  if (owner === "sit" && restFor > 3) return "sit";
+  if (restFor > 6) return "sit";
+  return "idle";
+}
+
+/** A pet that follows the character around. A Blender model can replace the built-in body. */
 export class Pet {
   readonly root = new Group();
   pos: Vec2 = { x: 1, z: 2 };
-  private hop = 0;
+  mood: PetMood = "idle";
+  private body: PetBody | null = null;
+  private model: Object3D | null = null;
+  private restFor = 0;
 
-  constructor(color = "#9ad1ff") {
-    this.root.add(makeBlob(color));
+  constructor(
+    look: PetLook = DEFAULT_PETS[0],
+    readonly slot = 0,
+  ) {
+    this.setLook(look);
+  }
+
+  setLook(look: PetLook) {
+    this.clear();
+    this.body = buildPet(look);
+    this.root.add(this.body.root);
   }
 
   useModel(model: Object3D) {
-    this.root.clear();
+    this.clear();
     model.traverse((o) => (o.castShadow = true));
+    this.model = model;
     this.root.add(model);
+  }
+
+  private clear() {
+    for (const child of [...this.root.children]) {
+      this.root.remove(child);
+      if (child !== this.model) disposeTree(child);
+    }
+    this.body = null;
+    this.model = null;
+  }
+
+  dispose() {
+    this.clear();
   }
 
   /** Puts the pet on a free spot next to its owner, never inside furniture. */
   placeNear(owner: Vec2, floor: Box2, solids: Box2[]) {
-    this.pos = freeSpotNear(owner, floor, solids);
+    const slot = SLOTS[this.slot % SLOTS.length];
+    // freeSpotNear tries (+0.8, +0.6) first, so this lands on the pet's own slot when it is free.
+    this.pos = freeSpotNear(
+      { x: owner.x + slot.x - 0.8, z: owner.z + slot.z - 0.6 },
+      floor,
+      solids,
+    );
   }
 
-  /** Stays about a metre from its owner, hopping while it moves, and walks around furniture. */
-  update(dt: number, time: number, owner: Vec2, floor: Box2, solids: Box2[]) {
-    const goal = { x: owner.x + 0.8, z: owner.z + 0.6 };
-    const moving = distance(this.pos, goal) > 0.4;
-    if (moving) {
-      const next = resolveMove(this.pos, stepTowards(this.pos, goal, 2.4 * dt), floor, solids);
-      this.root.rotation.y = Math.atan2(next.x - this.pos.x, next.z - this.pos.z);
-      this.pos = next;
+  /** Follows its owner around furniture, then sits, plays or naps depending on what the owner does. */
+  update(dt: number, time: number, owner: Owner, floor: Box2, solids: Box2[]) {
+    const slot = SLOTS[this.slot % SLOTS.length];
+    const goal = { x: owner.pos.x + slot.x, z: owner.pos.z + slot.z };
+    const speed = this.body?.speed ?? 2.4;
+    const chasing = distance(this.pos, goal) > (this.mood === "walk" ? 0.12 : 0.5);
+    const moved = chasing ? this.walk(goal, speed * dt, floor, solids, dt) : false;
+    if (moved) {
+      this.mood = "walk";
+      this.restFor = 0;
+    } else {
+      this.restFor += dt;
+      this.mood = restMood(this.restFor, owner.activity);
+      if (this.mood !== "sleep") this.face(owner.pos, dt * 2);
     }
-    this.hop = moving ? Math.abs(Math.sin(time * 0.015)) * 0.18 : Math.sin(time * 0.003) * 0.02;
-    this.root.position.set(this.pos.x, this.hop, this.pos.z);
+    this.root.position.set(this.pos.x, 0, this.pos.z);
+    this.body?.animate({ t: time / 1000, dt, mood: this.mood });
+    if (this.model) this.hop(time, moved);
   }
-}
 
-function makeBlob(color: string): Group {
-  const blob = new Group();
-  const skin = new MeshStandardMaterial({ color, roughness: 0.5 });
-  const body = new Mesh(new SphereGeometry(0.22, 20, 14), skin);
-  body.scale.set(1, 0.85, 1);
-  body.position.y = 0.2;
-  body.castShadow = true;
-  const dark = new MeshStandardMaterial({ color: "#1d1d2b" });
-  for (const side of [-1, 1]) {
-    const ear = new Mesh(new ConeGeometry(0.07, 0.16, 10), skin);
-    ear.position.set(side * 0.11, 0.42, 0);
-    const eye = new Mesh(new SphereGeometry(0.03, 10, 8), dark);
-    eye.position.set(side * 0.08, 0.25, 0.19);
-    blob.add(ear, eye);
+  private walk(goal: Vec2, step: number, floor: Box2, solids: Box2[], dt: number) {
+    const next = resolveMove(this.pos, stepTowards(this.pos, goal, step), floor, solids);
+    if (distance(next, this.pos) < step * 0.2) return false; // stuck against furniture
+    this.turn(Math.atan2(next.x - this.pos.x, next.z - this.pos.z), dt * 12);
+    this.pos = next;
+    return true;
   }
-  blob.add(body);
-  return blob;
+
+  private face(target: Vec2, k: number) {
+    if (distance(target, this.pos) < 0.05) return;
+    this.turn(Math.atan2(target.x - this.pos.x, target.z - this.pos.z), k);
+  }
+
+  private turn(angle: number, k: number) {
+    const current = this.root.rotation.y;
+    const diff = Math.atan2(Math.sin(angle - current), Math.cos(angle - current));
+    this.root.rotation.y = current + diff * Math.min(1, k);
+  }
+
+  /** Blender pets have no rig we know about, so they just hop while moving. */
+  private hop(time: number, moving: boolean) {
+    const y = moving ? Math.abs(Math.sin(time * 0.015)) * 0.18 : Math.sin(time * 0.003) * 0.02;
+    this.root.position.y = y;
+  }
 }
