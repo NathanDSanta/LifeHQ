@@ -140,7 +140,7 @@ export class Avatar {
       model,
       worn.flatMap((w) => w.style.hides),
     );
-    this.shape(look);
+    this.shape(model, look);
     model.traverse((o) => {
       o.castShadow = true;
       o.frustumCulled = false;
@@ -178,13 +178,49 @@ export class Avatar {
     return bone;
   }
 
-  /** Height scales the whole character; build widens the torso; head size scales the head. */
-  private shape(look: AvatarLook) {
-    const wide = 0.92 + look.build * 0.2;
-    for (const name of ["Avatar_Spine", "Avatar_Spine1"])
-      this.bones.get(name)?.scale.set(wide, 1, wide);
-    for (const name of ["Avatar_Spine2"]) this.bones.get(name)?.scale.set(1 / wide, 1, 1 / wide);
+  /**
+   * Body proportions. Widths scale the spine bones; lengths move a joint further
+   * from its parent, which stretches the limb between them. Height scales the
+   * whole character (in setLook). Longer legs lift the body so the feet stay on the floor.
+   */
+  private shape(model: Object3D, look: AvatarLook) {
+    const footBefore = this.footHeight(model);
+    const build = 0.92 + look.build * 0.2;
+    const waist = 0.85 + look.waist * 0.3;
+    this.scaleBone("Avatar_Spine", build * waist, 1, build * waist);
+    this.scaleBone("Avatar_Spine1", 1 / waist, 1, 1 / waist);
+    this.scaleBone("Avatar_Spine2", 1 / build, 1, 1 / build);
     this.bones.get(BONE.head)?.scale.setScalar(0.9 + look.headSize * 0.2);
+    const legs = 0.88 + look.legs * 0.24;
+    const arms = 0.88 + look.arms * 0.24;
+    for (const side of ["Left", "Right"]) {
+      this.stretch(`Avatar_${side}Leg`, legs);
+      this.stretch(`Avatar_${side}Foot`, legs);
+      this.stretch(`Avatar_${side}ForeArm`, arms);
+      this.stretch(`Avatar_${side}Hand`, arms);
+      this.stretch(`Avatar_${side}Arm`, 0.8 + look.shoulders * 0.4);
+      this.stretch(`Avatar_${side}UpLeg`, 0.8 + look.hips * 0.4);
+    }
+    this.stretch(BONE.head, 0.8 + look.neck * 0.4);
+    model.position.y += footBefore - this.footHeight(model);
+  }
+
+  private scaleBone(name: string, x: number, y: number, z: number) {
+    this.bones.get(name)?.scale.set(x, y, z);
+  }
+
+  /** Moves a joint along the bone it hangs from, so that bone gets longer or shorter. */
+  private stretch(name: string, by: number) {
+    const bone = this.bones.get(name);
+    if (!bone) return;
+    bone.userData.rest ??= bone.position.clone();
+    bone.position.copy(bone.userData.rest).multiplyScalar(by);
+  }
+
+  private footHeight(model: Object3D): number {
+    model.updateMatrixWorld(true);
+    const foot = this.bones.get(BONE.feet);
+    return foot ? foot.getWorldPosition(new Vector3()).y : 0;
   }
 
   private animate(model: Object3D, clips: AnimationClip[]) {
@@ -207,7 +243,7 @@ export class Avatar {
       this.mixer.setTime(0);
       model.updateMatrixWorld(true);
       const local = (b: Bone) => model.worldToLocal(b.getWorldPosition(new Vector3()));
-      const h = local(hips);
+      const h = local(hips).add(model.position);
       const toHead = local(head).sub(h);
       const lying = activity === "lie";
       // Lying: turn so the head points to -z, like the sofa and bed expect.

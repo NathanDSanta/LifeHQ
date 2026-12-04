@@ -60,6 +60,7 @@ describe("look", () => {
     expect(look.body).toBe("female");
     expect(look.hairColor).toBe(DEFAULT_LOOK.hairColor);
     expect(look.build).toBe(1);
+    expect(look.legs).toBe(0.5);
     expect(look.outfit).toEqual({ hat: "cap" });
   });
 

@@ -13,6 +13,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - flash.nvim style jumping (`s`, `S`, `/`).
 - Banners on notes; diary banners show the date, week, entries and open tasks.
 - A local profile, ready for multiplayer rooms later.
+- Body proportion sliders in the character creator: leg and arm length, shoulder, waist and hip width, and neck length.
 - The character is remade from a real character kit: a rigged body with 34 hairstyles, 13 beards, 44 tops, 33 bottoms, 24 shoes, glasses, headwear, earrings and 81 face pictures (Decentraland avatar assets, Apache-2.0), and motion-captured animations (Quaternius, CC0).
 - Character creator (hub → **Character**): a turnable live preview on a podium with poses, options shown as pictures, presets, random, undo, and save or cancel. Female or male; sliders for height, build, head size, jaw, cheeks, eyes, nose and lips; face shapes, eye shapes, make-up, 17 hairstyles, facial hair, glasses, headwear, earrings, marks, tops, bottoms and shoes, each in any colour.
 - Pets get a size slider and a collar, picked in the creator with a live preview.

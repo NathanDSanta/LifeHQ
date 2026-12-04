@@ -46,6 +46,18 @@ export const SECTIONS: Section[] = [
           { field: "headSize", low: "Small head", high: "Big head" },
         ],
       },
+      {
+        kind: "sliders",
+        label: "Proportions",
+        fields: [
+          { field: "legs", low: "Short legs", high: "Long legs" },
+          { field: "arms", low: "Short arms", high: "Long arms" },
+          { field: "shoulders", low: "Narrow shoulders", high: "Wide shoulders" },
+          { field: "waist", low: "Narrow waist", high: "Wide waist" },
+          { field: "hips", low: "Narrow hips", high: "Wide hips" },
+          { field: "neck", low: "Short neck", high: "Long neck" },
+        ],
+      },
       { kind: "colors", label: "Skin", field: "skin", palette: [...SKIN_TONES, ...FANTASY_SKINS] },
     ],
   },
