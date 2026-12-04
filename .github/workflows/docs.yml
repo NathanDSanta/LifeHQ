@@ -1,0 +1,39 @@
+# Publishes the documentation, kept apart from the app code:
+# - website/  -> the gh-pages branch (GitHub Pages site)
+# - wiki/     -> the GitHub wiki
+name: Docs
+
+on:
+  push:
+    branches: [develop]
+    paths: ["website/**", "wiki/**", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs
+  cancel-in-progress: true
+
+jobs:
+  website:
+    name: Publish website to gh-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./website
+          publish_branch: gh-pages
+          commit_message: "docs: publish website from"
+
+  wiki:
+    name: Sync guides to the wiki
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Andrew-Chen-Wang/github-wiki-action@v4
+        with:
+          path: wiki/

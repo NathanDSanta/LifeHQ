@@ -1,0 +1,42 @@
+# Light checks for everyday work: lint, types and unit tests.
+# The full app is NOT built here; that happens in release.yml.
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: UI (format, types, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm test
+
+  core:
+    name: Rust core (format, lint, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      # Only the core crate: it has no desktop dependencies, so this stays fast.
+      - run: cargo fmt --all --check
+      - run: cargo clippy -p lifehq-core --all-targets -- -D warnings
+      - run: cargo test -p lifehq-core

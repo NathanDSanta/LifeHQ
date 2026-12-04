@@ -1,0 +1,44 @@
+# The 3D hub
+
+The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **Enter 3D hub** in the sidebar; click **Normal mode** (top right) to go back.
+
+## Controls
+
+|                            | Keyboard and mouse                                         | Controller |
+| -------------------------- | ---------------------------------------------------------- | ---------- |
+| Walk                       | Click the floor, or WASD / arrow keys                      | Left stick |
+| Use furniture              | Click it, or stand next to it and press **E** or **Enter** | **A**      |
+| Leave a console / stand up | **Esc**                                                    | **B**      |
+| Zoom                       | Mouse wheel                                                |            |
+
+## Who is in control
+
+The pill at the top left shows the mode:
+
+- **You're in control**: your keyboard, mouse or controller moves the character.
+- **Roaming on its own**: the character wanders and visits furniture by itself. Click **Let it roam** to start it, or just press a key or click to take control back.
+- **Sitting**: the character sits on a seat and stays there.
+
+When the LifeHQ window loses focus, the character starts roaming **unless it is sitting**, so you can leave it on the sofa while you work.
+
+## Furniture
+
+Each room has one piece of furniture per feature. Click it and your character walks over and opens a console:
+
+| Furniture action               | Console commands                                                            |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| Diary                          | Type anything to add a time-stamped entry; `open` shows today in the editor |
+| Tasks                          | `add <text>`; type a task's number to complete it                           |
+| Notes                          | Type words to search; `open <n>` opens a result                             |
+| Music                          | `play`, `pause`, `next`, `prev`, `youtube`                                  |
+| Dashboard, Calendar, Settings  | `open` shows that page in normal mode                                       |
+| Seat (sofa, bench, chair, bed) | Your character sits down                                                    |
+
+Every console also knows `help`, `clear` and `exit`. Music furniture (speakers, jukebox, RGB tower) pulses while music plays.
+
+## Rooms and skins
+
+Pick a room and a skin from the menus at the top right, or in **Settings → 3D hub**.
+
+- **Rooms**: Starter room, Spaceship bridge, Mountain shelter (with a campfire), Gamer bedroom, plus any you [make in Blender](Blender).
+- **Skins** change the console colours, the character colour and the light: Neon, Cozy, Retro terminal, Sakura.

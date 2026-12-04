@@ -1,0 +1,111 @@
+import { Group } from "three";
+import { box, cylinder, glow, item, light, mat, roomShell, sphere } from "./kit";
+import type { BuiltRoom } from "./types";
+
+/** The default room: a plain square room with one piece of furniture per feature. */
+export function buildSimpleRoom(): BuiltRoom {
+  const root = new Group();
+  root.add(roomShell({ size: 8, height: 3, floor: mat("#c9a27a"), wall: mat("#e7e2f3") }));
+  root.add(box(3.2, 0.02, 2.4, mat("#7b6fd6"), 1.2, 0, 1.2)); // rug
+
+  const wood = mat("#8a5a3b");
+  const dark = mat("#2b2d42");
+
+  const desk = item(
+    "diary",
+    "Diary desk",
+    -3,
+    -2.2,
+    box(1.6, 0.08, 0.8, wood, 0, 0.72, 0),
+    box(0.08, 0.72, 0.7, wood, -0.74, 0, 0),
+    box(0.08, 0.72, 0.7, wood, 0.74, 0, 0),
+    box(0.5, 0.03, 0.35, dark, 0, 0.8, 0),
+    box(0.5, 0.32, 0.03, glow("#9fd8ff", 1.2), 0, 0.83, -0.17),
+  );
+  desk.rotation.y = Math.PI / 2;
+
+  const shelf = item("notes", "Bookshelf", -3.75, 1.2, box(0.45, 2, 1.4, wood));
+  const colors = ["#e76f51", "#2a9d8f", "#e9c46a", "#8ab4f8", "#f4a261"];
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 5; i++) {
+      shelf.add(
+        box(0.3, 0.42, 0.16, mat(colors[(i + row) % 5]), 0.1, 0.15 + row * 0.62, -0.5 + i * 0.25),
+      );
+    }
+  }
+
+  const board = item(
+    "tasks",
+    "Task board",
+    0.6,
+    -3.92,
+    box(1.6, 1, 0.05, mat("#c69c6d"), 0, 1.2, 0),
+    box(0.3, 0.3, 0.02, mat("#ffd166"), -0.45, 1.6, 0.04),
+    box(0.3, 0.3, 0.02, mat("#06d6a0"), 0, 1.45, 0.04),
+    box(0.3, 0.3, 0.02, mat("#ef476f"), 0.45, 1.6, 0.04),
+  );
+
+  const speaker = item(
+    "music",
+    "Speaker",
+    2.6,
+    -3.5,
+    box(0.5, 1.1, 0.45, dark),
+    cylinder(0.16, 0.02, glow("#8b7bff", 1.5), 0, 0.75, 0.23),
+    cylinder(0.1, 0.02, glow("#4fd1c5", 1.5), 0, 0.35, 0.23),
+  );
+  speaker.children.slice(1).forEach((c) => (c.rotation.x = Math.PI / 2));
+
+  const sofaMat = mat("#5b6cc9");
+  const sofa = item(
+    "seat",
+    "Sofa",
+    2.2,
+    1.6,
+    box(2, 0.45, 0.9, sofaMat),
+    box(2, 0.6, 0.25, sofaMat, 0, 0.45, -0.33),
+    box(0.25, 0.3, 0.9, sofaMat, -0.9, 0.45, 0),
+    box(0.25, 0.3, 0.9, sofaMat, 0.9, 0.45, 0),
+  );
+  sofa.rotation.y = Math.PI / 2;
+
+  const screen = item(
+    "dashboard",
+    "Dashboard screen",
+    -3.92,
+    -0.4,
+    box(0.05, 0.9, 1.5, dark, 0, 1.3, 0),
+    box(0.02, 0.8, 1.4, glow("#4fd1c5", 0.8), 0.03, 1.35, 0),
+  );
+
+  const calendar = item(
+    "calendar",
+    "Wall calendar",
+    -1.6,
+    -3.92,
+    box(0.7, 0.8, 0.03, mat("#fdfdfd"), 0, 1.5, 0),
+    box(0.7, 0.18, 0.04, mat("#ef476f"), 0, 2.12, 0),
+  );
+
+  const settings = item(
+    "settings",
+    "Control panel",
+    3.6,
+    -3.92,
+    box(0.5, 0.7, 0.06, mat("#3d405b"), 0, 1.1, 0),
+    sphere(0.05, glow("#06d6a0", 2), 0, 1.6, 0.05),
+  );
+
+  const plant = item(
+    "solid",
+    null,
+    -3.3,
+    3.3,
+    cylinder(0.25, 0.45, mat("#d1855c")),
+    sphere(0.45, mat("#4caf50"), 0, 0.85, 0),
+  );
+
+  root.add(desk, shelf, board, speaker, sofa, screen, calendar, settings, plant);
+  root.add(light("#ffd9a0", 6, 0, 2.6, 0, 9));
+  return { root };
+}

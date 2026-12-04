@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LifeHQ in four pages</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        color: #1d1d2b;
+        font-size: 10.5pt;
+        line-height: 1.5;
+      }
+      .page {
+        width: 210mm;
+        height: 297mm;
+        padding: 16mm 17mm;
+        page-break-after: always;
+        position: relative;
+        overflow: hidden;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+      .cover {
+        background: linear-gradient(160deg, #1b1f3b, #0d1024);
+        color: #e8e6f0;
+      }
+      h1 {
+        font-size: 30pt;
+        letter-spacing: -0.03em;
+        margin: 6mm 0 2mm;
+      }
+      h2 {
+        font-size: 17pt;
+        margin: 0 0 3mm;
+        letter-spacing: -0.02em;
+      }
+      h3 {
+        font-size: 11.5pt;
+        margin: 4mm 0 1mm;
+        color: #5b4fd6;
+      }
+      .cover h3 {
+        color: #4fd1c5;
+      }
+      p {
+        margin: 0 0 2mm;
+      }
+      ul,
+      ol {
+        margin: 0 0 2mm;
+        padding-left: 5mm;
+      }
+      li {
+        margin-bottom: 1mm;
+      }
+      img {
+        width: 100%;
+        border-radius: 3mm;
+        display: block;
+      }
+      .grad {
+        background: linear-gradient(90deg, #8b7bff, #4fd1c5);
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
+        font-size: 12.5pt;
+        color: #b8bce0;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6mm;
+      }
+      .shots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3mm;
+        margin: 3mm 0;
+      }
+      code,
+      kbd {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9pt;
+        background: #efedf8;
+        border-radius: 1.5mm;
+        padding: 0 1mm;
+      }
+      .cover code,
+      .cover kbd {
+        background: #2a3057;
+        color: #e8e6f0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 9.5pt;
+        margin-bottom: 2mm;
+      }
+      td,
+      th {
+        border-bottom: 1px solid #e3e1ee;
+        padding: 1.2mm 1.5mm;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: #5b4fd6;
+      }
+      .box {
+        background: #f4f2fb;
+        border-radius: 3mm;
+        padding: 3mm 4mm;
+        margin: 2mm 0;
+      }
+      .cover .box {
+        background: #1d2240;
+      }
+      .foot {
+        position: absolute;
+        bottom: 9mm;
+        left: 17mm;
+        right: 17mm;
+        font-size: 8.5pt;
+        color: #8a8fb0;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Page 1: what it is and how to install -->
+    <section class="page cover">
+      <img src="img/logo.svg" alt="" style="width: 22mm; border-radius: 5mm" />
+      <h1>Life<span class="grad">HQ</span></h1>
+      <p class="lead">
+        Your life's headquarters: a diary, notes, tasks and music in plain Markdown files, with a
+        widget dashboard and a cozy isometric 3D hub.
+      </p>
+      <img src="img/hub-shelter.webp" alt="" style="margin: 6mm 0" />
+      <div class="two">
+        <div>
+          <h3>Install</h3>
+          <ol>
+            <li>
+              Open <b>github.com/NathanDSanta/LifeHQ/releases</b> and download the latest version.
+            </li>
+            <li>
+              <b>Windows:</b> run <code>LifeHQ_x.y.z_x64-setup.exe</code>. If SmartScreen appears,
+              click <i>More info → Run anyway</i>.
+            </li>
+            <li>
+              <b>CachyOS / Manjaro:</b> <code>sudo pacman -S fuse2 webkit2gtk-4.1</code>, then
+              <code>chmod +x LifeHQ_*.AppImage</code> and run it.
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h3>Where your things live</h3>
+          <div class="box">
+            <p>
+              <b>Your vault</b> is a normal folder, <code>Documents/LifeHQ</code> by default. Every
+              note is a <code>.md</code> file; Obsidian can open the same folder.
+            </p>
+            <p>
+              App settings, the dashboard layout and your Blender models are in the vault too, in
+              <code>.lifehq/</code>, so they travel with your notes.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>LifeHQ guide · page 1 of 4</span><span>nathandsanta.github.io/LifeHQ</span>
+      </div>
+    </section>
+
+    <!-- Page 2: normal mode -->
+    <section class="page">
+      <h2>Normal mode: write, link, plan</h2>
+      <img src="img/dashboard.webp" alt="" />
+      <div class="two" style="margin-top: 3mm">
+        <div>
+          <h3>Diary</h3>
+          <p>
+            One page per day. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> when you <i>start</i> writing to
+            stamp the time (<code>## 21:40</code>). Fix or backdate it by editing the text. Click a
+            page to edit it, click away to read it.
+          </p>
+          <h3>Links</h3>
+          <p>
+            Write <code>[[Note name]]</code> to link a note, or <code>[[Ana Ruiz|Ana]]</code> for a
+            different label. Each note lists everything that links to it.
+          </p>
+          <h3>Tasks</h3>
+          <p>
+            Any <code>- [ ] line</code> in any note is a task. The Tasks page and widget gather
+            them; ticking one edits the original note.
+          </p>
+        </div>
+        <div>
+          <h3>Folder indexes</h3>
+          <p>
+            In <b>Notes</b>, click the <b>≡</b> next to a folder to give it an
+            <code>Index.md</code> hub that lists its contents and updates itself. Click again to
+            remove it (LifeHQ asks first if you wrote in it).
+          </p>
+          <h3>Dashboard</h3>
+          <ol>
+            <li>Click <b>Edit</b>.</li>
+            <li>Drag a widget's title to move it; drag its corner to resize.</li>
+            <li>Set the number of columns and rows; the grid always fills the window.</li>
+            <li><b>Add widget</b> or <b>×</b> to remove; then <b>Done</b>.</li>
+          </ol>
+          <h3>Music</h3>
+          <p>
+            Play a local folder, or open YouTube Music in its own window and sign in once: your
+            Premium account works as usual, and LifeHQ controls it.
+          </p>
+        </div>
+      </div>
+      <div class="foot">
+        <span>LifeHQ guide · page 2 of 4</span
+        ><span>More: the wiki's "Diary and notes" and "Dashboard"</span>
+      </div>
+    </section>
+
+    <!-- Page 3: the hub -->
+    <section class="page">
+      <h2>The 3D hub: the same app, as a little game</h2>
+      <div class="shots">
+        <img src="img/hub-spaceship.webp" alt="" />
+        <img src="img/hub-bedroom.webp" alt="" />
+      </div>
+      <div class="two">
+        <div>
+          <h3>Controls</h3>
+          <table>
+            <tr>
+              <th></th>
+              <th>Keyboard &amp; mouse</th>
+              <th>Controller</th>
+            </tr>
+            <tr>
+              <td>Walk</td>
+              <td>Click floor, WASD</td>
+              <td>Left stick</td>
+            </tr>
+            <tr>
+              <td>Use</td>
+              <td>Click it, or <kbd>E</kbd></td>
+              <td>A</td>
+            </tr>
+            <tr>
+              <td>Leave / stand</td>
+              <td><kbd>Esc</kbd></td>
+              <td>B</td>
+            </tr>
+            <tr>
+              <td>Zoom</td>
+              <td>Mouse wheel</td>
+              <td></td>
+            </tr>
+          </table>
+          <h3>Who's in control</h3>
+          <ul>
+            <li><b>You</b>: your input moves the character.</li>
+            <li><b>Roaming</b>: it wanders on its own. Starts when the window loses focus.</li>
+            <li><b>Sitting</b>: on a sofa, bench, chair or bed it stays put, even unfocused.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Furniture opens a console</h3>
+          <table>
+            <tr>
+              <td>Diary desk</td>
+              <td>type to add a stamped entry</td>
+            </tr>
+            <tr>
+              <td>Task board</td>
+              <td><code>add …</code>, a number to complete</td>
+            </tr>
+            <tr>
+              <td>Bookshelf</td>
+              <td>type to search, <code>open 2</code></td>
+            </tr>
+            <tr>
+              <td>Speaker</td>
+              <td><code>play</code> <code>next</code> <code>youtube</code></td>
+            </tr>
+            <tr>
+              <td>Screen, calendar, panel</td>
+              <td><code>open</code> the page in the app</td>
+            </tr>
+          </table>
+          <p>Every console knows <code>help</code>, <code>clear</code>, <code>exit</code>.</p>
+          <h3>Rooms and skins</h3>
+          <p>
+            Starter room, Spaceship bridge, Mountain shelter and Gamer bedroom; skins Neon, Cozy,
+            Retro terminal and Sakura. Pick them at the top right of the hub.
+          </p>
+          <h3>Desktop companion</h3>
+          <p>
+            <b>Settings → Show companion</b> (or the tray icon) puts your character and pet on your
+            desktop. On niri, add the window rule from the wiki.
+          </p>
+        </div>
+      </div>
+      <div class="foot">
+        <span>LifeHQ guide · page 3 of 4</span
+        ><span>More: the wiki's "3D hub" and "Desktop companion"</span>
+      </div>
+    </section>
+
+    <!-- Page 4: Blender and the project -->
+    <section class="page">
+      <h2>Your own rooms, characters and pets</h2>
+      <div class="two">
+        <div>
+          <h3>1 · Model it in Blender</h3>
+          <ul>
+            <li>1 unit = 1 metre. Floor centred on the origin.</li>
+            <li>Visible walls along <b>−X</b> and <b>+Y</b>.</li>
+            <li>Characters face <b>−Y</b> (towards you in Front view), feet at the origin.</li>
+            <li>
+              Optional animations named <code>Idle</code>, <code>Walk</code>, <code>Sit</code>.
+            </li>
+          </ul>
+          <h3>2 · Tag the furniture</h3>
+          <p>
+            Object Properties → Custom Properties → New: name <code>lifehq</code>, type String,
+            value one of:
+          </p>
+          <p>
+            <code>diary</code> <code>notes</code> <code>tasks</code> <code>music</code>
+            <code>dashboard</code> <code>calendar</code> <code>settings</code> <code>seat</code>
+            <code>floor</code> <code>solid</code>
+          </p>
+          <p>
+            Group several parts by parenting them to an <b>Empty</b> and tagging the Empty. Add
+            <code>lifehq_label</code> to name it. Shortcut: name an object <code>LHQ_music</code>.
+          </p>
+          <h3>3 · Export and import</h3>
+          <p>
+            File → Export → glTF 2.0, format <b>.glb</b>, tick <b>Include → Custom Properties</b>.
+            In LifeHQ: <b>Settings → 3D hub → Import room</b> (or character, pet).
+          </p>
+          <p>
+            Start from <code>examples/blender/make_example_room.py</code>: run it in Blender's
+            Scripting tab.
+          </p>
+        </div>
+        <div>
+          <h3>How the project is run</h3>
+          <div class="box">
+            <ul>
+              <li>
+                <b>develop</b>: all work, through pull requests. CI runs format, type and unit
+                checks.
+              </li>
+              <li>
+                <b>main</b>: only working code. Merging develop into main runs every test on Linux
+                and Windows, builds the installers and publishes a release (SemVer, notes from
+                <code>CHANGELOG.md</code>).
+              </li>
+              <li>
+                <b>gh-pages</b>: the website. The <b>wiki</b> holds the guides. Both are published
+                automatically from PRs.
+              </li>
+            </ul>
+          </div>
+          <h3>Links</h3>
+          <ul>
+            <li>Website: <b>nathandsanta.github.io/LifeHQ</b></li>
+            <li>Downloads: <b>github.com/NathanDSanta/LifeHQ/releases</b></li>
+            <li>Guides: <b>github.com/NathanDSanta/LifeHQ/wiki</b></li>
+          </ul>
+          <h3>If something looks wrong</h3>
+          <ul>
+            <li>
+              Blank window on Wayland + NVIDIA: start with
+              <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>.
+            </li>
+            <li>
+              Hub slow: make sure your GPU drivers are in use (<code>prime-run</code> on hybrid
+              laptops).
+            </li>
+            <li>Anything else: the wiki's Troubleshooting page, or open an issue.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot">
+        <span>LifeHQ guide · page 4 of 4</span><span>MIT licensed · made with care</span>
+      </div>
+    </section>
+  </body>
+</html>
