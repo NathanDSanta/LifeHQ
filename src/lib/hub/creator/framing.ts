@@ -6,9 +6,9 @@ import type { View } from "./sections";
 export function framing(avatar: Avatar, view: View): { target: Vector3; distance: number } {
   switch (view) {
     case "face":
-      return { target: avatar.partPosition("head").add(new Vector3(0, -0.01, 0)), distance: 0.75 };
+      return { target: avatar.partPosition("head").add(new Vector3(0, -0.12, 0)), distance: 1.5 };
     case "head":
-      return { target: avatar.partPosition("head").add(new Vector3(0, 0.02, 0)), distance: 1.0 };
+      return { target: avatar.partPosition("head").add(new Vector3(0, -0.1, 0)), distance: 2 };
     case "torso":
       return { target: avatar.partPosition("chest"), distance: 1.6 };
     case "legs":

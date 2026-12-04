@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { optionLabel, type AvatarLook } from "../avatar/look";
+  import { findVariant, kitUrl, type Catalog } from "../avatar/kit";
+  import { BODIES, OPTIONAL, type AvatarLook, type Slot } from "../avatar/look";
   import type { Section, View } from "./sections";
   import Swatches from "./Swatches.svelte";
   import Tile from "./Tile.svelte";
@@ -8,6 +9,7 @@
   let {
     section,
     look,
+    kit,
     thumbs,
     onChange,
     onRecord,
@@ -15,28 +17,89 @@
   }: {
     section: Section;
     look: AvatarLook;
-    /** Pictures by "field:option". */
+    kit: Catalog | null;
+    /** Rendered pictures, e.g. "body:female". */
     thumbs: Record<string, string>;
     onChange: (patch: Partial<AvatarLook>) => void;
     /** Called before a slider drag, so Undo goes back to before it. */
     onRecord: () => void;
     onFocus: (view: View) => void;
   } = $props();
+
+  const picture = (path: string | null) => (path ? kitUrl(path) : undefined);
+
+  function wear(slot: Slot, id: string | undefined, view: View) {
+    onRecord();
+    const outfit = { ...look.outfit };
+    if (id) outfit[slot] = id;
+    else delete outfit[slot];
+    onChange({ outfit });
+    onFocus(view);
+  }
 </script>
 
 {#each section.groups as group (group.label + group.kind)}
   <section class="group">
     <h3>{group.label}</h3>
-    {#if group.kind === "tiles"}
+    {#if group.kind === "body"}
       <div class="tiles">
-        {#each group.options as option (option)}
+        {#each BODIES as body (body)}
           <Tile
-            label={optionLabel(option)}
-            image={thumbs[`${group.field}:${option}`]}
-            on={look[group.field] === option}
+            label={body === "female" ? "Female" : "Male"}
+            image={thumbs[`body:${body}`]}
+            on={look.body === body}
             onclick={() => {
               onRecord();
-              onChange({ [group.field]: option });
+              onChange({ body });
+              onFocus("full");
+            }}
+          />
+        {/each}
+      </div>
+    {:else if group.kind === "slot"}
+      {@const styles = kit?.slots[group.slot] ?? []}
+      {@const worn = findVariant(styles, look.outfit[group.slot])}
+      <div class="tiles">
+        {#if OPTIONAL.includes(group.slot)}
+          <Tile
+            label="None"
+            still
+            on={!worn}
+            onclick={() => wear(group.slot, undefined, group.view)}
+          />
+        {/if}
+        {#each styles as style (style.id)}
+          <Tile
+            label={style.name}
+            image={picture(style.variants[0].thumb)}
+            on={worn?.style === style}
+            onclick={() => wear(group.slot, style.variants[0].id, group.view)}
+          />
+        {/each}
+      </div>
+      {#if worn && worn.style.variants.length > 1}
+        <h4>Colours</h4>
+        <div class="tiles small">
+          {#each worn.style.variants as v (v.id)}
+            <Tile
+              label={v.name}
+              image={picture(v.thumb)}
+              on={worn.variant === v}
+              onclick={() => wear(group.slot, v.id, group.view)}
+            />
+          {/each}
+        </div>
+      {/if}
+    {:else if group.kind === "face"}
+      <div class="tiles">
+        {#each kit?.face[group.part] ?? [] as p, i (p.id)}
+          <Tile
+            label={`${group.label} ${i + 1}`}
+            image={picture(p.thumb)}
+            on={look.face[group.part] === p.id}
+            onclick={() => {
+              onRecord();
+              onChange({ face: { ...look.face, [group.part]: p.id } });
               onFocus(group.view);
             }}
           />
@@ -77,7 +140,8 @@
     flex-direction: column;
     gap: 0.55rem;
   }
-  h3 {
+  h3,
+  h4 {
     margin: 0;
     font-size: 0.72rem;
     font-weight: 600;
@@ -85,10 +149,16 @@
     letter-spacing: 0.08em;
     color: var(--muted);
   }
+  h4 {
+    font-size: 0.66rem;
+  }
   .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     gap: 0.5rem;
+  }
+  .tiles.small {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   }
   .slider {
     display: flex;

@@ -4,14 +4,22 @@
     label,
     image,
     on,
+    still = false,
     onclick,
-  }: { label: string; image?: string; on: boolean; onclick: () => void } = $props();
+  }: {
+    label: string;
+    image?: string;
+    on: boolean;
+    /** No picture is coming, so don't show the loading dot. */
+    still?: boolean;
+    onclick: () => void;
+  } = $props();
 </script>
 
 <button class="tile" class:on {onclick} title={label} aria-pressed={on}>
   {#if image}
     <img src={image} alt="" draggable="false" />
-  {:else}
+  {:else if !still}
     <span class="wait"></span>
   {/if}
   <span class="label">{label}</span>

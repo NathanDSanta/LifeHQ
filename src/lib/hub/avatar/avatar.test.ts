@@ -1,142 +1,110 @@
-import { Box3, Vector3 } from "three";
-import { Avatar } from "./avatar";
-import { CHOICES, DEFAULT_LOOK, normalizeLook, randomLook, type AvatarLook } from "./look";
-import { JOINTS, blendPose, poseFor, walkPose, type Activity } from "./pose";
-import { shade } from "./face";
+import { describe, expect, it } from "vitest";
+import { CLIP_FOR, wornStyles } from "./avatar";
+import { findVariant, type Catalog, type Style } from "./kit";
+import { DEFAULT_LOOK, normalizeLook } from "./look";
+import { SEATED, smoothing } from "./pose";
 import { PRESETS } from "./presets";
+import { randomLook } from "./random";
 
-// jsdom has no 2D canvas; the face decal simply stays blank in tests.
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-});
+function style(id: string, variants: string[], hides: string[] = []): Style {
+  return {
+    id,
+    name: id,
+    hides,
+    glb: { female: `${id}-f.glb`, male: `${id}-m.glb` },
+    materials: { female: ["A"], male: ["A"] },
+    variants: variants.map((v) => ({
+      id: v,
+      name: v,
+      thumb: null,
+      tex: { female: [null], male: [null] },
+    })),
+  };
+}
 
-describe("avatar look", () => {
-  it("keeps valid choices and colours", () => {
-    const look = normalizeLook({ body: "male", hair: "afro", topColor: "#123abc", height: 0.7 });
+const picture = (id: string) => ({ id, name: id, tex: `${id}.webp`, thumb: null });
+const KIT: Catalog = {
+  bodies: {
+    female: { glb: "f.glb", materials: [], anims: "f.json" },
+    male: { glb: "m.glb", materials: [], anims: "m.json" },
+  },
+  slots: {
+    hair: [style("pony", ["pony"])],
+    beard: [style("goatee", ["goatee"])],
+    top: [style("tee", ["tee_red", "tee_blue"], ["uBody"])],
+    bottom: [style("jeans", ["jeans"], ["lBody"])],
+    shoes: [style("sneakers", ["sneakers"], ["Feet"])],
+    glasses: [style("round", ["round"])],
+    hat: [style("bandana", ["bandana"])],
+    earrings: [style("studs", ["studs"])],
+  },
+  face: { eyes: [picture("e1")], brows: [picture("b1")], mouth: [picture("m1")] },
+};
+
+describe("look", () => {
+  it("keeps body, colours and sliders from an older saved look and dresses it by default", () => {
+    const look = normalizeLook({ body: "male", skin: "#8d5a3b", height: 0.8, hair: "afro" });
     expect(look.body).toBe("male");
-    expect(look.hair).toBe("afro");
-    expect(look.topColor).toBe("#123abc");
-    expect(look.height).toBe(0.7);
+    expect(look.skin).toBe("#8d5a3b");
+    expect(look.height).toBe(0.8);
+    expect(look.outfit.top).toBe(DEFAULT_LOOK.outfit.top);
   });
 
-  it("upgrades looks saved by the first version", () => {
-    const old = normalizeLook({ eyes: "lashes", extra: "beard", face: "wide", height: 1.05 });
-    expect(old.eyes).toBe("round");
-    expect(old.makeup).toBe("eyeliner");
-    expect(old.facialHair).toBe("beard");
-    expect(old.face).toBe("round");
-    expect(old.height).toBeCloseTo(0.75);
+  it("cleans broken values", () => {
+    const look = normalizeLook({
+      body: "robot",
+      hairColor: "red",
+      build: 7,
+      outfit: { top: 5, hat: "cap" },
+    });
+    expect(look.body).toBe("female");
+    expect(look.hairColor).toBe(DEFAULT_LOOK.hairColor);
+    expect(look.build).toBe(1);
+    expect(look.outfit).toEqual({ hat: "cap" });
   });
 
-  it("replaces unknown options, broken colours and wild heights with defaults", () => {
-    const look = normalizeLook({ hair: "wig", skin: "red", height: 9, jaw: -3 });
-    expect(look.hair).toBe(DEFAULT_LOOK.hair);
-    expect(look.skin).toBe(DEFAULT_LOOK.skin);
-    expect(look.height).toBe(1);
-    expect(look.jaw).toBe(0);
+  it("falls back to the defaults for anything that is not a look", () => {
     expect(normalizeLook(null)).toEqual(DEFAULT_LOOK);
+    expect(normalizeLook("nope")).toEqual(DEFAULT_LOOK);
   });
 
-  it("makes random looks that are always valid", () => {
-    for (let i = 0; i < 20; i++) {
-      const look = randomLook();
-      expect(normalizeLook(look)).toEqual(look);
-    }
-  });
-
-  it("has presets that are complete, valid looks", () => {
-    expect(PRESETS.length).toBeGreaterThanOrEqual(6);
+  it("has presets that are valid looks", () => {
     for (const p of PRESETS) expect(normalizeLook(p.look)).toEqual(p.look);
   });
+});
 
-  it("shades colours lighter and darker", () => {
-    expect(shade("#808080", -0.5)).toBe("#404040");
-    expect(shade("#000000", 1)).toBe("#ffffff");
+describe("kit", () => {
+  it("finds the style a colour variant belongs to", () => {
+    const found = findVariant(KIT.slots.top, "tee_blue");
+    expect(found?.style.id).toBe("tee");
+    expect(found?.variant.id).toBe("tee_blue");
+    expect(findVariant(KIT.slots.top, "nope")).toBeNull();
+    expect(findVariant(KIT.slots.top, undefined)).toBeNull();
+  });
+
+  it("lists what a look wears, skipping unknown ids", () => {
+    const look = normalizeLook({ outfit: { top: "tee_red", bottom: "missing", hair: "pony" } });
+    expect(wornStyles(KIT, look).map((w) => w.slot)).toEqual(["hair", "top"]);
+  });
+
+  it("makes random looks from the kit", () => {
+    for (let i = 0; i < 20; i++) {
+      const look = randomLook(KIT);
+      expect(normalizeLook(look)).toEqual(look);
+      expect(look.outfit.top).toMatch(/^tee_/);
+      if (look.body === "female") expect(look.outfit.beard).toBeUndefined();
+    }
   });
 });
 
-describe("poses", () => {
-  const activities: Activity[] = [
-    "idle",
-    "walk",
-    "sit",
-    "lie",
-    "read",
-    "play",
-    "wave",
-    "dance",
-    "stretch",
-    "look",
-  ];
-
-  it("gives finite rotations for every activity", () => {
-    for (const activity of activities) {
-      const pose = poseFor({ activity, t: 3.7, since: 0.8, phase: 1.3, beat: 0.5 });
-      for (const r of Object.values(pose.joints))
-        r.forEach((v) => expect(Number.isFinite(v)).toBe(true));
-    }
+describe("animation", () => {
+  it("has a clip for every activity", () => {
+    for (const clip of Object.values(CLIP_FOR)) expect(clip).toBeTruthy();
+    expect(SEATED).toContain("read");
   });
 
-  it("swings the legs in opposite directions while walking", () => {
-    const pose = walkPose(Math.PI / 2);
-    expect(pose.joints.hipL![0]).toBeCloseTo(-pose.joints.hipR![0]);
-    expect(pose.joints.shoulderL![0]).toBeCloseTo(-pose.joints.shoulderR![0]);
-  });
-
-  it("puts the thighs level when sitting and lays the body flat on a bed", () => {
-    const sit = poseFor({ activity: "sit", t: 0, since: 0, phase: 0 });
-    expect(sit.joints.hipL![0]).toBeCloseTo(-Math.PI / 2);
-    expect(poseFor({ activity: "lie", t: 0, since: 0, phase: 0 }).pitch).toBeCloseTo(-Math.PI / 2);
-  });
-
-  it("reads and plays while seated, thighs level", () => {
-    for (const activity of ["read", "play"] as const) {
-      const pose = poseFor({ activity, t: 1, since: 1, phase: 0 });
-      expect(pose.joints.hipL![0]).toBeCloseTo(-Math.PI / 2, 1);
-    }
-  });
-
-  it("blends part of the way between two poses", () => {
-    const a = { joints: {}, lift: 0, pitch: 0 };
-    const b = { joints: { head: [1, 0, 0] as [number, number, number] }, lift: 1, pitch: 0 };
-    const mid = blendPose(a, b, 0.5);
-    expect(mid.lift).toBe(0.5);
-    expect(mid.joints.head).toEqual([0.5, 0, 0]);
-    expect(Object.keys(mid.joints)).toHaveLength(JOINTS.length);
-  });
-});
-
-describe("built-in character", () => {
-  it("builds every option without errors", () => {
-    for (const [field, options] of Object.entries(CHOICES)) {
-      for (const option of options) {
-        const look = { ...DEFAULT_LOOK, [field]: option } as AvatarLook;
-        expect(() => new Avatar(look)).not.toThrow();
-      }
-    }
-  }, 60_000); // about a hundred full characters
-
-  it("stands about 1.6 m tall with its feet on the floor", () => {
-    const avatar = new Avatar(DEFAULT_LOOK);
-    const box = new Box3().setFromObject(avatar.root);
-    const size = box.getSize(new Vector3());
-    expect(size.y).toBeGreaterThan(1.4);
-    expect(size.y).toBeLessThan(1.9);
-    expect(box.min.y).toBeGreaterThan(-0.05);
-    expect(box.min.y).toBeLessThan(0.05);
-  });
-
-  it("grows with the height slider", () => {
-    const tall = (height: number) =>
-      new Box3().setFromObject(new Avatar({ ...DEFAULT_LOOK, height }).root).max.y;
-    expect(tall(1)).toBeGreaterThan(tall(0) + 0.1);
-  });
-
-  it("knows where its head and feet are, for the creator camera", () => {
-    const avatar = new Avatar(DEFAULT_LOOK);
-    const head = avatar.partPosition("head").y;
-    expect(head).toBeGreaterThan(1.3);
-    expect(avatar.partPosition("feet").y).toBeLessThan(0.2);
-    expect(avatar.partPosition("chest").y).toBeLessThan(head);
+  it("smooths towards a target", () => {
+    expect(smoothing(10, 0)).toBe(0);
+    expect(smoothing(10, 1)).toBeCloseTo(1, 3);
   });
 });

@@ -1,117 +1,407 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
-import { disposeTree } from "../shapes";
-import { buildBody } from "./body";
-import { type Expression } from "./face";
-import { buildHead, type Head } from "./head";
-import type { AvatarLook } from "./look";
-import { JOINTS, blendPose, idlePose, poseFor, smoothing, type Pose, type PoseInput } from "./pose";
-import { buildRig, hipHeight, type Rig } from "./rig";
+import {
+  AnimationMixer,
+  BoxGeometry,
+  Color,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Skeleton,
+  Vector3,
+  type AnimationAction,
+  type AnimationClip,
+  type Bone,
+  type Material,
+  type Object3D,
+  type SkinnedMesh,
+} from "three";
+import {
+  findVariant,
+  kitTexture,
+  loadCatalog,
+  loadClips,
+  loadModel,
+  texturesLoaded,
+  type Catalog,
+} from "./kit";
+import { FACE_PARTS, SLOTS, type AvatarLook, type FacePart, type Slot } from "./look";
+import { SEATED, type Activity, type PoseInput } from "./pose";
 
-/** How far the hips sit above a seat, in metres. */
-const SEAT_DEPTH = 0.1;
-const BED_THICKNESS = 0.12;
+/** Which kit animation plays for each activity. */
+export const CLIP_FOR: Record<Activity, string> = {
+  idle: "idle",
+  walk: "walk",
+  sit: "sit",
+  lie: "lie",
+  read: "read",
+  play: "play",
+  wave: "cheer",
+  dance: "dance",
+  stretch: "fold",
+  look: "look",
+};
 
-/** The built-in character: a jointed little person dressed from an AvatarLook. */
+/** How high the hip joint sits above the character's origin when seated or lying, in metres. */
+const SEATED_HIPS = 0.12;
+const LYING_HIPS = 0.14;
+const BONE = {
+  head: "Avatar_Head",
+  chest: "Avatar_Spine2",
+  hips: "Avatar_Hips",
+  knees: "Avatar_LeftLeg",
+  feet: "Avatar_LeftFoot",
+} as const;
+type Part = keyof typeof BONE;
+
+/** Where the body sits for each seated pose, measured from the animation once it loads. */
+interface Stance {
+  offset: Vector3;
+  turn: number;
+}
+
+/**
+ * The built-in character: a rigged body from the character kit, dressed with
+ * kit clothes and hair on the same skeleton, animated with kit animations.
+ * Loading is asynchronous; until it is done the avatar is empty.
+ */
 export class Avatar {
   readonly root = new Group();
-  private rig!: Rig;
-  private head!: Head;
-  private pose: Pose = idlePose(0);
-  private blinkIn = 2;
-  private blinkLeft = 0;
-  private sway = 0;
+  /** Resolves when the current look has finished loading. */
+  ready: Promise<void> = Promise.resolve();
+  private stance = new Group();
+  private model: Object3D | null = null;
+  private bones = new Map<string, Bone>();
+  private materials: Material[] = [];
+  private mixer: AnimationMixer | null = null;
+  private actions = new Map<string, AnimationAction>();
+  private playing: AnimationAction | null = null;
+  private stances = new Map<string, Stance>();
   private book: Group | null = null;
+  private wantBook = false;
+  private version = 0;
+  private activity: Activity = "idle";
 
   constructor(look: AvatarLook) {
+    this.root.add(this.stance);
     this.setLook(look);
   }
 
+  /** Dresses the character again. The old look stays until the new one has loaded. */
   setLook(look: AvatarLook) {
-    if (this.rig) {
-      this.root.remove(this.rig.root);
-      disposeTree(this.rig.root);
+    const version = ++this.version;
+    this.root.scale.setScalar(0.94 + look.height * 0.12);
+    this.ready = this.assemble(look, version).catch((err) => {
+      console.error("Could not load the character", err);
+    });
+  }
+
+  private async assemble(look: AvatarLook, version: number) {
+    const kit = await loadCatalog();
+    const body = kit.bodies[look.body];
+    const worn = wornStyles(kit, look);
+    const [model, clips, ...parts] = await Promise.all([
+      loadModel(body.glb),
+      loadClips(body.anims),
+      ...worn.map((w) => loadModel(w.style.glb[look.body])),
+    ]);
+    if (version !== this.version) return;
+    const pictures = [
+      ...body.materials.map((m) => m.tex),
+      ...worn.flatMap((w) => w.variant.tex[look.body]),
+      ...FACE_PARTS.map((part) => facePicture(kit, look, part)),
+    ].filter((p): p is string => !!p);
+    await texturesLoaded(pictures);
+    if (version !== this.version) return;
+    this.clear();
+    this.model = model;
+    this.collectBones(model);
+    const materials = new Map<Material, Material>();
+    dress(
+      model,
+      body.materials.map((m) => m.name),
+      body.materials.map((m) => m.tex),
+      look,
+      null,
+      materials,
+    );
+    worn.forEach((w, i) => {
+      dress(
+        parts[i],
+        w.style.materials[look.body],
+        w.variant.tex[look.body],
+        look,
+        w.slot,
+        materials,
+      );
+      this.attach(parts[i], model);
+    });
+    this.materials = [...materials.values()];
+    setupFace(model, kit, look);
+    hideCovered(
+      model,
+      worn.flatMap((w) => w.style.hides),
+    );
+    this.shape(look);
+    model.traverse((o) => {
+      o.castShadow = true;
+      o.frustumCulled = false;
+    });
+    this.stance.add(model);
+    this.animate(model, clips);
+    this.holdBook(this.wantBook);
+  }
+
+  private collectBones(model: Object3D) {
+    this.bones.clear();
+    model.traverse((o) => {
+      if ((o as Bone).isBone) this.bones.set(o.name, o as Bone);
+    });
+  }
+
+  /** Moves a part's meshes onto the body's skeleton. Extra bones (hair strands) hang off the body's bones. */
+  private attach(part: Object3D, body: Object3D) {
+    const meshes: SkinnedMesh[] = [];
+    part.traverse((o) => {
+      if ((o as SkinnedMesh).isSkinnedMesh) meshes.push(o as SkinnedMesh);
+    });
+    const armature = this.bones.get(BONE.hips)?.parent ?? body;
+    for (const mesh of meshes) {
+      const bones = mesh.skeleton.bones.map((b) => this.bones.get(b.name) ?? this.adopt(b));
+      mesh.bind(new Skeleton(bones, mesh.skeleton.boneInverses), mesh.bindMatrix);
+      armature.add(mesh);
     }
-    this.rig = buildRig(look);
-    buildBody(this.rig, look);
-    this.head = buildHead(look, this.rig.p.headR);
-    this.rig.joints.head.add(this.head.group);
-    this.rig.root.traverse((o) => (o.castShadow = true));
-    this.root.add(this.rig.root);
-    this.book = null;
+  }
+
+  private adopt(bone: Bone): Bone {
+    const parent = bone.parent ? this.bones.get(bone.parent.name) : undefined;
+    if (parent && bone.parent !== parent) parent.add(bone);
+    this.bones.set(bone.name, bone);
+    return bone;
+  }
+
+  /** Height scales the whole character; build widens the torso; head size scales the head. */
+  private shape(look: AvatarLook) {
+    const wide = 0.92 + look.build * 0.2;
+    for (const name of ["Avatar_Spine", "Avatar_Spine1"])
+      this.bones.get(name)?.scale.set(wide, 1, wide);
+    for (const name of ["Avatar_Spine2"]) this.bones.get(name)?.scale.set(1 / wide, 1, 1 / wide);
+    this.bones.get(BONE.head)?.scale.setScalar(0.9 + look.headSize * 0.2);
+  }
+
+  private animate(model: Object3D, clips: AnimationClip[]) {
+    this.mixer = new AnimationMixer(model);
+    this.actions = new Map(clips.map((c) => [c.name, this.mixer!.clipAction(c)]));
+    this.measureStances(model);
+    this.playing = null;
+    this.play(this.activity, 0);
+  }
+
+  /** Finds where the hips end up in each seated pose, so the body can be placed on the seat. */
+  private measureStances(model: Object3D) {
+    const hips = this.bones.get(BONE.hips);
+    const head = this.bones.get(BONE.head);
+    if (!hips || !head || !this.mixer) return;
+    for (const activity of [...SEATED, "lie"] as Activity[]) {
+      const action = this.actions.get(CLIP_FOR[activity]);
+      if (!action) continue;
+      action.reset().play();
+      this.mixer.setTime(0);
+      model.updateMatrixWorld(true);
+      const local = (b: Bone) => model.worldToLocal(b.getWorldPosition(new Vector3()));
+      const h = local(hips);
+      const toHead = local(head).sub(h);
+      const lying = activity === "lie";
+      // Lying: turn so the head points to -z, like the sofa and bed expect.
+      const turn = lying ? Math.atan2(-toHead.x, -toHead.z) : 0;
+      const centre = h.clone().applyAxisAngle(new Vector3(0, 1, 0), turn);
+      const offset = new Vector3(-centre.x, (lying ? LYING_HIPS : SEATED_HIPS) - h.y, -centre.z);
+      if (!lying) offset.z -= 0.08; // sit back into the seat
+      this.stances.set(activity, { offset, turn });
+      action.stop();
+    }
+    this.mixer.setTime(0);
+  }
+
+  private play(activity: Activity, fade = 0.3) {
+    const next = this.actions.get(CLIP_FOR[activity]) ?? this.actions.get("idle");
+    if (!next || next === this.playing) return;
+    next.reset().play();
+    if (this.playing) next.crossFadeFrom(this.playing, fade, false);
+    this.playing = next;
   }
 
   /** Shows or hides an open book held in front of the chest, for reading. */
   holdBook(show: boolean) {
-    if (show && !this.book) {
+    this.wantBook = show;
+    const chest = this.bones.get(BONE.chest);
+    if (show && !this.book && chest) {
       this.book = openBook();
-      this.book.position.set(0, -0.03, 0.27);
-      this.book.rotation.x = -1.0;
-      this.rig.joints.chest.add(this.book);
+      // Bones are in centimetres (the kit's armature is scaled by 0.01).
+      this.book.scale.setScalar(100);
+      this.book.position.set(0, 12, 26);
+      this.book.rotation.x = 0.6;
+      chest.add(this.book);
     }
     if (this.book) this.book.visible = show;
   }
 
   update(dt: number, input: PoseInput, speed: number) {
-    const target = this.withPlacement(poseFor(input), input.activity);
-    const rate = input.activity === "walk" || input.activity === "dance" ? 18 : 7;
-    this.pose = blendPose(this.pose, target, smoothing(rate, dt));
-    this.applyPose();
-    this.updateFace(dt, input.activity);
-    this.swingHair(dt, input.t, speed);
-  }
-
-  /** Lowers the body onto a seat or lays it flat on a bed. */
-  private withPlacement(pose: Pose, activity: PoseInput["activity"]): Pose {
-    const hips = hipHeight(this.rig.p);
-    if (activity === "sit" || activity === "read" || activity === "play")
-      return { ...pose, lift: pose.lift - hips + SEAT_DEPTH };
-    if (activity === "lie") return { ...pose, lift: pose.lift + BED_THICKNESS };
-    return pose;
-  }
-
-  private applyPose() {
-    const { joints, body, p } = this.rig;
-    for (const j of JOINTS) {
-      const r = this.pose.joints[j] ?? [0, 0, 0];
-      joints[j].rotation.set(r[0], r[1], r[2]);
+    void speed;
+    if (input.activity !== this.activity) {
+      this.activity = input.activity;
+      this.play(input.activity);
     }
-    body.position.y = this.pose.lift;
-    body.rotation.x = this.pose.pitch;
-    // Lying down tips the body around the feet; slide it so the hips stay over the bed.
-    body.position.z = (-this.pose.pitch / (Math.PI / 2)) * hipHeight(p);
+    this.mixer?.update(dt);
+    this.place(dt);
   }
 
-  private updateFace(dt: number, activity: PoseInput["activity"]) {
-    this.blinkIn -= dt;
-    this.blinkLeft -= dt;
-    if (this.blinkIn <= 0) {
-      this.blinkIn = 2 + Math.random() * 4;
-      this.blinkLeft = 0.13;
-    }
-    this.head.setExpression(expressionFor(activity, this.blinkLeft > 0));
-  }
-
-  private swingHair(dt: number, t: number, speed: number) {
-    this.sway += (Math.min(1, speed) * 0.55 - this.sway) * smoothing(5, dt);
-    for (const piece of this.head.swing) piece.rotation.x = this.sway + Math.sin(t * 2.2) * 0.05;
+  /** Slides the body onto the seat or bed for seated poses, and back for standing. */
+  private place(dt: number) {
+    const stance = this.stances.get(this.activity);
+    const target = stance?.offset ?? new Vector3();
+    const k = Math.min(1, dt * 10);
+    this.stance.position.lerp(target, k);
+    this.stance.rotation.y += ((stance?.turn ?? 0) - this.stance.rotation.y) * k;
   }
 
   /** Where a part of the body is in the world, e.g. to aim a camera at the face. */
-  partPosition(part: "head" | "chest" | "hips" | "knees" | "feet"): Vector3 {
-    const j = this.rig.joints;
-    const bone = { head: j.head, chest: j.chest, hips: j.hips, knees: j.kneeL, feet: j.ankleL }[
-      part
-    ];
+  partPosition(part: Part): Vector3 {
     this.root.updateMatrixWorld(true);
+    const bone = this.bones.get(BONE[part]);
+    const origin = this.root.getWorldPosition(new Vector3());
+    const scale = this.root.scale.y;
+    if (!bone) return origin.add(new Vector3(0, FALLBACK_HEIGHT[part] * scale, 0));
     const p = bone.getWorldPosition(new Vector3());
-    if (part === "head") p.y += this.rig.p.headR * 0.95 * this.rig.root.scale.y;
-    if (part === "knees" || part === "feet") p.x = this.root.getWorldPosition(new Vector3()).x;
+    if (part === "head") p.y += 0.1 * scale;
+    if (part === "knees" || part === "feet") p.x = origin.x;
     return p;
   }
 
-  dispose() {
-    disposeTree(this.root);
+  private clear() {
+    if (!this.model) return;
+    this.mixer?.stopAllAction();
+    this.stance.remove(this.model);
+    for (const m of this.materials) m.dispose();
+    this.book?.traverse((o) => (o as Mesh).geometry?.dispose());
+    this.book = null;
+    this.model = null;
+    this.materials = [];
+    this.bones.clear();
   }
+
+  dispose() {
+    this.version++;
+    this.clear();
+  }
+}
+
+const FALLBACK_HEIGHT: Record<Part, number> = {
+  head: 1.6,
+  chest: 1.3,
+  hips: 0.95,
+  knees: 0.5,
+  feet: 0.08,
+};
+
+/** The styles and variants the look wears, in slot order, skipping unknown ids. */
+export function wornStyles(kit: Catalog, look: AvatarLook) {
+  const out: {
+    slot: Slot;
+    style: Catalog["slots"][Slot][number];
+    variant: Catalog["slots"][Slot][number]["variants"][number];
+  }[] = [];
+  for (const slot of SLOTS) {
+    const found = findVariant(kit.slots[slot] ?? [], look.outfit[slot]);
+    if (found) out.push({ slot, ...found });
+  }
+  return out;
+}
+
+const HAIRY: readonly (Slot | null)[] = ["hair", "beard"];
+
+/** Gives each material its own copy with the right texture and tint. */
+function dress(
+  model: Object3D,
+  names: string[],
+  tex: (string | null)[],
+  look: AvatarLook,
+  slot: Slot | null,
+  done: Map<Material, Material>,
+) {
+  model.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const swap = (m: Material) => {
+      let copy = done.get(m);
+      if (copy) return copy;
+      const mat = m.clone() as MeshStandardMaterial;
+      const index = names.indexOf(m.name);
+      const file = index >= 0 ? tex[index] : null;
+      if (file) mat.map = kitTexture(file);
+      mat.roughness = 0.85;
+      mat.metalness = 0;
+      if (/skin/i.test(m.name)) mat.color = new Color(look.skin);
+      else if (HAIRY.includes(slot) && !/acc/i.test(m.name)) mat.color = new Color(look.hairColor);
+      copy = mat;
+      done.set(m, copy);
+      return copy;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
+  });
+}
+
+/** Puts the chosen eyes, eyebrows and mouth pictures on the face, tinted. */
+function setupFace(model: Object3D, kit: Catalog, look: AvatarLook) {
+  const picture = (part: FacePart) => facePicture(kit, look, part);
+  model.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !/Mask_/.test(mesh.name)) return;
+    const mat = mesh.material as MeshStandardMaterial;
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -2;
+    mesh.renderOrder = 2;
+    if (/Eyebrows/.test(mesh.name)) {
+      mat.map = kitTexture(picture("brows"));
+      mat.color = new Color(look.hairColor).multiplyScalar(1.4);
+    } else if (/Eyes/.test(mesh.name)) {
+      mat.map = kitTexture(picture("eyes"));
+      tintIris(mat, look.eyeColor);
+    } else if (/Mouth/.test(mesh.name)) {
+      mat.map = kitTexture(picture("mouth"));
+      mat.color = new Color(look.lipColor);
+    }
+  });
+}
+
+/** The picture chosen for a part of the face, or the first one if the id is unknown. */
+function facePicture(kit: Catalog, look: AvatarLook, part: FacePart): string {
+  return (kit.face[part].find((p) => p.id === look.face[part]) ?? kit.face[part][0]).tex;
+}
+
+/** Eye pictures are black and white: colour the dark iris, keep the white and the shine. */
+function tintIris(mat: MeshStandardMaterial, eye: string) {
+  const color = new Color(eye);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.irisColor = { value: color };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform vec3 irisColor;\nvoid main() {")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        float light = dot(diffuseColor.rgb, vec3(0.333));
+        diffuseColor.rgb = mix(irisColor * (0.55 + light * 1.5), diffuseColor.rgb, smoothstep(0.3, 0.8, light));`,
+      );
+  };
+  mat.customProgramCacheKey = () => "iris";
+}
+
+/** Hides body regions under clothes (e.g. "uBody" under a top). */
+function hideCovered(model: Object3D, regions: string[]) {
+  model.traverse((o) => {
+    if ((o as Mesh).isMesh && /BaseMesh/.test(o.name))
+      o.visible = !regions.some((r) => o.name.includes(r));
+  });
 }
 
 /** Two pages and a cover, opened in a shallow V. */
@@ -130,11 +420,4 @@ function openBook(): Group {
     book.add(half);
   }
   return book;
-}
-
-function expressionFor(activity: PoseInput["activity"], blinking: boolean): Expression {
-  if (activity === "lie") return "sleep";
-  if (activity === "play") return "happy";
-  if (activity === "dance" || activity === "wave") return "happy";
-  return blinking ? "blink" : "normal";
 }

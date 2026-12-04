@@ -8,5 +8,9 @@ export default defineConfig({
   clearScreen: false,
   server: { port: 1420, strictPort: true },
   build: { target: "es2022", chunkSizeWarningLimit: 2000 },
-  test: { globals: true, environment: "jsdom", include: ["src/**/*.test.ts"] },
+  test: {
+    globals: true,
+    environment: "jsdom",
+    include: ["src/**/*.test.ts", "tools/**/*.test.js"],
+  },
 });

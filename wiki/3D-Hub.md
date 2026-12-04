@@ -79,12 +79,15 @@ Click **Character** (top right) to open the character creator. Your character st
 
 - **Presets**: eight ready-made looks to start from.
 - **Body**: female or male, sliders for height, build and head size, and skin tone (plus a few fantasy tones).
-- **Face**: face shape (oval, round, square, heart, long), jaw and cheek sliders, nose shape and size, mouth shape, width, fullness and lip colour.
-- **Eyes**: shape (round, almond, hooded, upturned, downturned, monolid), colour, size and spacing, eyebrows, and make-up (eyeliner, eyeshadow) in any colour.
-- **Hair**: 17 styles, from buzz and undercut to long, wavy, braid and afro, in any colour, plus facial hair (stubble, mustache, goatee, beard).
-- **Outfit**: tops (T-shirt, tank, crop, long sleeve, sweater, hoodie, jacket, blazer, techwear, dress), bottoms (pants, jeans, cargo, joggers, shorts, skirt) and shoes, each in any colour.
-- **Extras**: glasses (round, square, sunglasses, visor), headwear, earrings, and marks (freckles, blush, mole, scar, cyber lines).
+- **Face**: 35 eye styles and eye colour, 26 eyebrows, 20 mouths and lip colour.
+- **Hair**: 34 hairstyles and 13 beards, in any colour.
+- **Outfit**: 44 tops, 33 bottoms and 24 pairs of shoes, many in several colours.
+- **Extras**: glasses, headwear and earrings.
 - **Pets**: up to four, each a cat, dog, snake, hamster, bunny, bird or turtle, with several coats or breeds, a size slider and a collar colour. The preview shows the selected pet.
 - **Random** makes a surprise look.
 
-Your character breathes, blinks, looks around and sometimes stretches or waves while standing. It sits on chairs with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you, sit down when you stop, play when you dance, and curl up to nap when you sleep.
+Your character breathes, looks around and sometimes folds its arms or cheers while standing. It sits on chairs with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you, sit down when you stop, play when you dance, and curl up to nap when you sleep.
+
+### Where the character comes from
+
+The character, clothes, hair and face pictures are the [Decentraland avatar assets](https://github.com/decentraland/avatar-assets) (Apache-2.0). The animations are from the [Quaternius Universal Animation Library](https://quaternius.com) (CC0). `tools/character/build.mjs` turns them into the small kit in `public/character`; see `tools/character/README.md`.
