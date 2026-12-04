@@ -3,6 +3,7 @@ import { Avatar } from "./avatar";
 import { CHOICES, DEFAULT_LOOK, normalizeLook, randomLook, type AvatarLook } from "./look";
 import { JOINTS, blendPose, poseFor, walkPose, type Activity } from "./pose";
 import { shade } from "./face";
+import { PRESETS } from "./presets";
 
 // jsdom has no 2D canvas; the face decal simply stays blank in tests.
 beforeAll(() => {
@@ -11,18 +12,28 @@ beforeAll(() => {
 
 describe("avatar look", () => {
   it("keeps valid choices and colours", () => {
-    const look = normalizeLook({ body: "male", hair: "afro", topColor: "#123abc", height: 1.05 });
+    const look = normalizeLook({ body: "male", hair: "afro", topColor: "#123abc", height: 0.7 });
     expect(look.body).toBe("male");
     expect(look.hair).toBe("afro");
     expect(look.topColor).toBe("#123abc");
-    expect(look.height).toBe(1.05);
+    expect(look.height).toBe(0.7);
+  });
+
+  it("upgrades looks saved by the first version", () => {
+    const old = normalizeLook({ eyes: "lashes", extra: "beard", face: "wide", height: 1.05 });
+    expect(old.eyes).toBe("round");
+    expect(old.makeup).toBe("eyeliner");
+    expect(old.facialHair).toBe("beard");
+    expect(old.face).toBe("round");
+    expect(old.height).toBeCloseTo(0.75);
   });
 
   it("replaces unknown options, broken colours and wild heights with defaults", () => {
-    const look = normalizeLook({ hair: "wig", skin: "red", height: 9 });
+    const look = normalizeLook({ hair: "wig", skin: "red", height: 9, jaw: -3 });
     expect(look.hair).toBe(DEFAULT_LOOK.hair);
     expect(look.skin).toBe(DEFAULT_LOOK.skin);
-    expect(look.height).toBe(1.1);
+    expect(look.height).toBe(1);
+    expect(look.jaw).toBe(0);
     expect(normalizeLook(null)).toEqual(DEFAULT_LOOK);
   });
 
@@ -31,6 +42,11 @@ describe("avatar look", () => {
       const look = randomLook();
       expect(normalizeLook(look)).toEqual(look);
     }
+  });
+
+  it("has presets that are complete, valid looks", () => {
+    expect(PRESETS.length).toBeGreaterThanOrEqual(6);
+    for (const p of PRESETS) expect(normalizeLook(p.look)).toEqual(p.look);
   });
 
   it("shades colours lighter and darker", () => {
@@ -80,7 +96,7 @@ describe("built-in character", () => {
         expect(() => new Avatar(look)).not.toThrow();
       }
     }
-  });
+  }, 60_000); // about a hundred full characters
 
   it("stands about 1.6 m tall with its feet on the floor", () => {
     const avatar = new Avatar(DEFAULT_LOOK);
@@ -90,5 +106,19 @@ describe("built-in character", () => {
     expect(size.y).toBeLessThan(1.9);
     expect(box.min.y).toBeGreaterThan(-0.05);
     expect(box.min.y).toBeLessThan(0.05);
+  });
+
+  it("grows with the height slider", () => {
+    const tall = (height: number) =>
+      new Box3().setFromObject(new Avatar({ ...DEFAULT_LOOK, height }).root).max.y;
+    expect(tall(1)).toBeGreaterThan(tall(0) + 0.1);
+  });
+
+  it("knows where its head and feet are, for the creator camera", () => {
+    const avatar = new Avatar(DEFAULT_LOOK);
+    const head = avatar.partPosition("head").y;
+    expect(head).toBeGreaterThan(1.3);
+    expect(avatar.partPosition("feet").y).toBeLessThan(0.2);
+    expect(avatar.partPosition("chest").y).toBeLessThan(head);
   });
 });

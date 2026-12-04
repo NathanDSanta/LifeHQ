@@ -47,13 +47,16 @@ Pick a room and a skin from the menus at the top right, or in **Settings → 3D 
 
 ## Your character and pets
 
-Click **Wardrobe** (top right) to dress your character. The camera zooms in while you change things, and every change shows straight away and is saved in your vault.
+Click **Character** (top right) to open the character creator. Your character stands on a podium in the middle: drag to turn around it, scroll to zoom, and try the **Idle**, **Walk**, **Wave**, **Dance** and **Stretch** poses. The camera moves to whatever you are editing, and every option is shown as a little picture of your character wearing it. Nothing is saved until you press **Done**; **Cancel** throws the changes away, and **Undo** steps back.
 
-- **Body**: female or male, height and skin tone.
-- **Hair**: short, buzz, spiky, curly, afro, mohawk, bob, long, ponytail, pigtails, bun or bald, in any colour, plus a hat (beanie, cap, headphones or cat ears).
-- **Face**: face shape, eyes and eye colour, eyebrows, nose, mouth, extras (blush, freckles, stubble, beard, mustache) and glasses.
-- **Outfit**: top (T-shirt, tank, long sleeve, hoodie, jacket, sweater or dress), bottom (pants, joggers, shorts or skirt) and shoes (sneakers, boots, sandals, slippers or barefoot), each in any colour.
-- **Pets**: up to four, each a cat, dog, snake, hamster, bunny, bird or turtle, with several styles each (cat coats like orange tabby, Siamese and calico; dog breeds like Shiba Inu, husky, corgi and pug; and more).
-- **Random** dresses your character in a surprise outfit.
+- **Presets**: eight ready-made looks to start from.
+- **Body**: female or male, sliders for height, build and head size, and skin tone (plus a few fantasy tones).
+- **Face**: face shape (oval, round, square, heart, long), jaw and cheek sliders, nose shape and size, mouth shape, width, fullness and lip colour.
+- **Eyes**: shape (round, almond, hooded, upturned, downturned, monolid), colour, size and spacing, eyebrows, and make-up (eyeliner, eyeshadow) in any colour.
+- **Hair**: 17 styles, from buzz and undercut to long, wavy, braid and afro, in any colour, plus facial hair (stubble, mustache, goatee, beard).
+- **Outfit**: tops (T-shirt, tank, crop, long sleeve, sweater, hoodie, jacket, blazer, techwear, dress), bottoms (pants, jeans, cargo, joggers, shorts, skirt) and shoes, each in any colour.
+- **Extras**: glasses (round, square, sunglasses, visor), headwear, earrings, and marks (freckles, blush, mole, scar, cyber lines).
+- **Pets**: up to four, each a cat, dog, snake, hamster, bunny, bird or turtle, with several coats or breeds, a size slider and a collar colour. The preview shows the selected pet.
+- **Random** makes a surprise look.
 
 Your character breathes, blinks, looks around and sometimes stretches or waves while standing. It sits on chairs with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you, sit down when you stop, play when you dance, and curl up to nap when you sleep.

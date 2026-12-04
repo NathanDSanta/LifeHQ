@@ -30,7 +30,16 @@ export interface PetStyle {
 export interface PetLook {
   species: Species;
   style: string;
+  /** 0..1, 0.5 is the usual size. */
+  size: number;
+  /** "none" or a hex colour. */
+  collar: string;
 }
+
+export const COLLAR_COLORS = ["#e63946", "#5b8cff", "#ffd166", "#06d6a0", "#ff7eb6", "#15151b"];
+
+/** Only furry four-legged pets wear a collar. */
+export const wearsCollar = (s: Species) => s !== "snake" && s !== "bird" && s !== "turtle";
 
 const cat = (
   id: string,
@@ -383,7 +392,9 @@ export const STYLES: Record<Species, PetStyle[]> = {
   ],
 };
 
-export const DEFAULT_PETS: PetLook[] = [{ species: "cat", style: "orange" }];
+export const DEFAULT_PETS: PetLook[] = [
+  { species: "cat", style: "orange", size: 0.5, collar: "none" },
+];
 export const MAX_PETS = 4;
 
 export function styleOf(look: PetLook): PetStyle {
@@ -397,7 +408,25 @@ export function normalizePets(raw: unknown): PetLook[] {
   return raw
     .filter((p): p is PetLook => !!p && SPECIES.includes((p as PetLook).species))
     .slice(0, MAX_PETS)
-    .map((p) => ({ species: p.species, style: styleOf(p).id }));
+    .map((p) => ({
+      species: p.species,
+      style: styleOf(p).id,
+      size: clamp01(p.size),
+      collar: /^#[0-9a-f]{6}$/i.test(String(p.collar)) ? p.collar : "none",
+    }));
+}
+
+/** A new pet with the usual size and no collar. */
+export const newPet = (species: Species, style = STYLES[species][0].id): PetLook => ({
+  species,
+  style,
+  size: 0.5,
+  collar: "none",
+});
+
+function clamp01(v: unknown): number {
+  const n = Number(v);
+  return v === undefined || !Number.isFinite(n) ? 0.5 : Math.min(1, Math.max(0, n));
 }
 
 export function speciesLabel(s: Species): string {

@@ -1,259 +1,402 @@
 import type { AvatarLook, BrowStyle, EyeStyle, MouthStyle } from "./look";
 
 /**
- * The face is painted on a 2D canvas and wrapped around the front of the head,
- * like a decal. Redrawing it is cheap, which is how the character blinks and
- * smiles. Coordinates are on a 256 × 256 canvas; the eyes sit near the middle.
+ * The face is painted on a canvas and wrapped around the front of the head like
+ * a decal; repainting it is how the character blinks and smiles. The canvas
+ * covers ±1 radian around the front of the head: 256 px per radian, with the
+ * centre of the canvas straight ahead.
  */
 export type Expression = "normal" | "blink" | "happy" | "sleep" | "surprised";
 
-export const FACE_SIZE = 256;
-const EYE_X = 46;
-const EYE_Y = 132;
-const INK = "#2a1d1a";
+export const FACE_SIZE = 512;
+/** Half the angle the face canvas covers, in radians. */
+export const FACE_SPAN = 1;
+const C = FACE_SIZE / 2;
+const EYE_Y = 266;
+const BROW_Y = 214;
+const MOUTH_Y = 400;
+const INK = "#2a1a17";
 
 type Ctx = CanvasRenderingContext2D;
 type Side = -1 | 1;
 
 export function drawFace(ctx: Ctx, look: AvatarLook, expression: Expression) {
   ctx.clearRect(0, 0, FACE_SIZE, FACE_SIZE);
-  drawExtra(ctx, look);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  drawMarksUnder(ctx, look);
+  drawFacialHair(ctx, look);
+  drawNoseShade(ctx, look);
   for (const side of [-1, 1] as Side[]) {
     drawEye(ctx, look, expression, side);
-    drawBrow(ctx, look.brows, look.hairColor, side, expression);
+    drawBrow(ctx, look, side, expression);
   }
-  drawMouth(ctx, expression === "surprised" ? "open" : look.mouth, expression);
+  drawMouth(ctx, look, expression);
+  drawMarksOver(ctx, look);
 }
 
-function eyeCentre(side: Side): [number, number] {
-  return [128 + side * EYE_X, EYE_Y];
+// Eyes ------------------------------------------------------------------------
+
+interface EyeShape {
+  w: number; // half-width
+  up: number; // height of the upper lid curve
+  down: number; // depth of the lower lid curve
+  tilt: number; // outer corner lift in px
+  hood: number; // how far the lid hangs over the eye, 0..1
+  crease: boolean;
+}
+
+const SHAPES: Record<EyeStyle, Omit<EyeShape, "w">> = {
+  round: { up: 22, down: 16, tilt: 0, hood: 0, crease: true },
+  almond: { up: 18, down: 11, tilt: 4, hood: 0, crease: true },
+  hooded: { up: 17, down: 11, tilt: 0, hood: 0.35, crease: false },
+  upturned: { up: 17, down: 10, tilt: 10, hood: 0, crease: true },
+  downturned: { up: 18, down: 12, tilt: -7, hood: 0.1, crease: true },
+  monolid: { up: 12, down: 9, tilt: 4, hood: 0.2, crease: false },
+};
+
+function eyeCentre(look: AvatarLook, side: Side): [number, number] {
+  return [C + side * (74 + look.eyeSpacing * 26), EYE_Y];
+}
+
+function eyeShape(look: AvatarLook): EyeShape {
+  const k = 0.8 + look.eyeSize * 0.45;
+  const s = SHAPES[look.eyes];
+  return { ...s, w: 30 * k, up: s.up * k, down: s.down * k, tilt: s.tilt * k };
+}
+
+/** The almond outline of one eye. Outer corner is on the `side` side. */
+function eyePath(ctx: Ctx, x: number, y: number, e: EyeShape, side: Side) {
+  const inner: [number, number] = [x - side * e.w, y + 2];
+  const outer: [number, number] = [x + side * e.w, y - e.tilt];
+  ctx.beginPath();
+  ctx.moveTo(...inner);
+  ctx.bezierCurveTo(
+    inner[0] + side * e.w * 0.4,
+    y - e.up * 1.3,
+    outer[0] - side * e.w * 0.5,
+    y - e.up * 1.25,
+    ...outer,
+  );
+  ctx.bezierCurveTo(
+    outer[0] - side * e.w * 0.4,
+    y + e.down * 1.2,
+    inner[0] + side * e.w * 0.5,
+    y + e.down * 1.3,
+    ...inner,
+  );
+  ctx.closePath();
 }
 
 function drawEye(ctx: Ctx, look: AvatarLook, expression: Expression, side: Side) {
-  const [x, y] = eyeCentre(side);
-  if (expression === "blink" || expression === "sleep") return closedEye(ctx, x, y, false);
-  if (expression === "happy") return closedEye(ctx, x, y, true);
-  const draw: Record<EyeStyle, () => void> = {
-    round: () => roundEye(ctx, x, y, look.eyeColor, 15, 1),
-    sparkle: () => roundEye(ctx, x, y, look.eyeColor, 17, 2),
-    lashes: () => (roundEye(ctx, x, y, look.eyeColor, 15, 1), lashes(ctx, x, y, side)),
-    almond: () => almondEye(ctx, x, y, look.eyeColor),
-    sleepy: () => sleepyEye(ctx, x, y, look.eyeColor),
-    dot: () => dotEye(ctx, x, y),
-  };
-  draw[look.eyes]();
-}
-
-function roundEye(ctx: Ctx, x: number, y: number, color: string, r: number, shines: number) {
-  ellipse(ctx, x, y, r * 0.85, r, "#ffffff");
-  ellipse(ctx, x, y + 2, r * 0.68, r * 0.82, color);
-  ellipse(ctx, x, y + 3, r * 0.36, r * 0.44, INK);
-  ellipse(ctx, x + r * 0.3, y - r * 0.35, r * 0.22, r * 0.22, "#ffffff");
-  if (shines > 1) ellipse(ctx, x - r * 0.3, y + r * 0.4, r * 0.12, r * 0.12, "#ffffff");
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(x, y, r * 0.85, r, 0, Math.PI * 1.1, Math.PI * 1.9);
-  ctx.stroke();
-}
-
-function almondEye(ctx: Ctx, x: number, y: number, color: string) {
+  const [x, y] = eyeCentre(look, side);
+  const e = eyeShape(look);
+  if (look.makeup === "shadow" || look.makeup === "both") eyeshadow(ctx, x, y, e, look.makeupColor);
+  if (expression === "blink" || expression === "sleep") return closedEye(ctx, x, y, e, side, false);
+  if (expression === "happy") return closedEye(ctx, x, y, e, side, true);
+  const open = expression === "surprised" ? 1.25 : 1;
+  const shape = { ...e, up: e.up * open, down: e.down * open };
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x - 17, y);
-  ctx.quadraticCurveTo(x, y - 16, x + 17, y);
-  ctx.quadraticCurveTo(x, y + 12, x - 17, y);
-  ctx.fillStyle = "#ffffff";
+  eyePath(ctx, x, y, shape, side);
+  ctx.fillStyle = "#f7f3f0";
   ctx.fill();
   ctx.clip();
-  ellipse(ctx, x, y, 9, 10, color);
-  ellipse(ctx, x, y, 4.5, 5, INK);
-  ellipse(ctx, x + 3, y - 4, 2.5, 2.5, "#ffffff");
+  iris(ctx, x, y - 1, e.w * 0.56, look.eyeColor);
+  if (e.hood) lid(ctx, x, y, e, look.skin);
   ctx.restore();
+  lashLine(ctx, x, y, shape, side, look.makeup === "eyeliner" || look.makeup === "both");
+  if (e.crease) crease(ctx, x, y, e, side, look.skin);
+}
+
+function iris(ctx: Ctx, x: number, y: number, r: number, color: string) {
+  const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
+  g.addColorStop(0, shade(color, 0.25));
+  g.addColorStop(0.75, color);
+  g.addColorStop(1, shade(color, -0.45));
+  disc(ctx, x, y, r, r, g);
+  disc(ctx, x, y, r * 0.45, r * 0.45, "#120c0c");
+  disc(ctx, x + r * 0.35, y - r * 0.4, r * 0.22, r * 0.2, "rgba(255,255,255,0.95)");
+  disc(ctx, x - r * 0.3, y + r * 0.35, r * 0.1, r * 0.1, "rgba(255,255,255,0.6)");
+}
+
+function lid(ctx: Ctx, x: number, y: number, e: EyeShape, skin: string) {
+  ctx.fillStyle = shade(skin, -0.06);
+  ctx.fillRect(x - e.w - 4, y - e.up * 1.4, e.w * 2 + 8, e.up * 1.4 * e.hood + e.up * 0.35);
+}
+
+function lashLine(ctx: Ctx, x: number, y: number, e: EyeShape, side: Side, liner: boolean) {
+  const inner: [number, number] = [x - side * e.w, y + 2];
+  const outer: [number, number] = [x + side * e.w, y - e.tilt];
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = liner ? 6 : 4;
   ctx.beginPath();
-  ctx.moveTo(x - 18, y + 1);
-  ctx.quadraticCurveTo(x, y - 17, x + 18, y + 1);
+  ctx.moveTo(...inner);
+  ctx.bezierCurveTo(
+    inner[0] + side * e.w * 0.4,
+    y - e.up * 1.3,
+    outer[0] - side * e.w * 0.5,
+    y - e.up * 1.25,
+    ...outer,
+  );
+  if (liner) ctx.lineTo(outer[0] + side * 12, outer[1] - 9);
+  ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(42,26,23,0.45)";
+  ctx.beginPath();
+  ctx.moveTo(outer[0], outer[1]);
+  ctx.bezierCurveTo(
+    outer[0] - side * e.w * 0.4,
+    y + e.down * 1.2,
+    inner[0] + side * e.w * 0.5,
+    y + e.down * 1.3,
+    ...inner,
+  );
   ctx.stroke();
 }
 
-function sleepyEye(ctx: Ctx, x: number, y: number, color: string) {
-  ctx.save();
+function crease(ctx: Ctx, x: number, y: number, e: EyeShape, side: Side, skin: string) {
+  ctx.strokeStyle = shade(skin, -0.28);
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.rect(x - 20, y - 2, 40, 22);
-  ctx.clip();
-  roundEye(ctx, x, y, color, 14, 1);
-  ctx.restore();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(x - 13, y - 1);
-  ctx.lineTo(x + 13, y - 1);
+  ctx.moveTo(x - side * e.w * 0.7, y - e.up * 1.1);
+  ctx.quadraticCurveTo(x, y - e.up * 1.75, x + side * e.w * 0.95, y - e.up * 0.9 - e.tilt);
   ctx.stroke();
 }
 
-function dotEye(ctx: Ctx, x: number, y: number) {
-  ellipse(ctx, x, y, 6, 8, INK);
-  ellipse(ctx, x + 2, y - 3, 2, 2, "#ffffff");
+function eyeshadow(ctx: Ctx, x: number, y: number, e: EyeShape, color: string) {
+  const g = ctx.createRadialGradient(x, y - e.up, 2, x, y - e.up, e.w * 1.3);
+  g.addColorStop(0, hexAlpha(color, 0.55));
+  g.addColorStop(1, hexAlpha(color, 0));
+  disc(ctx, x, y - e.up * 0.8, e.w * 1.35, e.up * 1.6, g);
 }
 
-function lashes(ctx: Ctx, x: number, y: number, side: Side) {
+function closedEye(ctx: Ctx, x: number, y: number, e: EyeShape, side: Side, happy: boolean) {
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.5;
-  for (const k of [0, 1]) {
-    const lx = x + side * (10 + k * 4);
-    ctx.beginPath();
-    ctx.moveTo(lx, y - 10 + k * 4);
-    ctx.lineTo(lx + side * 7, y - 16 + k * 4);
-    ctx.stroke();
-  }
-}
-
-function closedEye(ctx: Ctx, x: number, y: number, happy: boolean) {
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = "round";
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  if (happy) ctx.arc(x, y + 6, 11, Math.PI * 1.15, Math.PI * 1.85);
-  else ctx.arc(x, y - 4, 12, Math.PI * 0.2, Math.PI * 0.8);
+  ctx.moveTo(x - side * e.w, y + 2);
+  if (happy) ctx.quadraticCurveTo(x, y - e.up * 1.2, x + side * e.w, y - e.tilt);
+  else ctx.quadraticCurveTo(x, y + e.down * 0.9, x + side * e.w, y - e.tilt * 0.5);
   ctx.stroke();
 }
 
-function drawBrow(ctx: Ctx, style: BrowStyle, color: string, side: Side, expression: Expression) {
-  if (style === "none") return;
-  const [x, y] = eyeCentre(side);
-  const lift = expression === "surprised" ? -6 : 0;
-  const width = { soft: 4, thick: 7, thin: 2.5, angry: 5 }[style];
-  const tilt = style === "angry" ? 5 : -1; // angry brows drop towards the nose
-  ctx.strokeStyle = shade(color, -0.25);
-  ctx.lineWidth = width;
-  ctx.lineCap = "round";
+// Brows -----------------------------------------------------------------------
+
+const BROWS: Record<Exclude<BrowStyle, "none">, { thick: number; arch: number; taper: number }> = {
+  soft: { thick: 7, arch: 9, taper: 0.5 },
+  straight: { thick: 7, arch: 2, taper: 0.6 },
+  arched: { thick: 6, arch: 16, taper: 0.35 },
+  thick: { thick: 12, arch: 7, taper: 0.7 },
+  thin: { thick: 3.5, arch: 10, taper: 0.5 },
+};
+
+function drawBrow(ctx: Ctx, look: AvatarLook, side: Side, expression: Expression) {
+  if (look.brows === "none") return;
+  const b = BROWS[look.brows];
+  const [x] = eyeCentre(look, side);
+  const y = BROW_Y + (expression === "surprised" ? -10 : 0);
+  const w = 36 + look.eyeSize * 6;
+  const inner = x - side * w * 0.85;
+  const outer = x + side * w;
+  ctx.fillStyle = shade(look.hairColor, -0.15);
   ctx.beginPath();
-  ctx.moveTo(x - side * 12, y - 26 + lift + tilt);
-  ctx.quadraticCurveTo(x, y - 32 + lift, x + side * 14, y - 27 + lift - tilt);
-  ctx.stroke();
+  ctx.moveTo(inner, y + 4);
+  ctx.quadraticCurveTo(x, y - b.arch - b.thick, outer, y + 2 - b.arch * 0.2);
+  ctx.quadraticCurveTo(x, y - b.arch + b.thick * (1 - b.taper), inner, y + 4 + b.thick);
+  ctx.closePath();
+  ctx.fill();
 }
 
-function drawMouth(ctx: Ctx, style: MouthStyle, expression: Expression) {
-  const x = 128;
-  const y = expression === "sleep" ? 196 : 192;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 3.5;
-  ctx.lineCap = "round";
-  if (expression === "sleep") return void ellipse(ctx, x, y, 5, 4, "#7a2f35");
+// Nose and mouth --------------------------------------------------------------
+
+function drawNoseShade(ctx: Ctx, look: AvatarLook) {
+  const y = 340 + look.noseSize * 6;
+  disc(ctx, C, y + 10, 18, 5, "rgba(80,40,30,0.08)");
+  for (const s of [-1, 1]) disc(ctx, C + s * 10, y + 2, 3.5, 2, "rgba(70,30,25,0.22)");
+}
+
+function drawMouth(ctx: Ctx, look: AvatarLook, expression: Expression) {
+  const w = 30 + look.mouthWidth * 18;
+  const full = 0.7 + look.lips * 0.7;
+  const lip = look.lipColor;
+  if (expression === "sleep") return void disc(ctx, C, MOUTH_Y, 7, 5, shade(lip, -0.35));
+  const style: MouthStyle =
+    expression === "surprised" ? "open" : expression === "happy" ? "grin" : look.mouth;
   const draw: Record<MouthStyle, () => void> = {
-    smile: () => arc(ctx, x, y - 10, 14, 0.2, 0.8),
-    grin: () => grin(ctx, x, y),
-    neutral: () => line(ctx, x - 10, y, x + 10, y),
-    smirk: () => {
-      ctx.beginPath();
-      ctx.moveTo(x - 10, y + 1);
-      ctx.quadraticCurveTo(x + 4, y + 4, x + 13, y - 5);
-      ctx.stroke();
-    },
-    open: () => ellipse(ctx, x, y, 8, 10, "#7a2f35"),
-    cat: () => {
-      arc(ctx, x - 7, y - 3, 7, 0.05, 0.95);
-      arc(ctx, x + 7, y - 3, 7, 0.05, 0.95);
-    },
-    tongue: () => {
-      arc(ctx, x, y - 10, 14, 0.2, 0.8);
-      ellipse(ctx, x + 4, y + 6, 6, 6, "#ff7a8a");
-    },
+    smile: () => lips(ctx, w, full, lip, 7, 7),
+    neutral: () => lips(ctx, w, full, lip, 0, 0),
+    smirk: () => lips(ctx, w, full, lip, 9, -1),
+    pout: () => lips(ctx, w * 0.8, full * 1.3, lip, -1, -1),
+    grin: () => openMouth(ctx, w, full, lip, true),
+    open: () => openMouth(ctx, w * 0.55, full, lip, false),
   };
   draw[style]();
 }
 
-function grin(ctx: Ctx, x: number, y: number) {
+/** Closed lips with a cupid's bow. `left`/`right` lift each corner. */
+function lips(ctx: Ctx, w: number, full: number, color: string, right: number, left: number) {
+  const y = MOUTH_Y;
+  const L: [number, number] = [C - w, y - left];
+  const R: [number, number] = [C + w, y - right];
+  ctx.fillStyle = shade(color, -0.08);
   ctx.beginPath();
-  ctx.moveTo(x - 16, y - 4);
-  ctx.quadraticCurveTo(x, y + 20, x + 16, y - 4);
-  ctx.closePath();
-  ctx.fillStyle = "#7a2f35";
+  ctx.moveTo(...L);
+  ctx.quadraticCurveTo(C - w * 0.5, y - 10 * full, C - 5, y - 8 * full);
+  ctx.lineTo(C, y - 5 * full);
+  ctx.lineTo(C + 5, y - 8 * full);
+  ctx.quadraticCurveTo(C + w * 0.5, y - 10 * full, ...R);
+  ctx.quadraticCurveTo(C, y + 2, ...L);
   ctx.fill();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(...L);
+  ctx.quadraticCurveTo(C, y + 2, ...R);
+  ctx.quadraticCurveTo(C, y + 16 * full, ...L);
+  ctx.fill();
+  disc(ctx, C - 4, y + 6 * full, w * 0.25, 2.5 * full, "rgba(255,255,255,0.25)");
+  ctx.strokeStyle = shade(color, -0.45);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(...L);
+  ctx.quadraticCurveTo(C, y + 2, ...R);
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x - 11, y - 3, 22, 5);
 }
 
-function drawExtra(ctx: Ctx, look: AvatarLook) {
-  const hair = shade(look.hairColor, -0.1);
-  switch (look.extra) {
-    case "blush":
-      for (const s of [-1, 1]) ellipse(ctx, 128 + s * 62, 168, 15, 8, "rgba(255,105,120,0.35)");
-      break;
-    case "freckles":
-      for (const s of [-1, 1])
-        for (let i = 0; i < 5; i++)
-          ellipse(
-            ctx,
-            128 + s * (50 + (i % 3) * 9),
-            160 + (i % 2) * 7,
-            2,
-            2,
-            "rgba(140,80,50,0.6)",
-          );
-      break;
-    case "stubble":
-      stubble(ctx, "rgba(60,40,30,0.18)");
-      break;
-    case "beard":
-      beard(ctx, hair);
-      break;
-    case "mustache":
-      ctx.fillStyle = hair;
-      ctx.beginPath();
-      ctx.ellipse(118, 180, 13, 6, 0.2, 0, Math.PI * 2);
-      ctx.ellipse(138, 180, 13, 6, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      break;
+function openMouth(ctx: Ctx, w: number, full: number, color: string, teeth: boolean) {
+  const y = MOUTH_Y;
+  ctx.beginPath();
+  ctx.moveTo(C - w, y - 4);
+  ctx.quadraticCurveTo(C, y - 9 * full, C + w, y - 4);
+  ctx.quadraticCurveTo(C, y + (teeth ? 26 : 30) * full, C - w, y - 4);
+  ctx.closePath();
+  ctx.fillStyle = "#5a1f24";
+  ctx.fill();
+  if (teeth) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "#fbf7f2";
+    ctx.fillRect(C - w, y - 10, w * 2, 12);
+    ctx.restore();
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 6 * full;
+  ctx.stroke();
+}
+
+// Marks, make-up and facial hair ------------------------------------------------
+
+function drawMarksUnder(ctx: Ctx, look: AvatarLook) {
+  if (look.marks === "blush")
+    for (const s of [-1, 1]) disc(ctx, C + s * 110, 330, 34, 20, "rgba(235,110,120,0.28)");
+  if (look.marks === "freckles") {
+    const random = seeded(7);
+    for (let i = 0; i < 45; i++) {
+      // Scattered over the nose and cheeks, thicker in the middle.
+      const x = C + (random() - 0.5) * 240 * (0.4 + random() * 0.6);
+      const y = 318 + (random() - 0.5) * 50 + Math.abs(x - C) * 0.12;
+      const size = 1 + random() * 1.4;
+      disc(ctx, x, y, size, size, `rgba(130,80,55,${0.18 + random() * 0.25})`);
+    }
   }
 }
 
-function stubble(ctx: Ctx, color: string) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(60, 160);
-  ctx.quadraticCurveTo(128, 280, 196, 160);
-  ctx.quadraticCurveTo(128, 205, 60, 160);
-  ctx.fill();
+function drawMarksOver(ctx: Ctx, look: AvatarLook) {
+  if (look.marks === "mole") disc(ctx, C + 58, MOUTH_Y - 18, 3.5, 3.5, "#4a2a20");
+  if (look.marks === "scar") {
+    ctx.strokeStyle = "rgba(255,235,225,0.75)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(C + 70, BROW_Y - 20);
+    ctx.lineTo(C + 100, EYE_Y + 40);
+    ctx.stroke();
+  }
+  if (look.marks === "cyber") cyberLines(ctx);
 }
 
-function beard(ctx: Ctx, color: string) {
-  ctx.fillStyle = color;
+function cyberLines(ctx: Ctx) {
+  ctx.strokeStyle = "#5ee7ff";
+  ctx.lineWidth = 2.5;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(C + s * 60, EYE_Y + 32);
+    ctx.lineTo(C + s * 110, EYE_Y + 32);
+    ctx.lineTo(C + s * 130, EYE_Y + 60);
+    ctx.lineTo(C + s * 130, 380);
+    ctx.stroke();
+    disc(ctx, C + s * 130, 380, 4, 4, "#5ee7ff");
+  }
+}
+
+function drawFacialHair(ctx: Ctx, look: AvatarLook) {
+  const hair = look.hairColor;
+  const f = look.facialHair;
+  if (f === "stubble" || f === "beard" || f === "full")
+    jawShadow(ctx, hexAlpha(hair, f === "stubble" ? 0.28 : 0.85));
+  if (f === "mustache" || f === "full" || f === "goatee") mustache(ctx, hair);
+  if (f === "goatee") disc(ctx, C, MOUTH_Y + 38, 26, 22, hair);
+}
+
+/** Stubble or a beard base: a soft-edged shape along the jaw. */
+function jawShadow(ctx: Ctx, color: string) {
+  // Drawn far off the canvas; only its blurred shadow lands on the face, which gives soft edges.
+  const away = FACE_SIZE * 2;
+  ctx.save();
+  ctx.translate(away, 0);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetX = -away;
+  ctx.fillStyle = "#000";
   ctx.beginPath();
-  ctx.moveTo(56, 150);
-  ctx.quadraticCurveTo(128, 300, 200, 150);
-  ctx.lineTo(186, 150);
-  ctx.quadraticCurveTo(170, 178, 146, 182);
-  ctx.quadraticCurveTo(128, 172, 110, 182);
-  ctx.quadraticCurveTo(86, 178, 70, 150);
+  ctx.moveTo(C - 170, 300);
+  ctx.quadraticCurveTo(C - 150, 470, C, 500);
+  ctx.quadraticCurveTo(C + 150, 470, C + 170, 300);
+  ctx.lineTo(C + 140, 300);
+  ctx.quadraticCurveTo(C + 110, MOUTH_Y + 10, C, MOUTH_Y - 28);
+  ctx.quadraticCurveTo(C - 110, MOUTH_Y + 10, C - 140, 300);
   ctx.closePath();
   ctx.fill();
-  ellipse(ctx, 128, 194, 9, 5, "#7a2f35");
+  ctx.restore();
 }
 
-// Small drawing helpers -------------------------------------------------------
+function mustache(ctx: Ctx, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(C, MOUTH_Y - 26);
+  ctx.quadraticCurveTo(C - 40, MOUTH_Y - 30, C - 50, MOUTH_Y - 2);
+  ctx.quadraticCurveTo(C - 25, MOUTH_Y - 14, C, MOUTH_Y - 12);
+  ctx.quadraticCurveTo(C + 25, MOUTH_Y - 14, C + 50, MOUTH_Y - 2);
+  ctx.quadraticCurveTo(C + 40, MOUTH_Y - 30, C, MOUTH_Y - 26);
+  ctx.fill();
+}
 
-function ellipse(ctx: Ctx, x: number, y: number, rx: number, ry: number, fill: string) {
+// Helpers -----------------------------------------------------------------------
+
+function disc(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  fill: string | CanvasGradient,
+) {
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function arc(ctx: Ctx, x: number, y: number, r: number, from: number, to: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, Math.PI * from, Math.PI * to);
-  ctx.stroke();
+/** Repeatable random numbers, so freckles stay put between blinks. */
+function seeded(seed: number) {
+  let n = seed;
+  return () => {
+    n = (n * 16807) % 2147483647;
+    return n / 2147483647;
+  };
 }
 
-function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number) {
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
+function hexAlpha(hex: string, alpha: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
 }
 
 /** Lightens (amount > 0) or darkens (amount < 0) a #rrggbb colour. */

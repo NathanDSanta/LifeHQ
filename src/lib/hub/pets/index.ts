@@ -1,3 +1,4 @@
+import { CylinderGeometry, Group, Mesh, MeshStandardMaterial, TorusGeometry } from "three";
 import { buildBird } from "./bird";
 import { styleOf, type PetLook, type Species } from "./look";
 import { buildQuadruped, type QuadSpec } from "./quadruped";
@@ -97,8 +98,28 @@ const SCALE = 1.25;
 /** Builds the 3D body for a pet look. */
 export function buildPet(look: PetLook): PetBody {
   const body = buildBody(look);
-  body.root.scale.multiplyScalar(SCALE);
+  body.root.scale.multiplyScalar(SCALE * (0.75 + (look.size ?? 0.5) * 0.5));
+  if (body.neck && look.collar && look.collar !== "none") body.neck.add(collar(look.collar));
   return body;
+}
+
+/** A leather-look band with a little gold tag. */
+function collar(color: string): Group {
+  const group = new Group();
+  const band = new Mesh(
+    new TorusGeometry(0.062, 0.012, 8, 28),
+    new MeshStandardMaterial({ color, roughness: 0.55 }),
+  );
+  band.scale.set(1, 0.9, 1);
+  const tag = new Mesh(
+    new CylinderGeometry(0.014, 0.014, 0.004, 16),
+    new MeshStandardMaterial({ color: "#f2c230", metalness: 0.8, roughness: 0.3 }),
+  );
+  tag.rotation.x = Math.PI / 2;
+  tag.position.set(0, -0.07, 0.012);
+  group.add(band, tag);
+  group.rotation.x = -0.35;
+  return group;
 }
 
 function buildBody(look: PetLook): PetBody {

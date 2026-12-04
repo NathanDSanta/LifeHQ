@@ -13,7 +13,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - flash.nvim style jumping (`s`, `S`, `/`).
 - Banners on notes; diary banners show the date, week, entries and open tasks.
 - A local profile, ready for multiplayer rooms later.
-- Built-in character you can dress in the hub's new **Wardrobe**: female or male, height, skin, 12 hair styles, hats, face shape, eyes, brows, nose, mouth, extras, glasses, tops, bottoms and shoes, each in any colour.
+- Character creator (hub → **Character**): a turnable live preview on a podium with poses, options shown as pictures, presets, random, undo, and save or cancel. Female or male; sliders for height, build, head size, jaw, cheeks, eyes, nose and lips; face shapes, eye shapes, make-up, 17 hairstyles, facial hair, glasses, headwear, earrings, marks, tops, bottoms and shoes, each in any colour.
+- Pets get a size slider and a collar, picked in the creator with a live preview.
 - Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
 - Up to four pets: cats (7 coats), dogs (7 breeds), snakes, hamsters, bunnies, birds and turtles, with their own walks, naps and moods.
 - Blender characters can use `Sleep`, `Wave`, `Dance` and `Stretch` animations too.

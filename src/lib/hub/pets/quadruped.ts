@@ -40,7 +40,8 @@ export function buildQuadruped(spec: QuadSpec, style: PetStyle): PetBody {
   const root = new Group();
   root.add(parts.torso, ...parts.legs);
   const anim = new QuadAnimator(spec, parts);
-  return { root, speed: spec.speed, animate: (f) => anim.step(f) };
+  const neck = spec.shell ? undefined : parts.head;
+  return { root, speed: spec.speed, animate: (f) => anim.step(f), neck };
 }
 
 function buildParts(spec: QuadSpec, style: PetStyle): Parts {
