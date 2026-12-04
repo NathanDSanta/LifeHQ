@@ -30,6 +30,8 @@ export class HubEngine {
   mode: ControlMode = "player";
   /** While a console is open, the hub ignores movement keys. */
   paused = false;
+  /** Skips drawing the room, e.g. while the character creator covers it. */
+  hidden = false;
   private room: Room | null = null;
   private input = new Input();
   private roamer = new Roamer();
@@ -66,22 +68,6 @@ export class HubEngine {
     return this.crew.character;
   }
 
-  /** Stops and turns to face the camera, e.g. while you change clothes. */
-  startPosing() {
-    if (this.mode === "seated") this.standUp();
-    const c = this.character;
-    c.target = null;
-    this.pending = null;
-    c.root.rotation.y = Math.PI / 4;
-    // Look a little to the right of the character, so the wardrobe panel doesn't cover it.
-    const side = 0.55;
-    this.stage.setFocus(new Vector3(c.pos.x + side, 0.85, c.pos.z - side), 2.6);
-  }
-
-  stopPosing() {
-    this.stage.setFocus(null);
-  }
-
   toggleRoaming() {
     this.event("toggleRoam");
   }
@@ -111,8 +97,9 @@ export class HubEngine {
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.cb.onFrame?.(now);
-    if (this.room) this.tick(dt, now, this.room);
-    this.stage.render();
+    if (this.room && !this.hidden) this.tick(dt, now, this.room);
+    else if (this.input.back()) this.cb.onBack?.();
+    if (!this.hidden) this.stage.render();
   };
 
   private tick(dt: number, now: number, room: Room) {

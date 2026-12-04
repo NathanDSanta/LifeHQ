@@ -1,4 +1,4 @@
-import { Group } from "three";
+import { Group, Vector3 } from "three";
 import { disposeTree } from "../shapes";
 import { buildBody } from "./body";
 import { type Expression } from "./face";
@@ -30,11 +30,10 @@ export class Avatar {
       this.root.remove(this.rig.root);
       disposeTree(this.rig.root);
     }
-    this.rig = buildRig(look.body);
+    this.rig = buildRig(look);
     buildBody(this.rig, look);
     this.head = buildHead(look, this.rig.p.headR);
     this.rig.joints.head.add(this.head.group);
-    this.rig.root.scale.setScalar(look.height);
     this.rig.root.traverse((o) => (o.castShadow = true));
     this.root.add(this.rig.root);
   }
@@ -81,6 +80,19 @@ export class Avatar {
   private swingHair(dt: number, t: number, speed: number) {
     this.sway += (Math.min(1, speed) * 0.55 - this.sway) * smoothing(5, dt);
     for (const piece of this.head.swing) piece.rotation.x = this.sway + Math.sin(t * 2.2) * 0.05;
+  }
+
+  /** Where a part of the body is in the world, e.g. to aim a camera at the face. */
+  partPosition(part: "head" | "chest" | "hips" | "knees" | "feet"): Vector3 {
+    const j = this.rig.joints;
+    const bone = { head: j.head, chest: j.chest, hips: j.hips, knees: j.kneeL, feet: j.ankleL }[
+      part
+    ];
+    this.root.updateMatrixWorld(true);
+    const p = bone.getWorldPosition(new Vector3());
+    if (part === "head") p.y += this.rig.p.headR * 0.95 * this.rig.root.scale.y;
+    if (part === "knees" || part === "feet") p.x = this.root.getWorldPosition(new Vector3()).x;
+    return p;
   }
 
   dispose() {

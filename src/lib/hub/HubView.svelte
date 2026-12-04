@@ -10,7 +10,7 @@
   import { dressCharacter, dressPets } from "./dress";
   import type { AvatarLook } from "./avatar/look";
   import type { PetLook } from "./pets/look";
-  import Wardrobe from "./wardrobe/Wardrobe.svelte";
+  import Creator from "./creator/Creator.svelte";
   import { PROGRAMS, type ConsoleContext } from "./console/programs";
   import ConsolePopup from "./console/ConsolePopup.svelte";
   import type { ControlMode } from "./controlMode";
@@ -96,30 +96,14 @@
   });
 
   $effect(() => {
-    if (engine) engine.paused = using !== null || dressing;
+    if (!engine) return;
+    engine.paused = using !== null || dressing;
+    // The creator covers the room, so don't spend time drawing it.
+    engine.hidden = dressing;
   });
 
-  // While the wardrobe is open the character stands still and the camera zooms in.
-  $effect(() => {
-    if (dressing) engine?.startPosing();
-    else engine?.stopPosing();
-  });
-
-  /** Shows a change at once and saves it shortly after, so dragging a colour stays smooth. */
-  let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  function saveSoon(patch: { avatar?: AvatarLook; pets?: PetLook[] }) {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => app.updateSettings(patch), 350);
-  }
-
-  function changeLook(avatar: AvatarLook) {
-    app.settings.avatar = avatar;
-    saveSoon({ avatar });
-  }
-
-  function changePets(pets: PetLook[]) {
-    app.settings.pets = pets;
-    saveSoon({ pets });
+  function saveLook(avatar: AvatarLook, pets: PetLook[]) {
+    app.updateSettings({ avatar, pets });
   }
 
   function close() {
@@ -160,8 +144,8 @@
     >
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
-    <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Wardrobe and pets">
-      <Icon name="pet" size={16} /> Wardrobe
+    <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Character and pets">
+      <Icon name="pet" size={16} /> Character
     </button>
     <button class="primary" onclick={() => app.updateSettings({ mode: "normal" })}>
       <Icon name="dashboard" size={16} /> Normal mode
@@ -176,12 +160,11 @@
   </div>
 
   {#if dressing}
-    <Wardrobe
-      look={app.settings.avatar}
-      pets={app.settings.pets}
+    <Creator
+      look={$state.snapshot(app.settings.avatar)}
+      pets={$state.snapshot(app.settings.pets)}
       usingModel={app.settings.hubCharacter !== "builtin"}
-      onLook={changeLook}
-      onPets={changePets}
+      onSave={saveLook}
       onClose={() => (dressing = false)}
     />
   {/if}

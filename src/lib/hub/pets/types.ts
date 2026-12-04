@@ -16,4 +16,6 @@ export interface PetBody {
   /** Walking speed in metres per second. */
   speed: number;
   animate: (frame: PetFrame) => void;
+  /** Where a collar goes, for pets that can wear one. */
+  neck?: Group;
 }

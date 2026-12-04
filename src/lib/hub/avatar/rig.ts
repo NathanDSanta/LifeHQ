@@ -1,9 +1,8 @@
-import { Group } from "three";
-import { joint } from "../shapes";
-import type { Body } from "./look";
+import { Bone, Group, Skeleton } from "three";
+import type { AvatarLook, Body } from "./look";
 import type { Joint } from "./pose";
 
-/** Body measurements in metres. The whole rig is scaled by the look's height. */
+/** Body measurements in metres, before the height scale is applied. */
 export interface Proportions {
   thigh: number;
   shin: number;
@@ -13,95 +12,109 @@ export interface Proportions {
   shoulderX: number;
   hipX: number;
   headR: number;
-  limbR: number;
-  armR: number;
+  /** 0.85 (slim) to 1.2 (heavy): multiplies the girth of everything. */
+  girth: number;
 }
 
-export const PROPORTIONS: Record<Body, Proportions> = {
+const BASE: Record<Body, Omit<Proportions, "girth">> = {
   male: {
-    thigh: 0.4,
-    shin: 0.37,
+    thigh: 0.42,
+    shin: 0.4,
     ankle: 0.07,
     upperArm: 0.29,
     forearm: 0.26,
-    shoulderX: 0.2,
+    shoulderX: 0.19,
     hipX: 0.09,
-    headR: 0.185,
-    limbR: 0.075,
-    armR: 0.052,
+    headR: 0.125,
   },
   female: {
-    thigh: 0.38,
-    shin: 0.36,
+    thigh: 0.41,
+    shin: 0.38,
     ankle: 0.07,
     upperArm: 0.27,
     forearm: 0.24,
-    shoulderX: 0.175,
+    shoulderX: 0.165,
     hipX: 0.092,
-    headR: 0.185,
-    limbR: 0.07,
-    armR: 0.045,
+    headR: 0.12,
   },
 };
 
-const SPINE_Y = 0.06;
-const CHEST_Y = 0.2;
-const NECK_Y = 0.22;
-const HEAD_Y = 0.06;
+export function proportions(look: AvatarLook): Proportions {
+  const base = BASE[look.body];
+  return {
+    ...base,
+    headR: base.headR * (0.9 + look.headSize * 0.2),
+    girth: 0.85 + look.build * 0.35,
+  };
+}
 
-/** The bones of the character: empty groups that the animation rotates. */
+/** Distances up the spine from the hip joint, in metres. */
+export const SPINE = { spine: 0.06, chest: 0.2, neck: 0.22, head: 0.045, pelvis: 0.09 };
+
+/** The bones of the character. The animation rotates them; the skin follows. */
 export interface Rig {
   root: Group;
   /** Lifted and tipped as a whole, e.g. to lie on a bed. */
   body: Group;
-  joints: Record<Joint, Group>;
+  joints: Record<Joint, Bone>;
+  skeleton: Skeleton;
   p: Proportions;
 }
 
-export function buildRig(bodyType: Body): Rig {
-  const p = PROPORTIONS[bodyType];
-  const legLength = p.thigh + p.shin + p.ankle;
-  const j = {} as Record<Joint, Group>;
+function bone(name: string, x = 0, y = 0, z = 0) {
+  const b = new Bone();
+  b.name = name;
+  b.position.set(x, y, z);
+  return b;
+}
 
-  j.hips = joint(0, legLength, 0);
-  j.spine = joint(0, SPINE_Y, 0);
-  j.chest = joint(0, CHEST_Y, 0);
-  j.neck = joint(0, NECK_Y, 0);
-  j.head = joint(0, HEAD_Y, 0);
+export function buildRig(look: AvatarLook): Rig {
+  const p = proportions(look);
+  const j = {} as Record<Joint, Bone>;
+  j.hips = bone("hips", 0, hipHeight(p), 0);
+  j.spine = bone("spine", 0, SPINE.spine, 0);
+  j.chest = bone("chest", 0, SPINE.chest, 0);
+  j.neck = bone("neck", 0, SPINE.neck, 0);
+  j.head = bone("head", 0, SPINE.head, 0);
   j.hips.add(j.spine);
   j.spine.add(j.chest);
   j.chest.add(j.neck);
   j.neck.add(j.head);
-
   for (const [side, s] of [
     ["L", 1],
     ["R", -1],
-  ] as const) {
-    const shoulder = joint(s * p.shoulderX, 0.17, 0);
-    const elbow = joint(0, -p.upperArm, 0);
-    shoulder.add(elbow);
-    j.chest.add(shoulder);
-    const hip = joint(s * p.hipX, -0.03, 0);
-    const knee = joint(0, -p.thigh, 0);
-    const ankle = joint(0, -p.shin, 0);
-    hip.add(knee);
-    knee.add(ankle);
-    j.hips.add(hip);
-    j[`shoulder${side}`] = shoulder;
-    j[`elbow${side}`] = elbow;
-    j[`hip${side}`] = hip;
-    j[`knee${side}`] = knee;
-    j[`ankle${side}`] = ankle;
-  }
+  ] as const)
+    addLimbs(j, p, side, s);
 
   const body = new Group();
   body.add(j.hips);
   const root = new Group();
   root.add(body);
-  return { root, body, joints: j, p };
+  root.scale.setScalar(0.94 + look.height * 0.12);
+  root.updateMatrixWorld(true);
+  const skeleton = new Skeleton(Object.values(j));
+  return { root, body, joints: j, skeleton, p };
 }
 
-/** Height of the hip joint above the floor; sitting lowers the body by this much minus the seat. */
+function addLimbs(j: Record<Joint, Bone>, p: Proportions, side: "L" | "R", s: number) {
+  const shoulder = bone(`shoulder${side}`, s * p.shoulderX * Math.sqrt(p.girth), 0.17, 0);
+  const elbow = bone(`elbow${side}`, 0, -p.upperArm, 0);
+  shoulder.add(elbow);
+  j.chest.add(shoulder);
+  const hip = bone(`hip${side}`, s * p.hipX * Math.sqrt(p.girth), -0.04, 0);
+  const knee = bone(`knee${side}`, 0, -p.thigh, 0);
+  const ankle = bone(`ankle${side}`, 0, -p.shin, 0);
+  hip.add(knee);
+  knee.add(ankle);
+  j.hips.add(hip);
+  j[`shoulder${side}`] = shoulder;
+  j[`elbow${side}`] = elbow;
+  j[`hip${side}`] = hip;
+  j[`knee${side}`] = knee;
+  j[`ankle${side}`] = ankle;
+}
+
+/** Height of the hip joint above the floor, before scaling. */
 export function hipHeight(p: Proportions) {
-  return p.thigh + p.shin + p.ankle;
+  return p.thigh + p.shin + p.ankle + 0.04;
 }

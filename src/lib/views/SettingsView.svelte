@@ -108,7 +108,7 @@
         value={app.settings.hubCharacter}
         onchange={(e) => app.updateSettings({ hubCharacter: e.currentTarget.value })}
       >
-        <option value="builtin">Built-in (dress it in the hub's wardrobe)</option>
+        <option value="builtin">Built-in (make it in the hub's character creator)</option>
         {#each models.characters as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     </label>
@@ -118,7 +118,7 @@
         value={app.settings.pet}
         onchange={(e) => app.updateSettings({ pet: e.currentTarget.value })}
       >
-        <option value="builtin">Built-in (pick them in the hub's wardrobe)</option>
+        <option value="builtin">Built-in (pick them in the hub's character creator)</option>
         {#each models.pets as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     </label>
