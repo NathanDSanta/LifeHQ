@@ -27,6 +27,9 @@
     trash: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
     pet: "M5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 21c-4 0-7-2-7-5s3-6 7-6 7 3 7 6-3 5-7 5z",
     monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
+    sidebar: "M3 4h18v16H3zM9 4v16",
+    tag: "M20 12l-8 8-9-9V3h8zM7.5 7.5h.01",
+    keyboard: "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10",
   };
 
   let { name, size = 18 }: { name: string; size?: number } = $props();

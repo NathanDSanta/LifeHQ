@@ -13,12 +13,12 @@ The layout is saved in your vault at `.lifehq/dashboard.json`, so it follows you
 
 ## Widgets
 
-| Widget        | What it does                                                         |
-| ------------- | -------------------------------------------------------------------- |
-| Clock         | Time and date                                                        |
-| Today's diary | Today's entries; type and press Enter to add a stamped entry         |
-| Tasks         | Open tasks from all notes; tick to complete                          |
-| Calendar      | This month; dots mark days with a diary page; click a day to open it |
-| Music         | Now playing and controls                                             |
-| Notes         | Your notes (outside the diary)                                       |
-| Quick note    | Capture a line into `Inbox.md`                                       |
+| Widget        | What it does                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock         | Time and date                                                                                                                            |
+| Today's diary | Today's entries; type and press Enter to add a stamped entry                                                                             |
+| Tasks         | Open tasks from all notes; tick to complete                                                                                              |
+| Calendar      | Switch between month, week, work week (no weekend) and day. Diary time stamps show on the timetable; tasks due that day show at the top. |
+| Music         | Now playing and controls                                                                                                                 |
+| Notes         | Your notes (outside the diary)                                                                                                           |
+| Quick note    | Capture a line into `Inbox.md`                                                                                                           |
