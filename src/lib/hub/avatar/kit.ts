@@ -24,11 +24,18 @@ export interface Style {
   name: string;
   /** Body regions it covers, hidden so they don't poke through. */
   hides: string[];
+  /** Slots it takes over: a hat that hides the hair, a suit that includes trousers. */
+  replaces?: Slot[];
+  /** The seasons it suits, for the creator's season filter. */
+  seasons?: Season[];
   glb: Record<Body, string>;
   /** Material names in the GLB, in the order of each variant's textures. */
   materials: Record<Body, string[]>;
   variants: Variant[];
 }
+
+export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
+export type Season = (typeof SEASONS)[number];
 
 export interface Variant {
   id: string;

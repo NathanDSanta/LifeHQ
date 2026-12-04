@@ -416,7 +416,10 @@ export function groundSpeed(spots: Vector3[], dt: number): number {
   return count ? total / count : 0;
 }
 
-/** The styles and variants the look wears, in slot order, skipping unknown ids. */
+/**
+ * The styles and variants the look wears, in slot order, skipping unknown ids
+ * and anything another garment takes over (hair under a hat, trousers under a suit).
+ */
 export function wornStyles(kit: Catalog, look: AvatarLook) {
   const out: {
     slot: Slot;
@@ -427,7 +430,8 @@ export function wornStyles(kit: Catalog, look: AvatarLook) {
     const found = findVariant(kit.slots[slot] ?? [], look.outfit[slot]);
     if (found) out.push({ slot, ...found });
   }
-  return out;
+  const replaced = out.flatMap((w) => w.style.replaces ?? []);
+  return out.filter((w) => !replaced.includes(w.slot));
 }
 
 const HAIRY: readonly (Slot | null)[] = ["hair", "beard"];

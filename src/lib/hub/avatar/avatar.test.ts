@@ -89,6 +89,13 @@ describe("kit", () => {
     expect(wornStyles(KIT, look).map((w) => w.slot)).toEqual(["hair", "top"]);
   });
 
+  it("leaves out what another garment takes over", () => {
+    const hat = { ...KIT.slots.hat[0], replaces: ["hair" as const] };
+    const kit = { ...KIT, slots: { ...KIT.slots, hat: [hat] } };
+    const look = normalizeLook({ outfit: { top: "tee_red", hair: "pony", hat: "bandana" } });
+    expect(wornStyles(kit, look).map((w) => w.slot)).toEqual(["top", "hat"]);
+  });
+
   it("makes random looks from the kit", () => {
     for (let i = 0; i < 20; i++) {
       const look = randomLook(KIT);
