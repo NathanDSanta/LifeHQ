@@ -1,9 +1,8 @@
-import { Group, type Object3D } from "three";
+import { Group } from "three";
 import type { Activity } from "./avatar/pose";
 import { distance, freeSpotNear, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
 import { buildPet, type PetBody, type PetMood } from "./pets";
 import { DEFAULT_PETS, type PetLook } from "./pets/look";
-import { disposeTree } from "./shapes";
 
 /** Where each pet likes to be, relative to its owner, so several pets don't pile up. */
 const SLOTS: Vec2[] = [
@@ -12,6 +11,9 @@ const SLOTS: Vec2[] = [
   { x: 0.75, z: -0.65 },
   { x: -0.7, z: -0.7 },
 ];
+
+/** Further than this from its spot, a pet runs instead of walking. */
+const RUN_FROM = 1.3;
 
 export interface Owner {
   pos: Vec2;
@@ -30,14 +32,17 @@ export function restMood(restFor: number, owner: Activity): PetMood {
   return "idle";
 }
 
-/** A pet that follows the character around. A Blender model can replace the built-in body. */
+/** A pet that follows the character around. */
 export class Pet {
   readonly root = new Group();
   pos: Vec2 = { x: 1, z: 2 };
   mood: PetMood = "idle";
   private body: PetBody | null = null;
-  private model: Object3D | null = null;
   private restFor = 0;
+
+  private get moving() {
+    return this.mood === "walk" || this.mood === "run";
+  }
 
   constructor(
     look: PetLook = DEFAULT_PETS[0],
@@ -52,20 +57,10 @@ export class Pet {
     this.root.add(this.body.root);
   }
 
-  useModel(model: Object3D) {
-    this.clear();
-    model.traverse((o) => (o.castShadow = true));
-    this.model = model;
-    this.root.add(model);
-  }
-
   private clear() {
-    for (const child of [...this.root.children]) {
-      this.root.remove(child);
-      if (child !== this.model) disposeTree(child);
-    }
+    this.root.clear();
+    this.body?.dispose();
     this.body = null;
-    this.model = null;
   }
 
   dispose() {
@@ -86,14 +81,17 @@ export class Pet {
   /** Follows its owner around furniture, then sits, plays or naps depending on what the owner does. */
   update(dt: number, time: number, owner: Owner, floor: Box2, solids: Box2[]) {
     const goal = this.goalNear(owner);
-    const speed = this.body?.speed ?? 2.4;
-    const chasing = distance(this.pos, goal) > (this.mood === "walk" ? 0.12 : 0.5);
+    const away = distance(this.pos, goal);
+    const chasing = away > (this.moving ? 0.12 : 0.5);
+    // Far behind: run to catch up, and keep running until nearly there.
+    const running = away > (this.mood === "run" ? 0.5 : RUN_FROM);
+    const speed = (running ? this.body?.runSpeed : this.body?.speed) ?? 1;
     const moved = chasing ? this.walk(goal, speed * dt, floor, solids, dt) : false;
     // Stuck behind furniture when called to play: hop over to the owner.
     if (chasing && !moved && owner.activity === "play")
       this.pos = freeSpotNear(goal, floor, solids);
     if (moved) {
-      this.mood = "walk";
+      this.mood = running ? "run" : "walk";
       this.restFor = 0;
     } else {
       this.restFor += dt;
@@ -102,7 +100,6 @@ export class Pet {
     }
     this.root.position.set(this.pos.x, 0, this.pos.z);
     this.body?.animate({ t: time / 1000, dt, mood: this.mood });
-    if (this.model) this.hop(time, moved);
   }
 
   /** Its own spot beside the owner, or right in front of them when they want to play. */
@@ -136,11 +133,5 @@ export class Pet {
     const current = this.root.rotation.y;
     const diff = Math.atan2(Math.sin(angle - current), Math.cos(angle - current));
     this.root.rotation.y = current + diff * Math.min(1, k);
-  }
-
-  /** Blender pets have no rig we know about, so they just hop while moving. */
-  private hop(time: number, moving: boolean) {
-    const y = moving ? Math.abs(Math.sin(time * 0.015)) * 0.18 : Math.sin(time * 0.003) * 0.02;
-    this.root.position.y = y;
   }
 }

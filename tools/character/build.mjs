@@ -2,7 +2,8 @@
  * Builds the character kit in public/character from two open asset packs:
  *
  *   node build.mjs --dcl <decentraland avatar-assets>/assets/base-avatars \
- *                  --ual1 <UAL1.glb> --ual2 <UAL2.glb> [--out ../../public/character]
+ *                  --ual1 <UAL1.glb> --ual2 <UAL2.glb> [--seasonal <decentraland avatar-assets>/assets]
+ *                  [--out ../../public/character]
  *
  * - Bodies, clothes, hair and face pictures: Decentraland avatar-assets (Apache-2.0).
  * - Animations: Quaternius Universal Animation Library 1 and 2 (CC0), retargeted
@@ -11,6 +12,9 @@
  * Every GLB loses its textures; textures are saved once each as WebP in tex/ and
  * the catalog says which texture goes on which material. Clothes that share a
  * mesh and only differ in colour become one style with several colours.
+ *
+ * seasons.json says which season each garment suits, and which items of the
+ * Christmas and Halloween collections are added when --seasonal is given.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
@@ -46,8 +50,11 @@ const SLOTS = {
   feet: "shoes",
   eyewear: "glasses",
   tiara: "hat",
+  hat: "hat",
+  helmet: "hat",
   earring: "earrings",
 };
+const SEASONS = JSON.parse(readFileSync(new URL("./seasons.json", import.meta.url), "utf8"));
 const FACE = { eyes: "eyes", eyebrows: "brows", mouth: "mouth" };
 /** Body regions each slot hides, unless the item says otherwise (removesDefaultHiding). */
 const HIDES = { top: ["uBody", "Hands"], bottom: ["lBody"], shoes: ["Feet"] };
@@ -66,6 +73,39 @@ for (const dir of ["", "tex", "parts", "thumbs", "anims"])
 const hash = (buf) => createHash("sha1").update(buf).digest("hex").slice(0, 12);
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const label = (asset) => asset.i18n?.en ?? asset.name;
+
+/** The folders of a category's items: the base ones, then the seasonal extras. */
+function itemDirs(category) {
+  const base = existsSync(join(DCL, category))
+    ? readdirSync(join(DCL, category))
+        .sort()
+        .map((item) => ({ dir: join(DCL, category, item) }))
+    : [];
+  if (!args.seasonal) return base;
+  const extras = Object.entries(SEASONS.extras).flatMap(([season, paths]) =>
+    paths
+      .filter((p) => p.split("/")[1] === category)
+      .map((p) => ({ dir: join(args.seasonal, p), season })),
+  );
+  return [...base, ...extras];
+}
+
+/** The seasons a garment suits: the one its collection was made for, or those listed by name. */
+function seasonsOf(name, season) {
+  if (season) return [season];
+  return Object.keys(SEASONS.base).filter((s) => SEASONS.base[s].includes(name));
+}
+
+/** What a garment covers besides its own place: body regions to hide and slots it takes over. */
+function covers(asset, slot) {
+  const keep = (asset.removesDefaultHiding ?? []).map((k) => k.toLowerCase());
+  const taken = (asset.hides ?? []).map((c) => SLOTS[c]).filter((s) => s && s !== slot);
+  const regions = [slot, ...taken].flatMap((s) => HIDES[s] ?? []);
+  return {
+    hides: [...new Set(regions)].filter((r) => !keep.includes(r.toLowerCase())),
+    replaces: [...new Set(taken)],
+  };
+}
 
 /** Saves an image once (as WebP, at most `size` px) and returns its file name. */
 async function saveTexture(image, size = 512) {
@@ -135,7 +175,7 @@ async function thumb(dir) {
 function modelsFor(asset) {
   const out = {};
   for (const [body, dcl] of Object.entries(BODIES)) {
-    const entry = asset.main.find((m) => m.type.endsWith("/" + dcl));
+    const entry = asset.main.find((m) => m.type.split("/").pop() === dcl);
     if (entry) out[body] = entry.model;
   }
   return out;
@@ -149,10 +189,8 @@ async function buildBodies() {
   }
 }
 
-async function buildSlot(category, slot) {
-  const styles = new Map();
-  for (const item of readdirSync(join(DCL, category)).sort()) {
-    const dir = join(DCL, category, item);
+async function buildSlot(category, slot, styles) {
+  for (const { dir, season } of itemDirs(category)) {
     const asset = readJson(join(dir, "asset.json"));
     const models = modelsFor(asset);
     if (!models.female || !models.male) continue;
@@ -170,13 +208,11 @@ async function buildSlot(category, slot) {
     };
     let style = styles.get(key);
     if (!style) {
-      const keep = asset.removesDefaultHiding ?? [];
       style = {
         id: asset.name,
         name: label(asset),
-        hides: (HIDES[slot] ?? []).filter(
-          (r) => !keep.some((k) => k.toLowerCase() === r.toLowerCase()),
-        ),
+        ...covers(asset, slot),
+        seasons: [],
         glb: {},
         materials: {},
         variants: [],
@@ -188,11 +224,8 @@ async function buildSlot(category, slot) {
       styles.set(key, style);
     }
     style.variants.push(variant);
+    style.seasons = [...new Set([...style.seasons, ...seasonsOf(variant.name, season)])];
   }
-  catalog.slots[slot] = [...styles.values()];
-  console.log(
-    `${slot}: ${styles.size} styles, ${[...styles.values()].reduce((n, s) => n + s.variants.length, 0)} items`,
-  );
 }
 
 async function buildFace(category, part) {
@@ -212,7 +245,14 @@ async function buildFace(category, part) {
 }
 
 await buildBodies();
-for (const [category, slot] of Object.entries(SLOTS)) await buildSlot(category, slot);
+const slots = {};
+for (const [category, slot] of Object.entries(SLOTS))
+  await buildSlot(category, slot, (slots[slot] ??= new Map()));
+for (const [slot, styles] of Object.entries(slots)) {
+  catalog.slots[slot] = [...styles.values()];
+  const items = catalog.slots[slot].reduce((n, s) => n + s.variants.length, 0);
+  console.log(`${slot}: ${styles.size} styles, ${items} items`);
+}
 for (const [category, part] of Object.entries(FACE)) await buildFace(category, part);
 for (const body of Object.keys(BODIES)) {
   const clips = await bakeClips(join(OUT, catalog.bodies[body].glb), args.ual1, args.ual2);

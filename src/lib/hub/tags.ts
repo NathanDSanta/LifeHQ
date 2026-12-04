@@ -3,10 +3,8 @@ import type { Object3D } from "three";
 /**
  * How a room tells LifeHQ what its furniture does.
  *
- * In Blender, select an object (or an Empty that groups several objects) and add
- * a Custom Property named `lifehq` whose value is one of these actions. Export
- * as glTF with "Custom Properties" ticked; Three.js puts them in `userData`.
- * Naming an object `LHQ_music` (etc.) works too.
+ * Each piece of furniture carries `userData.lifehq`, one of these actions (the
+ * room builder sets it from the place the piece stands in).
  */
 export const ACTIONS = [
   "diary",

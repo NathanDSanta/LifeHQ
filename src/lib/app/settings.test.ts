@@ -3,26 +3,20 @@ import { DEFAULT_PETS } from "../hub/pets/look";
 import { parseSettings } from "./settings";
 
 describe("settings", () => {
-  it("turns the old capsule and blob into the built-in character and pets", () => {
-    const s = parseSettings(JSON.stringify({ hubCharacter: "capsule", pet: "blob" }));
-    expect(s.hubCharacter).toBe("builtin");
-    expect(s.pet).toBe("builtin");
-    expect(s.avatar).toEqual(DEFAULT_LOOK);
-    expect(s.pets).toEqual(DEFAULT_PETS);
-  });
-
-  it("keeps a Blender character and cleans a saved look", () => {
+  it("cleans a saved look and room", () => {
     const s = parseSettings(
       JSON.stringify({
-        hubCharacter: "knight",
         avatar: { outfit: { hair: "semi_afro" }, skin: "nope" },
         pets: [],
+        room: { theme: "cabin", picks: { sofa: "pink", bed: "nope" } },
       }),
     );
-    expect(s.hubCharacter).toBe("knight");
     expect(s.avatar.outfit.hair).toBe("semi_afro");
     expect(s.avatar.skin).toBe(DEFAULT_LOOK.skin);
     expect(s.pets).toEqual([]);
+    expect(s.room).toEqual({ theme: "cabin", picks: { sofa: "pink" } });
+    expect(parseSettings("{}").room.theme).toBe("bedroom");
+    expect(parseSettings("{}").pets).toEqual(DEFAULT_PETS);
   });
 
   it("keeps hub pop-up choices, board pictures and the place", () => {

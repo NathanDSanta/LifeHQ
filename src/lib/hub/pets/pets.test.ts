@@ -1,31 +1,34 @@
-import { Box3 } from "three";
 import { restMood } from "../pet";
-import { buildPet } from ".";
-import { DEFAULT_PETS, MAX_PETS, SPECIES, STYLES, newPet, normalizePets } from "./look";
-import type { PetMood } from "./types";
-
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = (() => null) as never;
-});
+import { clipFor } from ".";
+import { DEFAULT_PETS, KINDS, MAX_PETS, newPet, normalizePets } from "./look";
+import { recolour, toHsv, toRgb } from "./recolour";
 
 describe("pet looks", () => {
-  it("keeps known pets and fixes unknown styles", () => {
-    expect(normalizePets([{ species: "dog", style: "corgi" }])).toEqual([newPet("dog", "corgi")]);
-    expect(normalizePets([{ species: "dog", style: "poodle" }])).toEqual([newPet("dog", "shiba")]);
+  it("keeps known pets and fixes unknown coats", () => {
+    expect(normalizePets([{ kind: "fox", coat: "arctic" }])).toEqual([newPet("fox", "arctic")]);
+    expect(normalizePets([{ kind: "fox", coat: "pink" }])).toEqual([newPet("fox")]);
   });
 
-  it("keeps size and collar in range", () => {
-    const [pet] = normalizePets([{ species: "cat", style: "black", size: 3, collar: "red" }]);
-    expect(pet.size).toBe(1);
-    expect(pet.collar).toBe("none");
+  it("turns pets saved by older versions into the closest animal", () => {
+    expect(normalizePets([{ species: "bird", style: "canary", size: 0.2 }])).toEqual([
+      { kind: "parrot", coat: "own", size: 0.2 },
+    ]);
+  });
+
+  it("keeps size in range", () => {
+    expect(normalizePets([{ kind: "cat", size: 3 }])[0].size).toBe(1);
     expect(normalizePets([newPet("cat")])[0].size).toBe(0.5);
   });
 
-  it("drops unknown species and keeps at most four pets", () => {
-    const many = Array.from({ length: 6 }, () => ({ species: "cat", style: "black" }));
-    expect(normalizePets([{ species: "dragon", style: "red" }])).toEqual([]);
+  it("drops unknown animals and keeps at most four pets", () => {
+    const many = Array.from({ length: 6 }, () => ({ kind: "cat" }));
+    expect(normalizePets([{ kind: "dragon" }, null])).toEqual([]);
     expect(normalizePets(many)).toHaveLength(MAX_PETS);
     expect(normalizePets("nonsense")).toEqual(DEFAULT_PETS);
+  });
+
+  it("gives every animal a classic coat first", () => {
+    for (const kind of KINDS) expect(kind.coats[0].tone).toBeUndefined();
   });
 });
 
@@ -43,25 +46,38 @@ describe("pet behaviour", () => {
   });
 });
 
-describe("pet bodies", () => {
-  const moods: PetMood[] = ["idle", "walk", "sit", "sleep", "happy"];
-
-  it("builds and animates every species and style", () => {
-    for (const species of SPECIES) {
-      for (const style of STYLES[species]) {
-        const pet = buildPet({ ...newPet(species, style.id), collar: "#e63946" });
-        moods.forEach((mood, i) => pet.animate({ t: i * 0.7, dt: 0.016, mood }));
-        const box = new Box3().setFromObject(pet.root);
-        expect(Number.isFinite(box.max.y)).toBe(true);
-        expect(box.max.y).toBeGreaterThan(0.05);
-        expect(pet.speed).toBeGreaterThan(0);
-      }
-    }
+describe("pet animations", () => {
+  it("picks the animation for a mood", () => {
+    expect(clipFor("plush", "happy", ["idle", "jump"])?.name).toBe("jump");
+    expect(clipFor("cube", "sleep", ["static"])?.name).toBe("static");
   });
 
-  it("grows with the size slider", () => {
-    const height = (size: number) =>
-      new Box3().setFromObject(buildPet({ ...newPet("dog"), size }).root).max.y;
-    expect(height(1)).toBeGreaterThan(height(0) * 1.3);
+  it("lets the owl fly when it has no run", () => {
+    expect(clipFor("plush", "run", ["walk", "fly"])?.name).toBe("fly");
+    expect(clipFor("plush", "run", ["walk"])).toBeUndefined();
+  });
+});
+
+describe("coats", () => {
+  const orange = [240, 160, 70, 255];
+  const white = [250, 245, 235, 255];
+
+  it("repaints fur and leaves other colours alone", () => {
+    const data = new Uint8ClampedArray([...orange, ...white]);
+    recolour(data, 2, { hue: [12, 42] }, { hue: 225, rich: 0.2, light: 0.7 });
+    const [h, s] = toHsv(data[0], data[1], data[2]);
+    expect(Math.round(h)).toBe(225);
+    expect(s).toBeLessThan(0.2);
+    expect([...data.slice(4)]).toEqual(white);
+  });
+
+  it("keeps the eyes", () => {
+    const data = new Uint8ClampedArray(orange);
+    recolour(data, 1, { hue: [12, 42], keep: [[0, 0, 0.1]] }, { hue: 225, rich: 1, light: 1 });
+    expect([...data]).toEqual(orange);
+  });
+
+  it("converts colours there and back", () => {
+    expect(toRgb(...toHsv(240, 160, 70))).toEqual([240, 160, 70]);
   });
 });

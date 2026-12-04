@@ -14,10 +14,6 @@
 - [Music](Music)
 - [Desktop companion](Desktop-companion)
 
-**Create**
-
-- [Blender rooms, characters, pets](Blender)
-
 **Help**
 
 - [Troubleshooting](Troubleshooting)

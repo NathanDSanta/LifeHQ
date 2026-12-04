@@ -1,5 +1,4 @@
 import {
-  Box3,
   Group,
   Mesh,
   MeshStandardMaterial,
@@ -15,49 +14,45 @@ const NAME = "lifehq-pinned-pictures";
 const loader = new TextureLoader();
 const textures = new Map<string, Texture>();
 
+/** The area of a board where pictures go, in the board's own space (it faces +z). */
+interface BoardArea {
+  w: number;
+  h: number;
+}
+
 /**
  * Pins pictures to every picture board in the room, like photos on cork: up to
  * three per row, each in a white frame, slightly tilted.
  */
 export function pinPictures(room: Room, urls: string[]) {
   for (const board of room.interactables.filter((i) => i.action === "board")) {
-    const old = board.object.parent?.getObjectByName(`${NAME}-${board.object.uuid}`);
+    const old = board.object.getObjectByName(NAME);
     if (old) {
       old.removeFromParent();
       release(old);
     }
-    if (!urls.length) continue;
-    const pinned = layout(new Box3().setFromObject(board.object), urls);
-    pinned.name = `${NAME}-${board.object.uuid}`;
-    board.object.parent?.add(pinned);
+    const area = board.object.userData.board as BoardArea | undefined;
+    if (!urls.length || !area) continue;
+    const pinned = layout(area, urls);
+    pinned.name = NAME;
+    board.object.add(pinned);
   }
 }
 
-function layout(box: Box3, urls: string[]): Group {
+function layout(area: BoardArea, urls: string[]): Group {
   const group = new Group();
-  const facesX = box.max.x - box.min.x < box.max.z - box.min.z; // hangs on the left wall
-  const width = (facesX ? box.max.z - box.min.z : box.max.x - box.min.x) * 0.9;
-  const height = (box.max.y - box.min.y) * 0.9;
   const cols = Math.min(3, urls.length);
   const rows = Math.ceil(urls.length / cols);
-  const cell = Math.min(width / cols, height / rows);
+  const cell = Math.min(area.w / cols, area.h / rows);
   urls.forEach((url, i) => {
     const photo = framed(url, cell * 0.82);
     const col = i % cols;
     const row = Math.floor(i / cols);
-    const u = (col - (cols - 1) / 2) * cell;
-    const v = ((rows - 1) / 2 - row) * cell;
+    photo.position.set((col - (cols - 1) / 2) * cell, ((rows - 1) / 2 - row) * cell, 0);
     photo.rotation.z = (((i * 37) % 7) - 3) * 0.02;
     group.add(photo);
-    photo.position.set(u, v, 0);
   });
-  const cy = (box.min.y + box.max.y) / 2;
-  if (facesX) {
-    group.rotation.y = Math.PI / 2;
-    group.position.set(box.max.x + 0.012, cy, (box.min.z + box.max.z) / 2);
-  } else {
-    group.position.set((box.min.x + box.max.x) / 2, cy, box.max.z + 0.012);
-  }
+  group.position.z = 0.07;
   return group;
 }
 

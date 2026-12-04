@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CLIP_FOR, wornStyles } from "./avatar";
+import { Vector3 } from "three";
+import { CLIP_FOR, groundSpeed, wornStyles } from "./avatar";
 import { findVariant, type Catalog, type Style } from "./kit";
 import { DEFAULT_LOOK, normalizeLook } from "./look";
 import { SEATED, smoothing } from "./pose";
@@ -88,6 +89,13 @@ describe("kit", () => {
     expect(wornStyles(KIT, look).map((w) => w.slot)).toEqual(["hair", "top"]);
   });
 
+  it("leaves out what another garment takes over", () => {
+    const hat = { ...KIT.slots.hat[0], replaces: ["hair" as const] };
+    const kit = { ...KIT, slots: { ...KIT.slots, hat: [hat] } };
+    const look = normalizeLook({ outfit: { top: "tee_red", hair: "pony", hat: "bandana" } });
+    expect(wornStyles(kit, look).map((w) => w.slot)).toEqual(["top", "hat"]);
+  });
+
   it("makes random looks from the kit", () => {
     for (let i = 0; i < 20; i++) {
       const look = randomLook(KIT);
@@ -107,5 +115,18 @@ describe("animation", () => {
   it("smooths towards a target", () => {
     expect(smoothing(10, 0)).toBe(0);
     expect(smoothing(10, 1)).toBeCloseTo(1, 3);
+  });
+});
+
+describe("walking speed", () => {
+  it("is how fast the foot moves back while it is on the ground", () => {
+    // On the ground for 5 samples moving 0.1 m each, then lifted and swung forwards.
+    const spots = [0, 0.1, 0.2, 0.3, 0.4].map((z) => new Vector3(0, 0, -z));
+    spots.push(new Vector3(0, 0.2, -0.2), new Vector3(0, 0.2, 0));
+    expect(groundSpeed(spots, 0.1)).toBeCloseTo(1);
+  });
+
+  it("is zero without samples on the ground", () => {
+    expect(groundSpeed([new Vector3(0, 1, 0)], 0.1)).toBe(0);
   });
 });

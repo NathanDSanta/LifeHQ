@@ -7,7 +7,7 @@ export function welcomeNotes(today: Date): Record<string, string> {
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
     "Projects/LifeHQ.md":
-      "---\ntype: project\n---\n# LifeHQ\n\n- [ ] Design my own room in Blender\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
+      "---\ntype: project\n---\n# LifeHQ\n\n- [ ] Decorate my room\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
     [dailyPath(today)]:
       dailyTemplate(today) +
       "## 09:14\nCoffee with [[Ana Ruiz|Ana]]. She suggested a trip to Lisbon.\n\n- [ ] Book train tickets\n",

@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { findVariant, kitUrl, type Catalog } from "../avatar/kit";
+  import {
+    SEASONS,
+    findVariant,
+    kitUrl,
+    type Catalog,
+    type Season,
+    type Style,
+  } from "../avatar/kit";
   import { BODIES, OPTIONAL, type AvatarLook, type Slot } from "../avatar/look";
   import type { Section, View } from "./sections";
   import Swatches from "./Swatches.svelte";
@@ -28,6 +35,19 @@
 
   const picture = (path: string | null) => (path ? kitUrl(path) : undefined);
 
+  /** Shows only clothes for one season, or everything. */
+  let season = $state<Season | null>(null);
+  const seasonal = (styles: Style[]) => styles.some((s) => s.seasons?.length);
+  const hasSeasons = $derived(
+    section.groups.some((g) => g.kind === "slot" && seasonal(kit?.slots[g.slot] ?? [])),
+  );
+
+  /** The styles of a slot for the chosen season; what you wear always stays listed. */
+  function inSeason(styles: Style[], worn: Style | undefined) {
+    if (!season || !seasonal(styles)) return styles;
+    return styles.filter((s) => s === worn || s.seasons?.includes(season!));
+  }
+
   function wear(slot: Slot, id: string | undefined, view: View) {
     onRecord();
     const outfit = { ...look.outfit };
@@ -38,6 +58,16 @@
   }
 </script>
 
+{#if hasSeasons}
+  <div class="seasons" aria-label="Season">
+    <button class:on={!season} onclick={() => (season = null)}>All</button>
+    {#each SEASONS as s (s)}
+      <button class:on={season === s} onclick={() => (season = s)}>
+        {s[0].toUpperCase() + s.slice(1)}
+      </button>
+    {/each}
+  </div>
+{/if}
 {#each section.groups as group (group.label + group.kind)}
   <section class="group">
     <h3>{group.label}</h3>
@@ -68,7 +98,7 @@
             onclick={() => wear(group.slot, undefined, group.view)}
           />
         {/if}
-        {#each styles as style (style.id)}
+        {#each inSeason(styles, worn?.style) as style (style.id)}
           <Tile
             label={style.name}
             image={picture(style.variants[0].thumb)}
@@ -115,7 +145,7 @@
         }}
       />
     {:else}
-      {#each group.fields as s (s.field)}
+      {#each group.fields.filter((f) => !f.only || f.only === look.body) as s (s.field)}
         <label class="slider">
           <input
             type="range"
@@ -135,6 +165,21 @@
 {/each}
 
 <style>
+  .seasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .seasons button {
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .seasons button.on {
+    background: var(--hl, var(--accent));
+    border-color: var(--hl, var(--accent));
+    color: #fff;
+  }
   .group {
     display: flex;
     flex-direction: column;

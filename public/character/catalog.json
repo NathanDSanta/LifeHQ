@@ -51,6 +51,8 @@
     "id": "hair_anime_01",
     "name": "Idol",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_anime_01-female.glb",
      "male": "parts/hair-hair_anime_01-male.glb"
@@ -83,6 +85,8 @@
     "id": "hair_undere",
     "name": "Undere Hair Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_undere-female.glb",
      "male": "parts/hair-hair_undere-male.glb"
@@ -115,6 +119,8 @@
     "id": "hair_bun",
     "name": "Hair Bun",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_bun-female.glb",
      "male": "parts/hair-hair_bun-male.glb"
@@ -151,6 +157,8 @@
     "id": "hair_coolshortstyle",
     "name": "Short Modern Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_coolshortstyle-female.glb",
      "male": "parts/hair-hair_coolshortstyle-male.glb"
@@ -183,6 +191,8 @@
     "id": "cornrows",
     "name": "Cornrow",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-cornrows-female.glb",
      "male": "parts/hair-cornrows-male.glb"
@@ -215,6 +225,8 @@
     "id": "double_bun",
     "name": "Double Bun",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-double_bun-female.glb",
      "male": "parts/hair-double_bun-male.glb"
@@ -251,6 +263,8 @@
     "id": "modern_hair",
     "name": "Modern Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-modern_hair-female.glb",
      "male": "parts/hair-modern_hair-male.glb"
@@ -283,6 +297,8 @@
     "id": "hair_f_oldie",
     "name": "Short Grandma Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_f_oldie-female.glb",
      "male": "parts/hair-hair_f_oldie-male.glb"
@@ -315,6 +331,8 @@
     "id": "hair_f_oldie_02",
     "name": "Short Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_f_oldie_02-female.glb",
      "male": "parts/hair-hair_f_oldie_02-male.glb"
@@ -347,6 +365,8 @@
     "id": "pompous",
     "name": "Pompous Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-pompous-female.glb",
      "male": "parts/hair-pompous-male.glb"
@@ -379,6 +399,8 @@
     "id": "pony_tail",
     "name": "Ponytail",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-pony_tail-female.glb",
      "male": "parts/hair-pony_tail-male.glb"
@@ -415,6 +437,8 @@
     "id": "hair_punk",
     "name": "Punk",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_punk-female.glb",
      "male": "parts/hair-hair_punk-male.glb"
@@ -447,6 +471,8 @@
     "id": "shoulder_bob_hair",
     "name": "Shoulder Bob Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-shoulder_bob_hair-female.glb",
      "male": "parts/hair-shoulder_bob_hair-male.glb"
@@ -483,6 +509,8 @@
     "id": "curly_hair",
     "name": "Curly Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-curly_hair-female.glb",
      "male": "parts/hair-curly_hair-male.glb"
@@ -515,6 +543,8 @@
     "id": "shoulder_hair",
     "name": "Shoulder Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-shoulder_hair-female.glb",
      "male": "parts/hair-shoulder_hair-male.glb"
@@ -547,6 +577,8 @@
     "id": "standard_hair",
     "name": "Classic Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-standard_hair-female.glb",
      "male": "parts/hair-standard_hair-male.glb"
@@ -579,6 +611,8 @@
     "id": "hair_stylish_hair",
     "name": "Short Stylish Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_stylish_hair-female.glb",
      "male": "parts/hair-hair_stylish_hair-male.glb"
@@ -611,6 +645,8 @@
     "id": "two_tails",
     "name": "Pigtails",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-two_tails-female.glb",
      "male": "parts/hair-two_tails-male.glb"
@@ -647,6 +683,8 @@
     "id": "moptop",
     "name": "Moptop",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-moptop-female.glb",
      "male": "parts/hair-moptop-male.glb"
@@ -679,6 +717,8 @@
     "id": "curtained_hair",
     "name": "Curtained hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-curtained_hair-female.glb",
      "male": "parts/hair-curtained_hair-male.glb"
@@ -711,6 +751,8 @@
     "id": "cool_hair",
     "name": "Cool Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-cool_hair-female.glb",
      "male": "parts/hair-cool_hair-male.glb"
@@ -743,6 +785,8 @@
     "id": "keanu_hair",
     "name": "Keanu Hair Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-keanu_hair-female.glb",
      "male": "parts/hair-keanu_hair-male.glb"
@@ -775,6 +819,8 @@
     "id": "slicked_hair",
     "name": "Slicked hairstyle",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-slicked_hair-female.glb",
      "male": "parts/hair-slicked_hair-male.glb"
@@ -811,6 +857,8 @@
     "id": "hair_oldie",
     "name": "Oldie",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-hair_oldie-female.glb",
      "male": "parts/hair-hair_oldie-male.glb"
@@ -843,6 +891,8 @@
     "id": "punk",
     "name": "Punk Mohawk",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-punk-female.glb",
      "male": "parts/hair-punk-male.glb"
@@ -875,6 +925,8 @@
     "id": "rasta",
     "name": "Dreads",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-rasta-female.glb",
      "male": "parts/hair-rasta-male.glb"
@@ -907,6 +959,8 @@
     "id": "semi_afro",
     "name": "Small Afro",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-semi_afro-female.glb",
      "male": "parts/hair-semi_afro-male.glb"
@@ -939,6 +993,8 @@
     "id": "semi_bold",
     "name": "Bald On Top",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-semi_bold-female.glb",
      "male": "parts/hair-semi_bold-male.glb"
@@ -971,6 +1027,8 @@
     "id": "short_hair",
     "name": "Short Hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-short_hair-female.glb",
      "male": "parts/hair-short_hair-male.glb"
@@ -1003,6 +1061,8 @@
     "id": "relaxed_hair",
     "name": "Relaxed Hair Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-relaxed_hair-female.glb",
      "male": "parts/hair-relaxed_hair-male.glb"
@@ -1035,6 +1095,8 @@
     "id": "casual_hair_01",
     "name": "Casual Hair Style",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-casual_hair_01-female.glb",
      "male": "parts/hair-casual_hair_01-male.glb"
@@ -1067,6 +1129,8 @@
     "id": "casual_hair_02",
     "name": "Elvis Wannabe",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-casual_hair_02-female.glb",
      "male": "parts/hair-casual_hair_02-male.glb"
@@ -1099,6 +1163,8 @@
     "id": "casual_hair_03",
     "name": "Simple Hairstyle",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-casual_hair_03-female.glb",
      "male": "parts/hair-casual_hair_03-male.glb"
@@ -1131,6 +1197,8 @@
     "id": "tall_front_01",
     "name": "Pompadour hair",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hair-tall_front_01-female.glb",
      "male": "parts/hair-tall_front_01-male.glb"
@@ -1165,6 +1233,8 @@
     "id": "balbo_beard",
     "name": "Balbo",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-balbo_beard-female.glb",
      "male": "parts/beard-balbo_beard-male.glb"
@@ -1197,6 +1267,8 @@
     "id": "lincoln_beard",
     "name": "Lincoln",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-lincoln_beard-female.glb",
      "male": "parts/beard-lincoln_beard-male.glb"
@@ -1229,6 +1301,8 @@
     "id": "beard",
     "name": "Beard",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-beard-female.glb",
      "male": "parts/beard-beard-male.glb"
@@ -1261,6 +1335,8 @@
     "id": "chin_beard",
     "name": "Soul Patch",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-chin_beard-female.glb",
      "male": "parts/beard-chin_beard-male.glb"
@@ -1293,6 +1369,8 @@
     "id": "french_beard",
     "name": "French Moustache",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-french_beard-female.glb",
      "male": "parts/beard-french_beard-male.glb"
@@ -1325,6 +1403,8 @@
     "id": "full_beard",
     "name": "Full Beard",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-full_beard-female.glb",
      "male": "parts/beard-full_beard-male.glb"
@@ -1357,6 +1437,8 @@
     "id": "goatee_beard",
     "name": "Goatee",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-goatee_beard-female.glb",
      "male": "parts/beard-goatee_beard-male.glb"
@@ -1389,6 +1471,8 @@
     "id": "granpa_beard",
     "name": "Walrus",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-granpa_beard-female.glb",
      "male": "parts/beard-granpa_beard-male.glb"
@@ -1421,6 +1505,8 @@
     "id": "horseshoe_beard",
     "name": "Horseshoe",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-horseshoe_beard-female.glb",
      "male": "parts/beard-horseshoe_beard-male.glb"
@@ -1453,6 +1539,8 @@
     "id": "handlebar",
     "name": "Handlebar",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-handlebar-female.glb",
      "male": "parts/beard-handlebar-male.glb"
@@ -1485,6 +1573,8 @@
     "id": "Mustache_Short_Beard",
     "name": "Anchor Beard",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-Mustache_Short_Beard-female.glb",
      "male": "parts/beard-Mustache_Short_Beard-male.glb"
@@ -1517,6 +1607,8 @@
     "id": "short_boxed_beard",
     "name": "Short Boxed",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-short_boxed_beard-female.glb",
      "male": "parts/beard-short_boxed_beard-male.glb"
@@ -1549,6 +1641,8 @@
     "id": "old_mustache_beard",
     "name": "Chevron",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/beard-old_mustache_beard-female.glb",
      "male": "parts/beard-old_mustache_beard-male.glb"
@@ -1584,6 +1678,10 @@
     "name": "Bee T-Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-bee_t_shirt-female.glb",
@@ -1623,6 +1721,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-black_top-female.glb",
      "male": "parts/top-black_top-male.glb"
@@ -1660,6 +1762,10 @@
     "name": "Simple Blue T-shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-simple_blue_tshirt-female.glb",
@@ -1699,6 +1805,8 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/top-f_blue_elegant_shirt-female.glb",
      "male": "parts/top-f_blue_elegant_shirt-male.glb"
@@ -1736,6 +1844,10 @@
     "name": "Blue Jacket",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/top-f_blue_jacket-female.glb",
@@ -1775,6 +1887,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-brown_sleveless_dress-female.glb",
      "male": "parts/top-brown_sleveless_dress-male.glb"
@@ -1813,6 +1929,8 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/top-croupier_shirt-female.glb",
      "male": "parts/top-croupier_shirt-male.glb"
@@ -1850,6 +1968,10 @@
     "name": "Colored Sweater",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/top-colored_sweater-female.glb",
@@ -1924,6 +2046,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-elegant_striped_shirt-female.glb",
      "male": "parts/top-elegant_striped_shirt-male.glb"
@@ -1961,6 +2087,10 @@
     "name": "Simple Green T-Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-simple_green_tshirt-female.glb",
@@ -2000,6 +2130,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-light_green_shirt-female.glb",
      "male": "parts/top-light_green_shirt-male.glb"
@@ -2037,6 +2171,10 @@
     "name": "Simple Pink T-Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-f_pink_simple_tshirt-female.glb",
@@ -2151,6 +2289,8 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/top-f_pride_t_shirt-female.glb",
      "male": "parts/top-f_pride_t_shirt-male.glb"
@@ -2188,6 +2328,10 @@
     "name": "Red Simple T-Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-f_red_simple_tshirt-female.glb",
@@ -2227,6 +2371,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-f_red_elegant_jacket-female.glb",
      "male": "parts/top-f_red_elegant_jacket-male.glb"
@@ -2264,6 +2412,10 @@
     "name": "Red Topcoat",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
     ],
     "glb": {
      "female": "parts/top-Red_topcoat-female.glb",
@@ -2303,6 +2455,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-roller_outfit-female.glb",
      "male": "parts/top-roller_outfit-male.glb"
@@ -2340,6 +2496,10 @@
     "name": "School Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-school_shirt-female.glb",
@@ -2379,6 +2539,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-f_sport_purple_tshirt-female.glb",
      "male": "parts/top-f_sport_purple_tshirt-male.glb"
@@ -2416,6 +2580,10 @@
     "name": "Striped Top",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-striped_top-female.glb",
@@ -2455,6 +2623,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-f_sweater-female.glb",
      "male": "parts/top-f_sweater-male.glb"
@@ -2490,6 +2662,10 @@
     "name": "Swimsuit",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-f_body_swimsuit-female.glb",
@@ -2529,6 +2705,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-f_white_shirt-female.glb",
      "male": "parts/top-f_white_shirt-male.glb"
@@ -2566,6 +2746,10 @@
     "name": "White Top",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-white_top-female.glb",
@@ -2605,6 +2789,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-lovely_yellow_shirt-female.glb",
      "male": "parts/top-lovely_yellow_shirt-male.glb"
@@ -2643,6 +2831,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-black_jacket-female.glb",
      "male": "parts/top-black_jacket-male.glb"
@@ -2677,6 +2869,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-elegant_sweater-female.glb",
      "male": "parts/top-elegant_sweater-male.glb"
@@ -2710,6 +2906,10 @@
     "name": "Green Square Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-green_square_shirt-female.glb",
@@ -2747,6 +2947,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-green_hoodie-female.glb",
      "male": "parts/top-green_hoodie-male.glb"
@@ -2781,6 +2985,8 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/top-pride_tshirt-female.glb",
      "male": "parts/top-pride_tshirt-male.glb"
@@ -2819,6 +3025,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/top-puffer_jacket_hoodie-female.glb",
      "male": "parts/top-puffer_jacket_hoodie-male.glb"
@@ -2853,6 +3063,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/top-puffer_jacket-female.glb",
      "male": "parts/top-puffer_jacket-male.glb"
@@ -2886,6 +3100,10 @@
     "name": "Red Square Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-red_square_shirt-female.glb",
@@ -2923,6 +3141,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-safari_shirt-female.glb",
      "male": "parts/top-safari_shirt-male.glb"
@@ -2956,6 +3178,10 @@
     "name": "Sleeveless Punk shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/top-sleeveless_punk_shirt-female.glb",
@@ -2995,6 +3221,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-soccer_shirt-female.glb",
      "male": "parts/top-soccer_shirt-male.glb"
@@ -3033,6 +3263,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-sport_jacket-female.glb",
      "male": "parts/top-sport_jacket-male.glb"
@@ -3066,6 +3300,10 @@
     "name": "Striped Pajama Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
     ],
     "glb": {
      "female": "parts/top-striped_pijama-female.glb",
@@ -3102,6 +3340,10 @@
     "name": "Green Striped Shirt",
     "hides": [
      "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-striped_shirt_01-female.glb",
@@ -3141,6 +3383,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/top-m_sweater-female.glb",
      "male": "parts/top-m_sweater-male.glb"
@@ -3179,6 +3425,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/top-yellow_tshirt-female.glb",
      "male": "parts/top-yellow_tshirt-male.glb"
@@ -3215,7 +3465,14 @@
     "id": "denimdungareesblue",
     "name": "Denim Blue Dungarees",
     "hides": [
-     "uBody"
+     "uBody",
+     "lBody"
+    ],
+    "replaces": [
+     "bottom"
+    ],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/top-denimdungareesblue-female.glb",
@@ -3270,6 +3527,8 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/top-poloblacktshirt-female.glb",
      "male": "parts/top-poloblacktshirt-male.glb"
@@ -3338,6 +3597,10 @@
     "hides": [
      "uBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/top-skatercoloredlongsleeve-female.glb",
      "male": "parts/top-skatercoloredlongsleeve-male.glb"
@@ -3391,6 +3654,259 @@
       }
      }
     ]
+   },
+   {
+    "id": "pixel_sweater_upper_body",
+    "name": "Pixel Christmas Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-pixel_sweater_upper_body-female.glb",
+     "male": "parts/top-pixel_sweater_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Xmas_Pullover"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Xmas_Pullover"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pixel_sweater_upper_body",
+      "name": "Pixel Christmas Sweater",
+      "thumb": "thumbs/71178bb57074.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/ce387ff03c9d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/ce387ff03c9d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "8bit_sweater_upper_body",
+    "name": "8 Bit Christmas Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-8bit_sweater_upper_body-female.glb",
+     "male": "parts/top-8bit_sweater_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Space-invaders"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Space-invaders"
+     ]
+    },
+    "variants": [
+     {
+      "id": "8bit_sweater_upper_body",
+      "name": "8 Bit Christmas Sweater",
+      "thumb": "thumbs/da156a6171d8.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/7afa06f09b36.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/7afa06f09b36.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "blue_jacket_xmas_upper_body",
+    "name": "Blue Winter Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-blue_jacket_xmas_upper_body-female.glb",
+     "male": "parts/top-blue_jacket_xmas_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Avatar_XMAS_Wearables_TX",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearables_TX",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "blue_jacket_xmas_upper_body",
+      "name": "Blue Winter Jacket",
+      "thumb": "thumbs/2108a1b65d0a.webp",
+      "tex": {
+       "female": [
+        "tex/4a435ad71d9e.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/4a435ad71d9e.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "red_jacket_xmas_upper_body",
+    "name": "Red Winter Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-red_jacket_xmas_upper_body-female.glb",
+     "male": "parts/top-red_jacket_xmas_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearables_TX",
+      "AvatarSkin_F_MAT"
+     ],
+     "male": [
+      "AvatarWearables_TX",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "red_jacket_xmas_upper_body",
+      "name": "Red Winter Jacket",
+      "thumb": "thumbs/d915e2456ad6.webp",
+      "tex": {
+       "female": [
+        "tex/4a435ad71d9e.webp",
+        "tex/6e131ebfc142.webp"
+       ],
+       "male": [
+        "tex/4a435ad71d9e.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "yellow_jacket_xmas_upper_body",
+    "name": "Yellow Winter Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-yellow_jacket_xmas_upper_body-female.glb",
+     "male": "parts/top-yellow_jacket_xmas_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearables_TX",
+      "AvatarSkin_F_MAT"
+     ],
+     "male": [
+      "Avatar_XMAS_Wearables_TX",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "yellow_jacket_xmas_upper_body",
+      "name": "Yellow Winter Jacket",
+      "thumb": "thumbs/e6fa662cceec.webp",
+      "tex": {
+       "female": [
+        "tex/4a435ad71d9e.webp",
+        "tex/6e131ebfc142.webp"
+       ],
+       "male": [
+        "tex/4a435ad71d9e.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "santa_xmas_2020_upper_body",
+    "name": "Santa Christmas Suit",
+    "hides": [
+     "uBody",
+     "lBody",
+     "Feet"
+    ],
+    "replaces": [
+     "bottom",
+     "shoes"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/top-santa_xmas_2020_upper_body-female.glb",
+     "male": "parts/top-santa_xmas_2020_upper_body-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Basecolor_Material"
+     ],
+     "male": [
+      "Basecolor_Material"
+     ]
+    },
+    "variants": [
+     {
+      "id": "santa_xmas_2020_upper_body",
+      "name": "Santa Christmas Suit",
+      "thumb": "thumbs/4454b60485a3.webp",
+      "tex": {
+       "female": [
+        "tex/e6a3db24a8d0.webp"
+       ],
+       "male": [
+        "tex/e6a3db24a8d0.webp"
+       ]
+      }
+     }
+    ]
    }
   ],
   "bottom": [
@@ -3400,6 +3916,8 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/bottom-f_african_leggins-female.glb",
      "male": "parts/bottom-f_african_leggins-male.glb"
@@ -3460,6 +3978,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/bottom-f_capris-female.glb",
      "male": "parts/bottom-f_capris-male.glb"
@@ -3497,6 +4019,10 @@
     "name": "Brown Skirt",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/bottom-f_brown_skirt-female.glb",
@@ -3536,6 +4062,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-f_brown_trousers-female.glb",
      "male": "parts/bottom-f_brown_trousers-male.glb"
@@ -3573,6 +4103,10 @@
     "name": "Country Music Pants",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/bottom-f_country_pants-female.glb",
@@ -3612,6 +4146,8 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/bottom-f_diamond_leggings-female.glb",
      "male": "parts/bottom-f_diamond_leggings-male.glb"
@@ -3645,6 +4181,10 @@
     "name": "Worn out black Jeans",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/bottom-distressed_black_Jeans-female.glb",
@@ -3684,6 +4224,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/bottom-elegant_blue_trousers-female.glb",
      "male": "parts/bottom-elegant_blue_trousers-male.glb"
@@ -3722,6 +4266,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/bottom-f_jeans-female.glb",
      "male": "parts/bottom-f_jeans-male.glb"
@@ -3755,6 +4303,10 @@
     "name": "Red Comfy Pants",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
     ],
     "glb": {
      "female": "parts/bottom-f_red_comfy_pants-female.glb",
@@ -3794,6 +4346,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/bottom-f_school_skirt-female.glb",
      "male": "parts/bottom-f_school_skirt-male.glb"
@@ -3831,6 +4387,10 @@
     "name": "Short Blue Jeans",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/bottom-f_short_blue_jeans-female.glb",
@@ -3870,6 +4430,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/bottom-f_short_colored_leggins-female.glb",
      "male": "parts/bottom-f_short_colored_leggins-male.glb"
@@ -3907,6 +4471,10 @@
     "name": "Sport Shorts",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/bottom-f_sport_shorts-female.glb",
@@ -3961,6 +4529,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/bottom-f_stripe_long_skirt-female.glb",
      "male": "parts/bottom-f_stripe_long_skirt-male.glb"
@@ -3999,6 +4571,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/bottom-f_stripe_white_pants-female.glb",
      "male": "parts/bottom-f_stripe_white_pants-male.glb"
@@ -4032,6 +4608,10 @@
     "name": "Yoga Trousers",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/bottom-f_yoga_trousers-female.glb",
@@ -4071,6 +4651,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/bottom-basketball_shorts-female.glb",
      "male": "parts/bottom-basketball_shorts-male.glb"
@@ -4109,6 +4693,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-brown_pants_02-female.glb",
      "male": "parts/bottom-brown_pants_02-male.glb"
@@ -4142,6 +4730,10 @@
     "name": "Cargo Shorts",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/bottom-cargo_shorts-female.glb",
@@ -4181,6 +4773,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/bottom-comfortablepants-female.glb",
      "male": "parts/bottom-comfortablepants-male.glb"
@@ -4219,6 +4815,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-grey_joggers-female.glb",
      "male": "parts/bottom-grey_joggers-male.glb"
@@ -4253,6 +4853,8 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/bottom-hip_hop_joggers-female.glb",
      "male": "parts/bottom-hip_hop_joggers-male.glb"
@@ -4286,6 +4888,10 @@
     "name": "Kilt",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/bottom-kilt-female.glb",
@@ -4325,6 +4931,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-brown_pants-female.glb",
      "male": "parts/bottom-brown_pants-male.glb"
@@ -4363,6 +4973,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-oxford_pants-female.glb",
      "male": "parts/bottom-oxford_pants-male.glb"
@@ -4396,6 +5010,10 @@
     "name": "Safari Pants",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/bottom-safari_pants-female.glb",
@@ -4435,6 +5053,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/bottom-jean_shorts-female.glb",
      "male": "parts/bottom-jean_shorts-male.glb"
@@ -4472,6 +5094,10 @@
     "name": "Striped Pajama Pants",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
     ],
     "glb": {
      "female": "parts/bottom-pijama_pants-female.glb",
@@ -4511,6 +5137,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/bottom-striped_swim_suit-female.glb",
      "male": "parts/bottom-striped_swim_suit-male.glb"
@@ -4548,6 +5178,10 @@
     "name": "Swim Short",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/bottom-swim_short-female.glb",
@@ -4587,6 +5221,10 @@
     "hides": [
      "lBody"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/bottom-trash_jean-female.glb",
      "male": "parts/bottom-trash_jean-male.glb"
@@ -4624,6 +5262,10 @@
     "name": "Corduroy Green Pants",
     "hides": [
      "lBody"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/bottom-corduroygreenpants-female.glb",
@@ -4695,6 +5337,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/shoes-bear_slippers-female.glb",
      "male": "parts/shoes-bear_slippers-male.glb"
@@ -4732,6 +5378,10 @@
     "name": "Comfortable Shoes",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/shoes-citycomfortableshoes-female.glb",
@@ -4771,6 +5421,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
+    ],
     "glb": {
      "female": "parts/shoes-classic_shoes-female.glb",
      "male": "parts/shoes-classic_shoes-male.glb"
@@ -4808,6 +5462,10 @@
     "name": "Crocs",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/shoes-crocs-female.glb",
@@ -4847,6 +5505,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/shoes-crocsocks-female.glb",
      "male": "parts/shoes-crocsocks-male.glb"
@@ -4880,6 +5542,10 @@
     "name": "Espadrilles",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/shoes-Espadrilles-female.glb",
@@ -4919,6 +5585,8 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/shoes-bun_shoes-female.glb",
      "male": "parts/shoes-bun_shoes-male.glb"
@@ -4956,6 +5624,10 @@
     "name": "Comfy Green Sandals",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/shoes-comfy_green_sandals-female.glb",
@@ -4995,6 +5667,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/shoes-pink_sleepers-female.glb",
      "male": "parts/shoes-pink_sleepers-male.glb"
@@ -5032,6 +5708,10 @@
     "name": "Loafer Blue Shoes",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/shoes-ruby_blue_loafer-female.glb",
@@ -5071,6 +5751,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/shoes-ruby_red_loafer-female.glb",
      "male": "parts/shoes-ruby_red_loafer-male.glb"
@@ -5109,6 +5793,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/shoes-Moccasin-female.glb",
      "male": "parts/shoes-Moccasin-male.glb"
@@ -5143,6 +5831,8 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/shoes-sport_black_shoes-female.glb",
      "male": "parts/shoes-sport_black_shoes-male.glb"
@@ -5180,6 +5870,10 @@
     "name": "Sport Colored Shoes",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/shoes-sport_colored_shoes-female.glb",
@@ -5219,6 +5913,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
     "glb": {
      "female": "parts/shoes-pink_blue_socks-female.glb",
      "male": "parts/shoes-pink_blue_socks-male.glb"
@@ -5252,6 +5950,10 @@
     "name": "Red Sandals",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/shoes-red_sandals-female.glb",
@@ -5291,6 +5993,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/shoes-comfy_sport_sandals-female.glb",
      "male": "parts/shoes-comfy_sport_sandals-male.glb"
@@ -5328,6 +6034,10 @@
     "name": "Green Flip Flops",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "summer"
     ],
     "glb": {
      "female": "parts/shoes-m_greenflipflops-female.glb",
@@ -5367,6 +6077,11 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "autumn",
+     "winter"
+    ],
     "glb": {
      "female": "parts/shoes-m_mountainshoes.glb-female.glb",
      "male": "parts/shoes-m_mountainshoes.glb-male.glb"
@@ -5405,6 +6120,8 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/shoes-m_feet_soccershoes-female.glb",
      "male": "parts/shoes-m_feet_soccershoes-male.glb"
@@ -5438,6 +6155,10 @@
     "name": "Moccasins",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "autumn"
     ],
     "glb": {
      "female": "parts/shoes-moccasin-female.glb",
@@ -5477,6 +6198,10 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/shoes-f_m_sandals-female.glb",
      "male": "parts/shoes-f_m_sandals-male.glb"
@@ -5514,6 +6239,10 @@
     "name": "Sneakers",
     "hides": [
      "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "spring"
     ],
     "glb": {
      "female": "parts/shoes-sneakers-female.glb",
@@ -5553,6 +6282,8 @@
     "hides": [
      "Feet"
     ],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/shoes-sport_blue_shoes-female.glb",
      "male": "parts/shoes-sport_blue_shoes-male.glb"
@@ -5584,6 +6315,124 @@
       }
      }
     ]
+   },
+   {
+    "id": "xmas_elf_feet",
+    "name": "Christmas Elf Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/shoes-xmas_elf_feet-female.glb",
+     "male": "parts/shoes-xmas_elf_feet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_elf_feet",
+      "name": "Christmas Elf Shoes",
+      "thumb": "thumbs/4e78b4466cfc.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sledge_sockets_feet",
+    "name": "Sledge Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/shoes-sledge_sockets_feet-female.glb",
+     "male": "parts/shoes-sledge_sockets_feet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sledge_sockets_feet",
+      "name": "Sledge Shoes",
+      "thumb": "thumbs/8c79a802bcc2.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_sockets_feet",
+    "name": "Christmas Sockets",
+    "hides": [
+     "Feet"
+    ],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/shoes-xmas_sockets_feet-female.glb",
+     "male": "parts/shoes-xmas_sockets_feet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Xmas_Pullover"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Xmas_Pullover"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_sockets_feet",
+      "name": "Christmas Sockets",
+      "thumb": "thumbs/9033a9eb6b7e.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/ce387ff03c9d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/ce387ff03c9d.webp"
+       ]
+      }
+     }
+    ]
    }
   ],
   "glasses": [
@@ -5591,6 +6440,10 @@
     "id": "black_sun_glasses",
     "name": "Black Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-black_sun_glasses-female.glb",
      "male": "parts/glasses-black_sun_glasses-male.glb"
@@ -5623,6 +6476,8 @@
     "id": "cyclope",
     "name": "Cyclope Glasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-cyclope-female.glb",
      "male": "parts/glasses-cyclope-male.glb"
@@ -5655,6 +6510,8 @@
     "id": "f_glasses_cat_style",
     "name": "Cat Style Glasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-f_glasses_cat_style-female.glb",
      "male": "parts/glasses-f_glasses_cat_style-male.glb"
@@ -5687,6 +6544,8 @@
     "id": "f_glasses_city",
     "name": "City Style Glasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-f_glasses_city-female.glb",
      "male": "parts/glasses-f_glasses_city-male.glb"
@@ -5719,6 +6578,10 @@
     "id": "f_glasses_fashion",
     "name": "High Fashion Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-f_glasses_fashion-female.glb",
      "male": "parts/glasses-f_glasses_fashion-male.glb"
@@ -5751,6 +6614,8 @@
     "id": "f_glasses",
     "name": "Red Glasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-f_glasses-female.glb",
      "male": "parts/glasses-f_glasses-male.glb"
@@ -5783,6 +6648,10 @@
     "id": "heart_glasses",
     "name": "Heart Shaped Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-heart_glasses-female.glb",
      "male": "parts/glasses-heart_glasses-male.glb"
@@ -5815,6 +6684,8 @@
     "id": "italian_director",
     "name": "Italian Director Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-italian_director-female.glb",
      "male": "parts/glasses-italian_director-male.glb"
@@ -5847,6 +6718,10 @@
     "id": "aviatorstyle",
     "name": "Aviator Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-aviatorstyle-female.glb",
      "male": "parts/glasses-aviatorstyle-male.glb"
@@ -5879,6 +6754,8 @@
     "id": "matrix_sunglasses",
     "name": "Matrix Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-matrix_sunglasses-female.glb",
      "male": "parts/glasses-matrix_sunglasses-male.glb"
@@ -5911,6 +6788,8 @@
     "id": "piratepatch",
     "name": "Pirate Patch",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-piratepatch-female.glb",
      "male": "parts/glasses-piratepatch-male.glb"
@@ -5943,6 +6822,10 @@
     "id": "retro_sunglasses",
     "name": "Retro Sunglasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-retro_sunglasses-female.glb",
      "male": "parts/glasses-retro_sunglasses-male.glb"
@@ -5975,6 +6858,10 @@
     "id": "rounded_sun_glasses",
     "name": "Rounded Sun Glasses",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/glasses-rounded_sun_glasses-female.glb",
      "male": "parts/glasses-rounded_sun_glasses-male.glb"
@@ -6007,6 +6894,8 @@
     "id": "thug_life",
     "name": "Thug Life",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/glasses-thug_life-female.glb",
      "male": "parts/glasses-thug_life-male.glb"
@@ -6034,6 +6923,46 @@
       }
      }
     ]
+   },
+   {
+    "id": "xmas_ski_eyewear",
+    "name": "Christmas Ski Eyewear",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/glasses-xmas_ski_eyewear-female.glb",
+     "male": "parts/glasses-xmas_ski_eyewear-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Xmas _SkiGlasses"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Xmas _SkiGlasses"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_ski_eyewear",
+      "name": "Christmas Ski Eyewear",
+      "thumb": "thumbs/fec268c2449b.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/b3968fcdeb18.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/b3968fcdeb18.webp"
+       ]
+      }
+     }
+    ]
    }
   ],
   "hat": [
@@ -6041,6 +6970,10 @@
     "id": "blue_bandana",
     "name": "Blue Bandana",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/hat-blue_bandana-female.glb",
      "male": "parts/hat-blue_bandana-male.glb"
@@ -6073,6 +7006,8 @@
     "id": "diamond_colored_tiara",
     "name": "Diamond Colored Tiara",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hat-diamond_colored_tiara-female.glb",
      "male": "parts/hat-diamond_colored_tiara-male.glb"
@@ -6105,6 +7040,8 @@
     "id": "green_stone_tiara",
     "name": "Green Gemstone Tiara",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/hat-green_stone_tiara-female.glb",
      "male": "parts/hat-green_stone_tiara-male.glb"
@@ -6137,6 +7074,10 @@
     "id": "laurel_wreath",
     "name": "Laurel Wreath",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/hat-laurel_wreath-female.glb",
      "male": "parts/hat-laurel_wreath-male.glb"
@@ -6169,6 +7110,10 @@
     "id": "red_bandana",
     "name": "Red Bandana",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "summer"
+    ],
     "glb": {
      "female": "parts/hat-red_bandana-female.glb",
      "male": "parts/hat-red_bandana-male.glb"
@@ -6196,6 +7141,540 @@
       }
      }
     ]
+   },
+   {
+    "id": "xmas_red_hat",
+    "name": "Christmas Red Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_red_hat-female.glb",
+     "male": "parts/hat-xmas_red_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_red_hat",
+      "name": "Christmas Red Hat",
+      "thumb": "thumbs/75a4af6eca6a.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_green_hat",
+    "name": "Christmas Green Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_green_hat-female.glb",
+     "male": "parts/hat-xmas_green_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_green_hat",
+      "name": "Christmas Green Hat",
+      "thumb": "thumbs/1c70cdf45c92.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_blue_hat",
+    "name": "Christmas Blue Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_blue_hat-female.glb",
+     "male": "parts/hat-xmas_blue_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_blue_hat",
+      "name": "Christmas Blue Hat",
+      "thumb": "thumbs/306f68f04eb6.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_yellow_hat",
+    "name": "Christmas Yellow Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_yellow_hat-female.glb",
+     "male": "parts/hat-xmas_yellow_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_yellow_hat",
+      "name": "Christmas Yellow Hat",
+      "thumb": "thumbs/c0c192f0d3e5.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_elf_hat",
+    "name": "Christmas Elf Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_elf_hat-female.glb",
+     "male": "parts/hat-xmas_elf_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_elf_hat",
+      "name": "Christmas Elf Hat",
+      "thumb": "thumbs/2f80bc69b951.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_reindeer_hat",
+    "name": "Christmas Reindeer Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_reindeer_hat-female.glb",
+     "male": "parts/hat-xmas_reindeer_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ],
+     "male": [
+      "Xmas_TX",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_reindeer_hat",
+      "name": "Christmas Reindeer Hat",
+      "thumb": "thumbs/c180d12d133f.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "santa_xmas_2020_hat",
+    "name": "Christmas Santa Hat",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-santa_xmas_2020_hat-female.glb",
+     "male": "parts/hat-santa_xmas_2020_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Basecolor_Material"
+     ],
+     "male": [
+      "Basecolor_Material"
+     ]
+    },
+    "variants": [
+     {
+      "id": "santa_xmas_2020_hat",
+      "name": "Christmas Santa Hat",
+      "thumb": "thumbs/68ff67d3d88b.webp",
+      "tex": {
+       "female": [
+        "tex/e6a3db24a8d0.webp"
+       ],
+       "male": [
+        "tex/e6a3db24a8d0.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "classic_top_hat",
+    "name": "Classic Top Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "autumn"
+    ],
+    "glb": {
+     "female": "parts/hat-classic_top_hat-female.glb",
+     "male": "parts/hat-classic_top_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "classic_top_hat",
+      "name": "Classic Top Hat",
+      "thumb": "thumbs/524b3897e69c.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "mexican_hat",
+    "name": "Mexican Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "autumn"
+    ],
+    "glb": {
+     "female": "parts/hat-mexican_hat-female.glb",
+     "male": "parts/hat-mexican_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "mexican_hat",
+      "name": "Mexican Hat",
+      "thumb": "thumbs/97b9439fe232.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "mariachi_hat",
+    "name": "Mariachi Hat",
+    "hides": [],
+    "replaces": [
+     "hair"
+    ],
+    "seasons": [
+     "autumn"
+    ],
+    "glb": {
+     "female": "parts/hat-mariachi_hat-female.glb",
+     "male": "parts/hat-mariachi_hat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "mariachi_hat",
+      "name": "Mariachi Hat",
+      "thumb": "thumbs/7ab939772d3a.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_snowman_helmet",
+    "name": "Snowman Head",
+    "hides": [],
+    "replaces": [
+     "hair",
+     "earrings",
+     "beard"
+    ],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/hat-xmas_snowman_helmet-female.glb",
+     "male": "parts/hat-xmas_snowman_helmet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_snowman_helmet",
+      "name": "Snowman Head",
+      "thumb": "thumbs/dc54c0e0073c.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "creepy_pumpkin_helmet",
+    "name": "Creepy Pumpkin",
+    "hides": [],
+    "replaces": [
+     "hair",
+     "earrings",
+     "beard"
+    ],
+    "seasons": [
+     "autumn"
+    ],
+    "glb": {
+     "female": "parts/hat-creepy_pumpkin_helmet-female.glb",
+     "male": "parts/hat-creepy_pumpkin_helmet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "creepy_pumpkin_helmet",
+      "name": "Creepy Pumpkin",
+      "thumb": "thumbs/19170208bee7.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "happy_pumpkin_helmet",
+    "name": "Happy Pumpkin",
+    "hides": [],
+    "replaces": [
+     "hair",
+     "earrings",
+     "beard"
+    ],
+    "seasons": [
+     "autumn"
+    ],
+    "glb": {
+     "female": "parts/hat-happy_pumpkin_helmet-female.glb",
+     "male": "parts/hat-happy_pumpkin_helmet-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "happy_pumpkin_helmet",
+      "name": "Happy Pumpkin",
+      "thumb": "thumbs/536da8c90ea0.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
    }
   ],
   "earrings": [
@@ -6203,6 +7682,8 @@
     "id": "blue_star_earring",
     "name": "Blue Star Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-blue_star_earring-female.glb",
      "male": "parts/earrings-blue_star_earring-male.glb"
@@ -6235,6 +7716,10 @@
     "id": "green_feather_earring",
     "name": "Green Feather Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [
+     "spring"
+    ],
     "glb": {
      "female": "parts/earrings-green_feather_earring-female.glb",
      "male": "parts/earrings-green_feather_earring-male.glb"
@@ -6267,6 +7752,8 @@
     "id": "square_earring",
     "name": "Square Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-square_earring-female.glb",
      "male": "parts/earrings-square_earring-male.glb"
@@ -6299,6 +7786,8 @@
     "id": "pink_gem_earring",
     "name": "Pink Gem Earrings",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-pink_gem_earring-female.glb",
      "male": "parts/earrings-pink_gem_earring-male.glb"
@@ -6331,6 +7820,8 @@
     "id": "f_skull_earring",
     "name": "Skull Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-f_skull_earring-female.glb",
      "male": "parts/earrings-f_skull_earring-male.glb"
@@ -6363,6 +7854,8 @@
     "id": "thunder_02_earring",
     "name": "Thunder Earrings",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-thunder_02_earring-female.glb",
      "male": "parts/earrings-thunder_02_earring-male.glb"
@@ -6395,6 +7888,8 @@
     "id": "punk_piercing",
     "name": "Punk Piercing",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-punk_piercing-female.glb",
      "male": "parts/earrings-punk_piercing-male.glb"
@@ -6427,6 +7922,8 @@
     "id": "golden_earring",
     "name": "Golden Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-golden_earring-female.glb",
      "male": "parts/earrings-golden_earring-male.glb"
@@ -6459,6 +7956,8 @@
     "id": "Thunder_earring",
     "name": "Thunder Right Earring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-Thunder_earring-female.glb",
      "male": "parts/earrings-Thunder_earring-male.glb"
@@ -6491,6 +7990,8 @@
     "id": "toruspiercing",
     "name": "Torus Piercing",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-toruspiercing-female.glb",
      "male": "parts/earrings-toruspiercing-male.glb"
@@ -6523,6 +8024,8 @@
     "id": "triple_ring",
     "name": "Triple Ring",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-triple_ring-female.glb",
      "male": "parts/earrings-triple_ring-male.glb"
@@ -6555,6 +8058,8 @@
     "id": "pearls_earring",
     "name": "Pearls Earrings",
     "hides": [],
+    "replaces": [],
+    "seasons": [],
     "glb": {
      "female": "parts/earrings-pearls_earring-female.glb",
      "male": "parts/earrings-pearls_earring-male.glb"
@@ -6578,6 +8083,150 @@
        ],
        "male": [
         "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "snowflake_earring",
+    "name": "Snowflake Earrings",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/earrings-snowflake_earring-female.glb",
+     "male": "parts/earrings-snowflake_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "snowflake_earring",
+      "name": "Snowflake Earrings",
+      "thumb": "thumbs/60c3c91a7f1e.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_light_ball_earring",
+    "name": "Christmas Light Ball Earring",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/earrings-xmas_light_ball_earring-female.glb",
+     "male": "parts/earrings-xmas_light_ball_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_light_ball_earring",
+      "name": "Christmas Light Ball Earring",
+      "thumb": "thumbs/c6449a3be5cb.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_ball_earring",
+    "name": "Christmas Ball Earring",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/earrings-xmas_ball_earring-female.glb",
+     "male": "parts/earrings-xmas_ball_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_ball_earring",
+      "name": "Christmas Ball Earring",
+      "thumb": "thumbs/8b1673a0a22d.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "xmas_light_tree_earring",
+    "name": "Christmas Light Tree Earring",
+    "hides": [],
+    "replaces": [],
+    "seasons": [
+     "winter"
+    ],
+    "glb": {
+     "female": "parts/earrings-xmas_light_tree_earring-female.glb",
+     "male": "parts/earrings-xmas_light_tree_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Xmas_TX"
+     ],
+     "male": [
+      "Xmas_TX"
+     ]
+    },
+    "variants": [
+     {
+      "id": "xmas_light_tree_earring",
+      "name": "Christmas Light Tree Earring",
+      "thumb": "thumbs/dca3e276e5f9.webp",
+      "tex": {
+       "female": [
+        "tex/7a6d2887d52d.webp"
+       ],
+       "male": [
+        "tex/7a6d2887d52d.webp"
        ]
       }
      }

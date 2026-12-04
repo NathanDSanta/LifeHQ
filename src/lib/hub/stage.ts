@@ -1,8 +1,8 @@
 import {
-  ACESFilmicToneMapping,
   Box3,
   DirectionalLight,
   HemisphereLight,
+  NeutralToneMapping,
   OrthographicCamera,
   PCFSoftShadowMap,
   SRGBColorSpace,
@@ -19,16 +19,16 @@ const HOME = new Vector3(0, 0.6, 0);
 
 /**
  * The renderer, scene, lights and isometric camera. Rendering runs on the GPU
- * through WebGL; shadows and tone mapping give the rooms their soft look.
+ * through WebGL; an even sky light and faint, blurred shadows keep the rooms soft.
  */
 export class Stage {
   readonly scene = new Scene();
   readonly camera = new OrthographicCamera();
   readonly renderer: WebGLRenderer;
-  readonly sun = new DirectionalLight("#ffffff", 1.6);
-  readonly sky = new HemisphereLight("#dfe6ff", "#2a2440", 1.1);
+  readonly sun = new DirectionalLight("#ffffff", 1.1);
+  readonly sky = new HemisphereLight("#f3f1ff", "#a79fb8", 1.5);
   /** How many metres of the room fit vertically on screen. */
-  viewSize = 11;
+  viewSize = 9.6;
   private focus = HOME.clone();
   private focusGoal = HOME.clone();
   private zoomGoal: number | null = null;
@@ -43,7 +43,7 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
-    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.outputColorSpace = SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
 
@@ -58,6 +58,10 @@ export class Stage {
     this.sun.shadow.camera.left = this.sun.shadow.camera.bottom = -8;
     this.sun.shadow.camera.right = this.sun.shadow.camera.top = 8;
     this.sun.shadow.bias = -0.0005;
+    // Wide, faint shadows: things sit on the floor without hard black edges.
+    this.sun.shadow.radius = 7;
+    this.sun.shadow.blurSamples = 16;
+    this.sun.shadow.intensity = 0.45;
     this.scene.add(this.sun, this.sky);
     this.resize();
   }
@@ -81,9 +85,9 @@ export class Stage {
     const d = this.light;
     this.sun.color.set(d ? mix(this.tint, d.sun, 0.45) : this.tint);
     if (!d) return;
-    this.sun.intensity = 0.7 + d.sunIntensity * 0.6;
-    this.sky.intensity = 0.55 + d.ambient * 0.6;
-    this.sky.color.set(mix("#5a68b0", "#dfe6ff", d.day));
+    this.sun.intensity = 0.4 + d.sunIntensity * 0.45;
+    this.sky.intensity = 1 + d.ambient * 0.6;
+    this.sky.color.set(mix("#8791c9", "#f3f1ff", d.day));
     const height = 4 + Math.max(0, Math.sin(d.elevation)) * 8;
     this.sun.position.set(5, height, 7);
   }

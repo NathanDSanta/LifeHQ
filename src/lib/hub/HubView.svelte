@@ -4,9 +4,8 @@
   import { noteIndex } from "../app/noteIndex.svelte";
   import { music } from "../music/player.svelte";
   import { HubEngine } from "./engine";
-  import { BUILTIN_MAPS, type MapDef } from "./maps";
-  import { SKINS, skinById } from "./skins";
-  import { customMap, listModels } from "./assets";
+  import { buildRoom, themeById, type RoomChoice } from "./rooms";
+  import Decorate from "./rooms/Decorate.svelte";
   import { dressCharacter, dressPets } from "./dress";
   import type { AvatarLook } from "./avatar/look";
   import type { PetLook } from "./pets/look";
@@ -36,10 +35,10 @@
   let mode = $state<ControlMode>("player");
   let hover = $state<string | null>(null);
   let using = $state<Interactable | null>(null);
-  let maps = $state<MapDef[]>(BUILTIN_MAPS);
   let dressing = $state(false);
+  let decorating = $state(false);
 
-  const skin = $derived(skinById(app.settings.hubSkin));
+  const theme = $derived(themeById(app.settings.room.theme));
 
   const ctx: ConsoleContext = {
     get vault() {
@@ -70,48 +69,44 @@
       onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
       musicLevel: () => player.level,
     });
-    loadCustomMaps();
     return () => engine?.dispose();
   });
 
-  async function loadCustomMaps() {
-    const store = app.fileStore;
-    if (!store) return;
-    const names = await listModels(store, "maps");
-    maps = [...BUILTIN_MAPS, ...names.map((n) => customMap(store, n))];
-  }
-
-  // Rebuild the room when the chosen map changes.
+  // Rebuild the room when its theme or furniture changes; the newest build wins.
+  let building = 0;
   $effect(() => {
-    const id = app.settings.hubMap;
-    const def = maps.find((m) => m.id === id) ?? BUILTIN_MAPS[0];
-    Promise.resolve(def.build()).then((room) => {
+    const choice = $state.snapshot(app.settings.room);
+    const ticket = ++building;
+    buildRoom(choice).then((room) => {
+      if (ticket !== building) return;
       engine?.setRoom(room);
       hover = null;
     });
   });
 
   $effect(() => {
-    engine?.stage.setTint(skin.light);
+    engine?.stage.setTint(theme.light);
   });
 
-  // Dress the character and pets from settings (built-in looks or Blender models).
+  function saveRoom(room: RoomChoice) {
+    app.updateSettings({ room });
+  }
+
+  // Dress the character and pets from settings.
   let dressedAs = "";
   $effect(() => {
-    const { hubCharacter, avatar } = app.settings;
-    const key = hubCharacter + JSON.stringify(avatar);
+    const key = JSON.stringify(app.settings.avatar);
     if (!engine || key === dressedAs) return;
     dressedAs = key;
-    dressCharacter(engine.crew, $state.snapshot(app.settings), app.fileStore);
+    dressCharacter(engine.crew, $state.snapshot(app.settings));
   });
 
   let petsAs = "";
   $effect(() => {
-    const { pet, pets } = app.settings;
-    const key = pet + JSON.stringify(pets);
+    const key = JSON.stringify(app.settings.pets);
     if (!engine || key === petsAs) return;
     petsAs = key;
-    dressPets(engine.crew, $state.snapshot(app.settings), app.fileStore);
+    dressPets(engine.crew, $state.snapshot(app.settings));
   });
 
   $effect(() => {
@@ -147,6 +142,8 @@
 
   // Daylight and weather, refreshed every minute.
   let weather = $state<Weather | null>(null);
+  /** 0 by day, 1 at night: dims what is behind the room. */
+  let night = $state(0);
   $effect(() => {
     const place = $state.snapshot(app.settings.place);
     const update = () => void updateSky(place);
@@ -159,7 +156,9 @@
     const now = new Date();
     weather = place ? await fetchWeather(place) : null;
     const elevation = place ? sunElevation(now, place.lat, place.lon) : guessElevation(now);
-    engine?.setDaylight(daylight(elevation, weather?.sky ?? "clear"));
+    const light = daylight(elevation, weather?.sky ?? "clear");
+    night = 1 - light.day;
+    engine?.setDaylight(light);
   }
 
   // Things to do on a seat.
@@ -168,7 +167,7 @@
   $effect(() => {
     if (mode !== "seated" || !engine) return;
     canLie = engine.character.canLie;
-    seatPose = canLie && /bed/i.test(hover ?? "") ? "lie" : "sit";
+    seatPose = engine.character.pose;
   });
 
   function pose(next: SeatPose) {
@@ -190,7 +189,7 @@
   };
 </script>
 
-<div class="hub" style:--hl={skin.consoleAccent}>
+<div class="hub" style:--hl={theme.accent} style:--backdrop={theme.backdrop} style:--night={night}>
   <div class="canvas" bind:this={container}></div>
 
   <div class="hud top-left">
@@ -203,7 +202,7 @@
   {#if mode === "seated" && !using}
     <div class="hud seat-bar">
       {#each SEAT_POSES as p (p.id)}
-        {#if (p.id !== "lie" || canLie) && (p.id !== "play" || app.settings.pets.length || app.settings.pet !== "builtin")}
+        {#if (p.id !== "lie" || canLie) && (p.id !== "play" || app.settings.pets.length)}
           <button class:on={seatPose === p.id} onclick={() => pose(p.id)}>{p.label}</button>
         {/if}
       {/each}
@@ -212,20 +211,13 @@
   {/if}
 
   <div class="hud top-right">
-    <select
-      value={app.settings.hubMap}
-      onchange={(e) => app.updateSettings({ hubMap: e.currentTarget.value })}
-      aria-label="Room"
+    <button
+      class:on={decorating}
+      onclick={() => (decorating = !decorating)}
+      title="Room and furniture"
     >
-      {#each maps as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
-    </select>
-    <select
-      value={app.settings.hubSkin}
-      onchange={(e) => app.updateSettings({ hubSkin: e.currentTarget.value })}
-      aria-label="Skin"
-    >
-      {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-    </select>
+      <Icon name="hub" size={16} /> Room
+    </button>
     <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Character and pets">
       <Icon name="pet" size={16} /> Character
     </button>
@@ -242,11 +234,14 @@
     · scroll to zoom
   </div>
 
+  {#if decorating && !dressing && !using}
+    <Decorate room={app.settings.room} onChange={saveRoom} onClose={() => (decorating = false)} />
+  {/if}
+
   {#if dressing}
     <Creator
       look={$state.snapshot(app.settings.avatar)}
       pets={$state.snapshot(app.settings.pets)}
-      usingModel={app.settings.hubCharacter !== "builtin"}
       onSave={saveLook}
       onClose={() => (dressing = false)}
     />
@@ -257,7 +252,7 @@
     <FurniturePopup
       {action}
       label={using.label}
-      {skin}
+      accent={theme.accent}
       {ctx}
       panels={panelsFor(action, app.settings.hubPanels)}
       store={app.fileStore}
@@ -278,13 +273,13 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background:
-      radial-gradient(
-        circle at 50% 40%,
-        color-mix(in srgb, var(--hl) 22%, transparent),
-        transparent 60%
-      ),
-      linear-gradient(160deg, #1a1d3a, #0b0d1e);
+    background: var(--backdrop);
+  }
+  .hub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(9 11 32 / calc(var(--night) * 0.72));
   }
   .canvas {
     position: absolute;
@@ -301,8 +296,7 @@
     gap: 0.5rem;
     align-items: center;
   }
-  .hud button,
-  .hud select {
+  .hud button {
     backdrop-filter: blur(6px);
     background: rgb(20 22 45 / 0.7);
     display: inline-flex;

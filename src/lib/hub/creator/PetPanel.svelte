@@ -1,19 +1,9 @@
 <script lang="ts">
   import Icon from "../../ui/Icon.svelte";
-  import {
-    COLLAR_COLORS,
-    MAX_PETS,
-    SPECIES,
-    STYLES,
-    newPet,
-    speciesLabel,
-    wearsCollar,
-    type PetLook,
-  } from "../pets/look";
-  import Swatches from "./Swatches.svelte";
+  import { KINDS, MAX_PETS, kindOf, newPet, type PetLook } from "../pets/look";
   import Tile from "./Tile.svelte";
 
-  /** Up to four pets: pick one at the top, then its species, look, size and collar. */
+  /** Up to four pets: pick one at the top, then its animal, coat and size. */
   let {
     pets,
     selected,
@@ -24,7 +14,7 @@
   }: {
     pets: PetLook[];
     selected: number;
-    /** Pictures by "species:style". */
+    /** Pictures by "kind:coat". */
     thumbs: Record<string, string>;
     onPets: (pets: PetLook[]) => void;
     onSelect: (i: number) => void;
@@ -32,26 +22,29 @@
   } = $props();
 
   const pet = $derived(pets[selected]);
+  const coats = $derived(pet ? kindOf(pet).coats : []);
 
   function update(patch: Partial<PetLook>) {
     onPets(pets.map((p, i) => (i === selected ? { ...p, ...patch } : p)));
   }
 
   function add() {
+    const next = pets.length;
     onPets([...pets, newPet("dog")]);
-    onSelect(pets.length);
+    onSelect(next);
   }
 
   function remove() {
+    const next = Math.max(0, selected - 1);
     onPets(pets.filter((_, i) => i !== selected));
-    onSelect(Math.max(0, selected - 1));
+    onSelect(next);
   }
 </script>
 
 <div class="roster">
   {#each pets as p, i (i)}
     <button class:on={i === selected} onclick={() => onSelect(i)}>
-      {speciesLabel(p.species)}
+      {kindOf(p).label}
     </button>
   {/each}
   {#if pets.length < MAX_PETS}
@@ -61,31 +54,33 @@
 
 {#if pet}
   <section class="group">
-    <h3>Species</h3>
+    <h3>Animal</h3>
     <div class="tiles">
-      {#each SPECIES as s (s)}
+      {#each KINDS as kind (kind.id)}
         <Tile
-          label={speciesLabel(s)}
-          image={thumbs[`${s}:${STYLES[s][0].id}`]}
-          on={pet.species === s}
-          onclick={() => update({ species: s, style: STYLES[s][0].id })}
+          label={kind.label}
+          image={thumbs[`${kind.id}:own`]}
+          on={pet.kind === kind.id}
+          onclick={() => update({ kind: kind.id, coat: "own" })}
         />
       {/each}
     </div>
   </section>
-  <section class="group">
-    <h3>{pet.species === "dog" ? "Breed" : "Coat"}</h3>
-    <div class="tiles">
-      {#each STYLES[pet.species] as style (style.id)}
-        <Tile
-          label={style.label}
-          image={thumbs[`${pet.species}:${style.id}`]}
-          on={pet.style === style.id}
-          onclick={() => update({ style: style.id })}
-        />
-      {/each}
-    </div>
-  </section>
+  {#if coats.length > 1}
+    <section class="group">
+      <h3>Coat</h3>
+      <div class="tiles">
+        {#each coats as coat (coat.id)}
+          <Tile
+            label={coat.label}
+            image={thumbs[`${pet.kind}:${coat.id}`]}
+            on={pet.coat === coat.id}
+            onclick={() => update({ coat: coat.id })}
+          />
+        {/each}
+      </div>
+    </section>
+  {/if}
   <section class="group">
     <h3>Size</h3>
     <label class="slider">
@@ -101,17 +96,6 @@
       <span class="ends"><span>Tiny</span><span>Big</span></span>
     </label>
   </section>
-  {#if wearsCollar(pet.species)}
-    <section class="group">
-      <h3>Collar</h3>
-      <Swatches
-        palette={COLLAR_COLORS}
-        value={pet.collar}
-        none
-        onPick={(c) => update({ collar: c })}
-      />
-    </section>
-  {/if}
   <button class="remove" onclick={remove}><Icon name="trash" size={14} /> Remove this pet</button>
 {:else}
   <p class="muted">No pets yet. Add one to keep your character company.</p>

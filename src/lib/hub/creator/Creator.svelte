@@ -5,11 +5,12 @@
   import { BODIES, DEFAULT_LOOK, type AvatarLook } from "../avatar/look";
   import { randomLook } from "../avatar/random";
   import { PRESETS } from "../avatar/presets";
-  import { SPECIES, STYLES, type PetLook } from "../pets/look";
+  import { KINDS, newPet, type PetLook } from "../pets/look";
   import LookPanel from "./LookPanel.svelte";
   import PetPanel from "./PetPanel.svelte";
   import { SECTIONS, type View } from "./sections";
   import { POSES, Studio, type StudioPose } from "./studio";
+  import { EXPRESSIONS, type Expression } from "../avatar/face";
   import Tile from "./Tile.svelte";
 
   /**
@@ -20,14 +21,11 @@
   let {
     look,
     pets,
-    usingModel,
     onSave,
     onClose,
   }: {
     look: AvatarLook;
     pets: PetLook[];
-    /** True when a Blender character replaces the built-in one. */
-    usingModel: boolean;
     onSave: (look: AvatarLook, pets: PetLook[]) => void;
     onClose: () => void;
   } = $props();
@@ -45,6 +43,7 @@
   let history = $state<Draft[]>([]);
   let page = $state("presets");
   let pose = $state<StudioPose>("idle");
+  let expression = $state<Expression | null>(null);
   let petIndex = $state(0);
   let thumbs = $state<Record<string, string>>({});
   let kit = $state<Catalog | null>(null);
@@ -124,6 +123,8 @@
   });
 
   $effect(() => studio?.setPose(pose));
+  // Expressions are tried on the face page only; elsewhere the face follows the pose.
+  $effect(() => studio?.setExpression(page === "face" ? expression : null));
 
   // Ask for pictures of every option on the open page, drawn on the current look.
   let thumbTimer: ReturnType<typeof setTimeout> | undefined;
@@ -144,14 +145,10 @@
       for (const p of PRESETS)
         thumbnails.request(`preset:${p.name}`, () => s.avatarShot(p.look, "full"), done(p.name));
     if (open === "pets")
-      for (const species of SPECIES)
-        for (const style of STYLES[species]) {
-          const pet = { species, style: style.id, size: 0.5, collar: "none" };
-          thumbnails.request(
-            `pet:${species}:${style.id}`,
-            () => s.petShot(pet),
-            done(`${species}:${style.id}`),
-          );
+      for (const kind of KINDS)
+        for (const coat of kind.coats) {
+          const slot = `${kind.id}:${coat.id}`;
+          thumbnails.request(`pet:${slot}`, () => s.petShot(newPet(kind.id, coat.id)), done(slot));
         }
     if (open === "body")
       for (const body of BODIES) {
@@ -188,12 +185,6 @@
     <div class="view" bind:this={stage}></div>
     <header>
       <h2>{page === "pets" ? "Your pets" : "Create your character"}</h2>
-      {#if usingModel && page !== "pets"}
-        <p class="note">
-          You're using your own Blender character in the room. Pick “Built-in” under Character in
-          Settings to use this one.
-        </p>
-      {/if}
     </header>
     <div class="turn">
       <button title="Turn left" aria-label="Turn left" onclick={() => studio?.spin(-0.6)}>‹</button>
@@ -202,6 +193,18 @@
         ›
       </button>
     </div>
+    {#if page === "face"}
+      <div class="moods" aria-label="Try an expression">
+        {#each EXPRESSIONS as e (e)}
+          <button
+            class:on={(expression ?? "neutral") === e}
+            onclick={() => (expression = e === "neutral" ? null : e)}
+          >
+            {e[0].toUpperCase() + e.slice(1)}
+          </button>
+        {/each}
+      </div>
+    {/if}
     <div class="poses">
       {#each POSES as p (p)}
         <button class:on={pose === p} onclick={() => (pose = p)}>
@@ -352,14 +355,6 @@
     font-size: 1.15rem;
     letter-spacing: 0.02em;
   }
-  .note {
-    margin: 0.5rem 0 0;
-    max-width: 26rem;
-    padding: 0.5rem 0.7rem;
-    border-radius: var(--radius-sm);
-    background: rgb(8 9 24 / 0.7);
-    font-size: 0.82rem;
-  }
   .turn,
   .poses {
     position: absolute;
@@ -388,6 +383,20 @@
     background: rgb(8 9 24 / 0.6);
     backdrop-filter: blur(6px);
   }
+  .moods {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: 14px;
+    background: rgb(8 9 24 / 0.6);
+    backdrop-filter: blur(6px);
+  }
+  .moods button,
   .poses button {
     border-radius: 999px;
     padding: 0.3rem 0.85rem;
@@ -395,6 +404,7 @@
     background: transparent;
     border-color: transparent;
   }
+  .moods button.on,
   .poses button.on {
     background: var(--hl, var(--accent));
     color: #fff;

@@ -1,10 +1,10 @@
 import { Vector3 } from "three";
 import { Avatar } from "../avatar/avatar";
+import type { Expression } from "../avatar/face";
 import type { AvatarLook } from "../avatar/look";
 import type { Activity } from "../avatar/pose";
 import { buildPet, type PetBody, type PetMood } from "../pets";
 import type { PetLook } from "../pets/look";
-import { disposeTree } from "../shapes";
 import { framing } from "./framing";
 import { CreatorPreview } from "./preview";
 import type { View } from "./sections";
@@ -58,7 +58,7 @@ export class Studio {
   }
 
   private dropPet() {
-    if (this.pet) disposeTree(this.pet.root);
+    this.pet?.dispose();
     this.pet = null;
   }
 
@@ -75,6 +75,11 @@ export class Studio {
     this.preview.spin(angle);
   }
 
+  /** Holds an expression on the character's face, or null to follow the pose. */
+  setExpression(expression: Expression | null) {
+    this.avatar?.setExpression(expression);
+  }
+
   setPose(pose: StudioPose) {
     this.pose = pose;
     this.since = 0;
@@ -89,16 +94,17 @@ export class Studio {
     return { object: avatar.root, target, distance, dispose: () => avatar.dispose() };
   }
 
-  /** A picture of a pet sitting nicely. */
-  petShot(look: PetLook): Shot {
+  /** A picture of a pet standing nicely. */
+  async petShot(look: PetLook): Promise<Shot> {
     const pet = buildPet(look);
-    pet.animate({ t: 0, dt: 1, mood: "idle" });
+    await pet.ready;
+    pet.animate({ t: 0, dt: 0.3, mood: "idle" });
     return {
       object: pet.root,
-      target: new Vector3(0, 0.17, 0),
-      distance: 1.25,
-      angle: 0.7,
-      dispose: () => disposeTree(pet.root),
+      target: new Vector3(0, 0.2, 0),
+      distance: 1.45,
+      angle: 0.6,
+      dispose: () => pet.dispose(),
     };
   }
 

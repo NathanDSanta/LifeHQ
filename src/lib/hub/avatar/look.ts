@@ -35,6 +35,8 @@ export interface AvatarLook {
   hips: number;
   waist: number;
   neck: number;
+  /** Female body only. */
+  bust: number;
   skin: string;
   hairColor: string;
   eyeColor: string;
@@ -54,6 +56,7 @@ export const SLIDERS = [
   "hips",
   "waist",
   "neck",
+  "bust",
 ] as const;
 export type Slider = (typeof SLIDERS)[number];
 export const COLOR_FIELDS = ["skin", "hairColor", "eyeColor", "lipColor"] as const;
@@ -106,6 +109,7 @@ export const DEFAULT_LOOK: AvatarLook = {
   hips: 0.5,
   waist: 0.5,
   neck: 0.5,
+  bust: 0.5,
   skin: "#f3cfb3",
   hairColor: "#6a452f",
   eyeColor: "#4a2f22",
