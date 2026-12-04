@@ -6,6 +6,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Built-in character you can dress in the hub's new **Wardrobe**: female or male, height, skin, 12 hair styles, hats, face shape, eyes, brows, nose, mouth, extras, glasses, tops, bottoms and shoes, each in any colour.
+- Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
+- Up to four pets: cats (7 coats), dogs (7 breeds), snakes, hamsters, bunnies, birds and turtles, with their own walks, naps and moods.
+- Blender characters can use `Sleep`, `Wave`, `Dance` and `Stretch` animations too.
+
+### Changed
+
+- The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
+- The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

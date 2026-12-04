@@ -9,6 +9,7 @@ The hub is the same app as a little game: an isometric room where each piece of 
 | Walk                       | Click the floor, or WASD / arrow keys                      | Left stick |
 | Use furniture              | Click it, or stand next to it and press **E** or **Enter** | **A**      |
 | Leave a console / stand up | **Esc**                                                    | **B**      |
+| Wave hello                 | Click your character                                       |            |
 | Zoom                       | Mouse wheel                                                |            |
 
 ## Who is in control
@@ -25,14 +26,15 @@ When the LifeHQ window loses focus, the character starts roaming **unless it is 
 
 Each room has one piece of furniture per feature. Click it and your character walks over and opens a console:
 
-| Furniture action               | Console commands                                                            |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| Diary                          | Type anything to add a time-stamped entry; `open` shows today in the editor |
-| Tasks                          | `add <text>`; type a task's number to complete it                           |
-| Notes                          | Type words to search; `open <n>` opens a result                             |
-| Music                          | `play`, `pause`, `next`, `prev`, `youtube`                                  |
-| Dashboard, Calendar, Settings  | `open` shows that page in normal mode                                       |
-| Seat (sofa, bench, chair, bed) | Your character sits down                                                    |
+| Furniture action              | Console commands                                                            |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| Diary                         | Type anything to add a time-stamped entry; `open` shows today in the editor |
+| Tasks                         | `add <text>`; type a task's number to complete it                           |
+| Notes                         | Type words to search; `open <n>` opens a result                             |
+| Music                         | `play`, `pause`, `next`, `prev`, `youtube`                                  |
+| Dashboard, Calendar, Settings | `open` shows that page in normal mode                                       |
+| Seat (sofa, bench, chair)     | Your character sits down                                                    |
+| Bed (a seat named "Bed")      | Your character lies down and sleeps                                         |
 
 Every console also knows `help`, `clear` and `exit`. Music furniture (speakers, jukebox, RGB tower) pulses while music plays.
 
@@ -41,4 +43,17 @@ Every console also knows `help`, `clear` and `exit`. Music furniture (speakers, 
 Pick a room and a skin from the menus at the top right, or in **Settings → 3D hub**.
 
 - **Rooms**: Starter room, Spaceship bridge, Mountain shelter (with a campfire), Gamer bedroom, plus any you [make in Blender](Blender).
-- **Skins** change the console colours, the character colour and the light: Neon, Cozy, Retro terminal, Sakura.
+- **Skins** change the console colours and the light: Neon, Cozy, Retro terminal, Sakura.
+
+## Your character and pets
+
+Click **Wardrobe** (top right) to dress your character. The camera zooms in while you change things, and every change shows straight away and is saved in your vault.
+
+- **Body**: female or male, height and skin tone.
+- **Hair**: short, buzz, spiky, curly, afro, mohawk, bob, long, ponytail, pigtails, bun or bald, in any colour, plus a hat (beanie, cap, headphones or cat ears).
+- **Face**: face shape, eyes and eye colour, eyebrows, nose, mouth, extras (blush, freckles, stubble, beard, mustache) and glasses.
+- **Outfit**: top (T-shirt, tank, long sleeve, hoodie, jacket, sweater or dress), bottom (pants, joggers, shorts or skirt) and shoes (sneakers, boots, sandals, slippers or barefoot), each in any colour.
+- **Pets**: up to four, each a cat, dog, snake, hamster, bunny, bird or turtle, with several styles each (cat coats like orange tabby, Siamese and calico; dog breeds like Shiba Inu, husky, corgi and pug; and more).
+- **Random** dresses your character in a surprise outfit.
+
+Your character breathes, blinks, looks around and sometimes stretches or waves while standing. It sits on chairs with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you, sit down when you stop, play when you dance, and curl up to nap when you sleep.
