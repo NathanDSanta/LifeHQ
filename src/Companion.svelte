@@ -5,6 +5,10 @@
   import { CompanionScene } from "./lib/hub/companion";
   import { createStore } from "./lib/app/backend";
   import { app } from "./lib/app/state.svelte";
+  import type { Settings } from "./lib/app/settings";
+  import { onSettingsChanged } from "./lib/app/settingsSync";
+  import { mapFor } from "./lib/hub/assets";
+  import { dressCharacter, dressPets } from "./lib/hub/dress";
   import { skinById } from "./lib/hub/skins";
 
   let container = $state<HTMLElement>();
@@ -12,13 +16,40 @@
   onMount(() => {
     document.body.classList.add("transparent");
     let scene: CompanionScene | null = null;
-    createStore()
-      .then((store) => app.init(store))
-      .then(
-        () => (scene = new CompanionScene(container!, skinById(app.settings.hubSkin).character)),
-      );
-    return () => scene?.dispose();
+    let stopListening = () => {};
+    const start = async () => {
+      await app.init(await createStore());
+      scene = new CompanionScene(container!);
+      await apply(scene, app.settings, null);
+      stopListening = await onSettingsChanged((next) => {
+        if (scene) apply(scene, next, app.settings);
+        app.settings = next;
+      });
+    };
+    start();
+    const onResize = () => scene?.resize();
+    window.addEventListener("resize", onResize);
+    return () => {
+      stopListening();
+      window.removeEventListener("resize", onResize);
+      scene?.dispose();
+    };
   });
+
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+  /** Rebuilds only what changed since `before` (everything when before is null). */
+  async function apply(scene: CompanionScene, s: Settings, before: Settings | null) {
+    const store = app.fileStore;
+    if (!before || before.hubMap !== s.hubMap) await scene.setRoom(mapFor(s.hubMap, store));
+    if (!before || before.hubCharacter !== s.hubCharacter || !same(before.avatar, s.avatar)) {
+      await dressCharacter(scene.crew, s, store);
+    }
+    if (!before || before.pet !== s.pet || !same(before.pets, s.pets)) {
+      await dressPets(scene.crew, s, store);
+    }
+    scene.stage.setTint(skinById(s.hubSkin).light);
+  }
 
   /** Drag the companion anywhere on the desktop. */
   function drag(event: PointerEvent) {

@@ -2,7 +2,7 @@ import type { AnimationClip, Group } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { FileStore } from "../fs/types";
 import { joinPath } from "../fs/path";
-import type { MapDef } from "./maps";
+import { BUILTIN_MAPS, type MapDef } from "./maps";
 
 /**
  * Your own Blender models live in the vault:
@@ -57,4 +57,10 @@ export function customMap(store: FileStore, name: string): MapDef {
     description: "Your own room from Blender.",
     build: async () => ({ root: (await loadModel(store, "maps", name)).scene }),
   };
+}
+
+/** The room for a saved map id: built-in, or "custom:<name>" from your vault. */
+export function mapFor(id: string, store: FileStore | null): MapDef {
+  if (id.startsWith("custom:") && store) return customMap(store, id.slice("custom:".length));
+  return BUILTIN_MAPS.find((m) => m.id === id) ?? BUILTIN_MAPS[0];
 }

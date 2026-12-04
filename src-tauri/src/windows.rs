@@ -27,7 +27,8 @@ pub fn show_main(app: &AppHandle) {
     }
 }
 
-/// A transparent, always-on-top window where the character and pets live on the desktop.
+/// A transparent, always-on-top window showing your whole room as a little diorama,
+/// with the character and pets living in it.
 /// Commands that create windows must be async: a sync one deadlocks on Windows.
 #[tauri::command]
 pub async fn companion_open(app: AppHandle) -> Result<(), String> {
@@ -37,7 +38,7 @@ pub async fn companion_open(app: AppHandle) -> Result<(), String> {
     let url = WebviewUrl::App("index.html?view=companion".into());
     let window = WebviewWindowBuilder::new(&app, COMPANION, url)
         .title("LifeHQ companion")
-        .inner_size(420.0, 320.0)
+        .inner_size(520.0, 460.0)
         .transparent(true)
         .decorations(false)
         .always_on_top(true)

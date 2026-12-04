@@ -1,5 +1,6 @@
 import type { FileStore } from "../fs/types";
 import { Vault } from "../vault/vault";
+import { announceSettings } from "./settingsSync";
 import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from "./settings";
 
 export type ViewId = "dashboard" | "diary" | "notes" | "tasks" | "music" | "settings";
@@ -24,6 +25,7 @@ class AppState {
   async updateSettings(patch: Partial<Settings>) {
     this.settings = { ...this.settings, ...patch };
     await this.store?.write(SETTINGS_PATH, JSON.stringify(this.settings, null, 2));
+    announceSettings(this.settings);
   }
 
   changed() {
