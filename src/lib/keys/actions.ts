@@ -12,7 +12,13 @@ import { insertStamp } from "../vault/daily";
 import { diaryDay } from "../vault/tasks";
 import { addDays } from "../dashboard/calendar";
 import { music } from "../music/player.svelte";
+import { openHubWindow } from "../hub/window/host.svelte";
 import { workspace } from "../workspace/workspace.svelte";
+
+/** Opens the hub in its own window; in a browser, where there are no windows, it fills the page. */
+async function openHub() {
+  if (!(await openHubWindow())) await app.updateSettings({ mode: "hub" });
+}
 
 /** Something you can bind to a key, a leader map or a Ctrl shortcut. */
 export interface Action {
@@ -113,7 +119,7 @@ export const ACTIONS: Action[] = [
   { id: "view.tasks", desc: "Tasks", run: () => app.go("tasks") },
   { id: "view.music", desc: "Music page", run: () => app.go("music") },
   { id: "view.settings", desc: "Settings", run: () => app.go("settings") },
-  { id: "view.hub", desc: "3D hub", run: () => app.updateSettings({ mode: "hub" }) },
+  { id: "view.hub", desc: "3D hub", run: openHub },
   { id: "profile.open", desc: "Profile", run: () => (ui.profileOpen = !ui.profileOpen) },
   { id: "flash.jump", desc: "Flash jump", run: startFlash("jump") },
   { id: "flash.blocks", desc: "Flash to a block", run: startFlash("blocks") },
