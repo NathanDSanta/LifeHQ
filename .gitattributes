@@ -1,0 +1,10 @@
+# Check out text files with LF line endings on every OS. Without this, Windows
+# runners convert to CRLF and Prettier's format check fails on every file.
+* text=auto eol=lf
+
+*.png binary
+*.webp binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.glb binary
