@@ -101,6 +101,6 @@
   kbd {
     flex: 0 0 7.5rem;
     font-family: var(--mono);
-    color: var(--warm);
+    color: var(--accent);
   }
 </style>

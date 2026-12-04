@@ -1,19 +1,18 @@
 /* Design tokens. Everything else uses these variables. */
 :root {
   color-scheme: dark;
-  --bg: #0e1124;
-  --panel: #161a33;
-  --panel-2: #1d2240;
-  --line: #2a3057;
-  --text: #e8e6f0;
-  --muted: #9aa0c3;
-  --accent: #8b7bff;
-  --accent-2: #4fd1c5;
-  --warm: #ffb347;
-  --danger: #ff6b81;
-  --radius: 14px;
-  --radius-sm: 8px;
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  /* Neutral surfaces and one accent, so the note stays the focus. */
+  --bg: #121316;
+  --panel: #18191d;
+  --panel-2: #212328;
+  --line: #2c2e34;
+  --text: #e4e4e8;
+  --muted: #8b8d96;
+  --accent: #a497ff;
+  --danger: #f2727f;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.4);
   /* Motion tokens from the design doc. */
   --instant: 80ms;
   --quick: 160ms;
@@ -25,13 +24,15 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f2ec;
+  --bg: #f5f5f3;
   --panel: #ffffff;
-  --panel-2: #f0eee8;
-  --line: #dedbd2;
-  --text: #1d1d2b;
-  --muted: #6b6b80;
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+  --panel-2: #ececea;
+  --line: #deded9;
+  --text: #1b1c20;
+  --muted: #696b73;
+  --accent: #6656e0;
+  --danger: #d6404f;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -109,7 +110,7 @@ select:focus {
 }
 
 a {
-  color: var(--accent-2);
+  color: var(--accent);
 }
 
 .card {

@@ -165,7 +165,7 @@
 
 {#if flash.mode}
   <div class="flash-prompt" aria-live="polite">
-    <span class="bolt">⚡</span>
+    <span class="bolt"><Icon name="bolt" size={14} /></span>
     {flash.mode === "search" ? "/" : flash.mode === "blocks" ? "Flash blocks" : "Flash"}
     <span class="pattern">{flash.pattern}</span>
     {#if !flash.showLabels}<span class="muted">(labels off, Ctrl+S)</span>{/if}
@@ -187,15 +187,13 @@
     transform: translateX(-50%);
     width: min(40rem, 92vw);
     background: var(--panel);
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    box-shadow:
-      var(--shadow),
-      0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     animation: pop var(--quick) ease-out;
   }
   .cmdline.normal {
-    border-color: var(--warm);
+    border-color: var(--muted);
   }
   @keyframes pop {
     from {
@@ -217,7 +215,7 @@
     font-weight: 600;
   }
   .badge {
-    color: var(--warm);
+    color: var(--muted);
     font-family: var(--mono);
   }
   .line {
@@ -244,7 +242,7 @@
     outline: none;
   }
   .normal input {
-    caret-color: var(--warm);
+    caret-color: var(--text);
   }
   .menu {
     list-style: none;
@@ -304,13 +302,17 @@
     padding: 0.45rem 0.9rem;
     border-radius: 999px;
     background: var(--panel);
-    border: 1px solid var(--accent-2);
+    border: 1px solid var(--line);
     box-shadow: var(--shadow);
     font-family: var(--mono);
     font-size: 0.9rem;
   }
+  .bolt {
+    display: inline-flex;
+    color: var(--accent);
+  }
   .pattern {
-    color: var(--accent-2);
+    color: var(--accent);
     min-width: 1ch;
   }
 </style>

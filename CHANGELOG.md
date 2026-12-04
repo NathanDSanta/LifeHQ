@@ -21,11 +21,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- One workspace instead of separate pages: a top bar (logo, search, 3D hub, settings, profile), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
+- One workspace instead of separate pages: a quiet top bar (logo, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
 - Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
 - Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
 - Calendar widget switches between month, week, work week and day.
 - Backlinks stay at the bottom of each note with a fixed height.
+- Calmer look: neutral surfaces with one accent colour, SVG icons, notes in rounded panes that use the full width, and simpler banners.
 - The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
 - The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
 

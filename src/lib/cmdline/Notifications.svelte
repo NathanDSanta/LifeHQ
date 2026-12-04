@@ -36,11 +36,11 @@
     padding: 0.5rem 0.8rem;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--accent-2);
+    border-left: 3px solid var(--accent);
     box-shadow: var(--shadow);
   }
   .message.warn {
-    border-left-color: var(--warm);
+    border-left-color: var(--muted);
   }
   .message.error {
     border-left-color: var(--danger);
