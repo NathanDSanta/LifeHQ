@@ -78,7 +78,7 @@ Pick a room and a skin from the menus at the top right, or in **Settings → 3D 
 Click **Character** (top right) to open the character creator. Your character stands on a podium in the middle: drag to turn around it, scroll to zoom, and try the **Idle**, **Walk**, **Wave**, **Dance** and **Stretch** poses. The camera moves to whatever you are editing, and every option is shown as a little picture of your character wearing it. Nothing is saved until you press **Done**; **Cancel** throws the changes away, and **Undo** steps back.
 
 - **Presets**: eight ready-made looks to start from.
-- **Body**: female or male, sliders for height, build and head size, and skin tone (plus a few fantasy tones).
+- **Body**: female or male, sliders for height, build and head size, proportion sliders for legs, arms, shoulders, waist, hips and neck, and skin tone (plus a few fantasy tones).
 - **Face**: 35 eye styles and eye colour, 26 eyebrows, 20 mouths and lip colour.
 - **Hair**: 34 hairstyles and 13 beards, in any colour.
 - **Outfit**: 44 tops, 33 bottoms and 24 pairs of shoes, many in several colours.

@@ -7,9 +7,11 @@ import {
   LIP_COLORS,
   OPTIONAL,
   SKIN_TONES,
+  SLIDERS,
   SLOTS,
   pick,
   type AvatarLook,
+  type Slider,
 } from "./look";
 
 /** How often an optional slot is filled in a random look. */
@@ -39,9 +41,7 @@ export function randomLook(kit: Catalog): AvatarLook {
   ) as AvatarLook["face"];
   return {
     body,
-    height: around(),
-    build: around(),
-    headSize: around(),
+    ...(Object.fromEntries(SLIDERS.map((s) => [s, around()])) as Record<Slider, number>),
     skin: pick(SKIN_TONES),
     hairColor: pick(HAIR_COLORS),
     eyeColor: pick(EYE_COLORS),

@@ -29,6 +29,12 @@ export interface AvatarLook {
   height: number;
   build: number;
   headSize: number;
+  legs: number;
+  arms: number;
+  shoulders: number;
+  hips: number;
+  waist: number;
+  neck: number;
   skin: string;
   hairColor: string;
   eyeColor: string;
@@ -38,7 +44,17 @@ export interface AvatarLook {
   face: Record<FacePart, string>;
 }
 
-export const SLIDERS = ["height", "build", "headSize"] as const;
+export const SLIDERS = [
+  "height",
+  "build",
+  "headSize",
+  "legs",
+  "arms",
+  "shoulders",
+  "hips",
+  "waist",
+  "neck",
+] as const;
 export type Slider = (typeof SLIDERS)[number];
 export const COLOR_FIELDS = ["skin", "hairColor", "eyeColor", "lipColor"] as const;
 export type ColorField = (typeof COLOR_FIELDS)[number];
@@ -84,6 +100,12 @@ export const DEFAULT_LOOK: AvatarLook = {
   height: 0.5,
   build: 0.5,
   headSize: 0.5,
+  legs: 0.5,
+  arms: 0.5,
+  shoulders: 0.5,
+  hips: 0.5,
+  waist: 0.5,
+  neck: 0.5,
   skin: "#f3cfb3",
   hairColor: "#6a452f",
   eyeColor: "#4a2f22",
