@@ -5,7 +5,7 @@
   import { BODIES, DEFAULT_LOOK, type AvatarLook } from "../avatar/look";
   import { randomLook } from "../avatar/random";
   import { PRESETS } from "../avatar/presets";
-  import { SPECIES, STYLES, type PetLook } from "../pets/look";
+  import { KINDS, newPet, type PetLook } from "../pets/look";
   import LookPanel from "./LookPanel.svelte";
   import PetPanel from "./PetPanel.svelte";
   import { SECTIONS, type View } from "./sections";
@@ -146,14 +146,10 @@
       for (const p of PRESETS)
         thumbnails.request(`preset:${p.name}`, () => s.avatarShot(p.look, "full"), done(p.name));
     if (open === "pets")
-      for (const species of SPECIES)
-        for (const style of STYLES[species]) {
-          const pet = { species, style: style.id, size: 0.5, collar: "none" };
-          thumbnails.request(
-            `pet:${species}:${style.id}`,
-            () => s.petShot(pet),
-            done(`${species}:${style.id}`),
-          );
+      for (const kind of KINDS)
+        for (const coat of kind.coats) {
+          const slot = `${kind.id}:${coat.id}`;
+          thumbnails.request(`pet:${slot}`, () => s.petShot(newPet(kind.id, coat.id)), done(slot));
         }
     if (open === "body")
       for (const body of BODIES) {
