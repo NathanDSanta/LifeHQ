@@ -13,12 +13,14 @@
   import WhichKey from "./lib/keys/WhichKey.svelte";
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
   import HubView from "./lib/hub/HubView.svelte";
+  import { noteIcons } from "./lib/sidebar/icons.svelte";
 
   let ready = $state(false);
 
   onMount(async () => {
     await app.init(await createStore());
     await noteIndex.reload();
+    await noteIcons.load();
     ready = true;
   });
 

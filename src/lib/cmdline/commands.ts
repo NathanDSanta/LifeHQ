@@ -7,6 +7,9 @@ import { joinPath, parentOf } from "../fs/path";
 import { hasAction, runAction } from "../keys/actions";
 import { normalizeToken, parseSequence } from "../keys/keyname";
 import { setField } from "../notes/banner";
+import { contactTemplate } from "../notes/contact";
+import { noteIcons } from "../sidebar/icons.svelte";
+import { NOTE_ICONS } from "../ui/icons/catalog";
 import { workspace } from "../workspace/workspace.svelte";
 import { findSpec, parseEx, type ExSpec } from "./ex";
 import { notify } from "./notify.svelte";
@@ -125,6 +128,28 @@ async function banner(args: string, bang: boolean) {
   app.changed();
 }
 
+/** :Contact Name opens that person's note in People/, creating it the first time. */
+async function contact(args: string) {
+  const name = args.trim();
+  if (!name || !app.vault) return notify.show("Give a name: :Contact Ana Ruiz", "warn");
+  const path = joinPath("People", `${name}.md`);
+  if (!(await app.fileStore?.exists(path))) {
+    await app.vault.save(path, contactTemplate(name));
+    await noteIndex.reload();
+  }
+  app.open(path);
+}
+
+/** :Icon heart gives the open note another sidebar icon; :Icon! puts the default back. */
+async function icon(args: string, bang: boolean) {
+  const path = workspace.activePath;
+  if (!path) return notify.show("Open a note first", "warn");
+  const name = args.trim().toLowerCase();
+  if (bang || !name) return noteIcons.set(path, null);
+  if (!(name in NOTE_ICONS)) return notify.show(`No icon called ${name}`, "warn");
+  await noteIcons.set(path, name);
+}
+
 async function day(args: string) {
   if (!args) return app.openDay(new Date());
   const offset = /^[+-]\d+$/.test(args) ? Number(args) : null;
@@ -188,6 +213,8 @@ export const COMMANDS: ExCommand[] = [
   { name: "Hub", desc: "Open the 3D hub", run: () => runAction("view.hub") },
   { name: "Profile", desc: "Your profile", run: () => runAction("profile.open") },
   { name: "Explore", desc: "Show the vault sidebar", run: () => runAction("sidebar.files") },
+  { name: "Contact", desc: "New contact or open one: :Contact Name", run: contact },
+  { name: "Icon", desc: "Sidebar icon for this note (Icon! resets)", run: icon },
   { name: "Banner", desc: "Set the banner image (Banner! removes it)", run: banner },
   { name: "Keys", desc: "Show every keymap", run: () => (ui.helpOpen = true) },
 ];

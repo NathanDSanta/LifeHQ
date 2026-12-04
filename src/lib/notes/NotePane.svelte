@@ -5,18 +5,25 @@
   import Backlinks from "./Backlinks.svelte";
   import Banner from "./Banner.svelte";
   import { wantsBanner } from "./banner";
+  import { isContact, readContact } from "./contact";
+  import ContactCard from "./ContactCard.svelte";
+  import ContactGallery from "./ContactGallery.svelte";
 
   let { path, focused }: { path: string; focused: boolean } = $props();
 
   const content = $derived(noteIndex.notes.find((n) => n.path === path)?.content ?? "");
-  const showBanner = $derived(wantsBanner(app.settings.banners, path, content));
+  const contact = $derived(isContact(content));
+  const photo = $derived(contact ? readContact(path, content).photo : null);
+  const showBanner = $derived(!contact && wantsBanner(app.settings.banners, path, content));
 </script>
 
 <div class="note-pane">
   <div class="scroll">
     <div class="page">
-      {#if showBanner}<Banner {path} {content} />{/if}
+      {#if contact}<ContactCard {path} {content} />
+      {:else if showBanner}<Banner {path} {content} />{/if}
       {#key path}<Editor {path} {focused} />{/key}
+      {#if contact}<ContactGallery {path} current={photo} />{/if}
     </div>
   </div>
   <Backlinks {path} />
@@ -35,6 +42,7 @@
     overflow: auto;
   }
   .page {
+    container-type: inline-size;
     /* Use the width, keeping comfortable side margins that grow with the pane. */
     padding: 0.5rem clamp(1rem, 5%, 4rem) 0;
   }

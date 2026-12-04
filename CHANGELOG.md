@@ -15,6 +15,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - A bust slider for the female body.
 - Winter and autumn clothes (jackets, Christmas sweaters, a Santa suit, hats, a snowman head, pumpkin heads) and a season filter in the creator.
 - Credits for every asset pack in the README.
+- Folder and note icons that say what they hold, and a picker to change them (right-click, or `:Icon`).
+- Contact notes (`:Contact Name`): name, birthday, Instagram, phone and a relationship dial next to their picture, stories underneath and a gallery of every picture at the bottom.
+- LifeHQ draws its own title bar with minimize, maximize and close buttons.
 - Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.
 - noice-style command line for `:` commands and note search (path and first lines shown).
 - flash.nvim style jumping (`s`, `S`, `/`).
@@ -23,10 +26,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Body proportion sliders in the character creator: leg and arm length, shoulder, waist and hip width, and neck length.
 - The character is remade from a real character kit: a rigged body with 34 hairstyles, 13 beards, 44 tops, 33 bottoms, 24 shoes, glasses, headwear, earrings and 81 face pictures (Decentraland avatar assets, Apache-2.0), and motion-captured animations (Quaternius, CC0).
 - Character creator (hub → **Character**): a turnable live preview on a podium with poses, options shown as pictures, presets, random, undo, and save or cancel. Female or male; sliders for height, build, head size, jaw, cheeks, eyes, nose and lips; face shapes, eye shapes, make-up, 17 hairstyles, facial hair, glasses, headwear, earrings, marks, tops, bottoms and shoes, each in any colour.
-- Pets get a size slider and a collar, picked in the creator with a live preview.
 - Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
-- Up to four pets: cats (7 coats), dogs (7 breeds), snakes, hamsters, bunnies, birds and turtles, with their own walks, naps and moods.
-- Blender characters can use `Sleep`, `Wave`, `Dance` and `Stretch` animations too.
 - The 3D hub opens in its own window, sharing the vault, settings and music with the app.
 - Furniture opens pop-ups where you choose what is shown: now playing on the speaker, a computer and papers on the desk, pictures on the board, clock and weather, consoles and app links.
 - A simple picture gallery (vault `Gallery` folder) with import; pin up to six pictures to the room's picture board.
@@ -40,12 +40,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The character walks at the speed its walk animation moves, so its feet no longer slide.
 - The desktop companion shows only the room, without the outside.
 - Shoes that showed bare feet or nothing are fixed.
-
-### Removed
-
-- Hub colour schemes (skins), and Blender-made rooms, characters and pets. Saved pets become the closest new animal.
-
-- One workspace instead of separate pages: a quiet top bar (logo, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
+- One workspace instead of separate pages: a single top bar (logo, the open tabs, diary, tasks, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar, and notes in tabs and splits.
 - Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
 - Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
 - Calendar widget switches between month, week, work week and day.
@@ -53,6 +48,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Calmer look: neutral surfaces with one accent colour, SVG icons, notes in rounded panes that use the full width, and simpler banners.
 - The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
 - The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
+
+### Removed
+
+- Hub colour schemes (skins), and Blender-made rooms, characters and pets. Saved pets become the closest new animal.
 
 ## [0.1.0] - 2026-12-03
 

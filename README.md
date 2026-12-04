@@ -41,6 +41,8 @@ The 3D hub is built from free, open asset packs. Thank you to their authors.
 
 Details and what was changed are in `public/character/CREDITS.md`, `public/rooms/CREDITS.md` and `public/pets/CREDITS.md`. The scripts that build these folders are in `tools/`.
 
+- Folder and note icons: [Lucide](https://lucide.dev), ISC licence.
+
 ## License
 
 MIT

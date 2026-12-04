@@ -6,7 +6,6 @@ import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 
 export type CalendarView = "month" | "week" | "workweek" | "day";
-export type SidebarTab = "files" | "types" | "music";
 
 /** Your local profile. Multiplayer rooms will use it later; for now it lives in settings. */
 export interface Profile {
@@ -36,7 +35,6 @@ export interface Settings {
   keymaps: KeymapOverrides;
   calendarView: CalendarView;
   sidebarOpen: boolean;
-  sidebarTab: SidebarTab;
   profile: Profile;
 }
 
@@ -58,7 +56,6 @@ export const DEFAULT_SETTINGS: Settings = {
   keymaps: { leader: {}, ctrl: {} },
   calendarView: "week",
   sidebarOpen: true,
-  sidebarTab: "files",
   profile: { id: "", name: "", color: "#8b7bff" },
 };
 
