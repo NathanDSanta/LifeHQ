@@ -6,6 +6,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- One workspace instead of separate pages: a top bar (logo, search, 3D hub, settings, profile), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
+- Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).
+- Tasks page is now read-only: overdue, today, upcoming and the rest, with `📅` due dates.
+- Calendar widget switches between month, week, work week and day.
+- Backlinks stay at the bottom of each note with a fixed height.
+
+### Added
+
+- Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.
+- noice-style command line for `:` commands and note search (path and first lines shown).
+- flash.nvim style jumping (`s`, `S`, `/`).
+- Banners on notes; diary banners show the date, week, entries and open tasks.
+- A local profile, ready for multiplayer rooms later.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

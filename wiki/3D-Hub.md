@@ -1,6 +1,6 @@
 # The 3D hub
 
-The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **Enter 3D hub** in the sidebar; click **Normal mode** (top right) to go back.
+The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **3D hub** in the top bar; click **Normal mode** (top right) to go back.
 
 ## Controls
 
