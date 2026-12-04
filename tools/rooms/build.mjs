@@ -31,7 +31,11 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 function source(pack, name) {
   const [root, ...rest] = pack.dir.split("/");
-  return join(root === "kaykit" ? args.kaykit : args.kenney, ...rest, `${name}.${pack.ext ?? "glb"}`);
+  return join(
+    root === "kaykit" ? args.kaykit : args.kenney,
+    ...rest,
+    `${name}.${pack.ext ?? "glb"}`,
+  );
 }
 
 async function convert(prefix, pack, name) {

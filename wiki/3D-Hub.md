@@ -28,16 +28,16 @@ When the LifeHQ window loses focus, the character starts roaming **unless it is 
 
 Click a piece of furniture and your character walks over and opens a pop-up. Furniture with more than one panel shows them as tabs. Click the sliders icon in the pop-up to **choose what it shows**; your choice is saved for that piece of furniture.
 
-| Furniture                 | Shows by default                                                             |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| Speaker                   | **Now playing**: the song, artist, play/pause, next, previous, YouTube Music |
-| Desk                      | **Computer** (diary, tasks, notes and music consoles) and **Papers**         |
-| Picture board             | **Pictures** from your gallery                                               |
-| Notes, Tasks              | A console for that feature                                                   |
-| Calendar                  | **Clock & weather**, and a link to the diary                                 |
-| Dashboard, Settings       | A link to that page in LifeHQ                                                |
-| Seat (sofa, bench, chair) | Your character sits down                                                     |
-| Bed (a seat named "Bed")  | Your character lies down and sleeps                                          |
+| Furniture           | Shows by default                                                             |
+| ------------------- | ---------------------------------------------------------------------------- |
+| Speaker             | **Now playing**: the song, artist, play/pause, next, previous, YouTube Music |
+| Desk                | **Computer** (diary, tasks, notes and music consoles) and **Papers**         |
+| Picture board       | **Pictures** from your gallery                                               |
+| Notes, Tasks        | A console for that feature                                                   |
+| Calendar            | **Clock & weather**, and a link to the diary                                 |
+| Dashboard, Settings | A link to that page in LifeHQ                                                |
+| Sofa                | Your character sits down                                                     |
+| Bed                 | Your character lies down and sleeps                                          |
 
 Panels you can pick: Now playing, Computer, Papers, Pictures, Tasks, Diary, Notes, Clock & weather and Open in LifeHQ.
 
@@ -62,32 +62,38 @@ Sitting on a seat shows a bar at the bottom with poses:
 
 ## The window, time of day and weather
 
-The Starter room and the Gamer bedroom have a window. The sky outside and the light in the room follow the time of day: sunrise, golden hour, dusk and a starry night with the moon.
+Every room has a window. The sky outside and the light in the room follow the time of day: sunrise, golden hour, dusk and a starry night with the moon.
 
 To follow your real weather too, open the **Calendar** and in **Clock & weather** search for your city or press **Use my location** (LifeHQ asks before sharing it, and only keeps a rounded position). Clouds, fog, rain, snow and storms then show in the window, and grey weather dims the room. Weather comes from [Open-Meteo](https://open-meteo.com) (no account needed) and refreshes every 15 minutes. **Forget** removes the place. Without a place, the hub guesses the daylight from your clock and time zone.
 
-## Rooms and skins
+## Rooms and furniture
 
-Pick a room and a skin from the menus at the top right, or in **Settings → 3D hub**.
+Click **Room** (top right) to decorate.
 
-- **Rooms**: Starter room, Spaceship bridge, Mountain shelter (with a campfire), Gamer bedroom, plus any you [make in Blender](Blender).
-- **Skins** change the console colours and the light: Neon, Cozy, Retro terminal, Sakura.
+- **Rooms**: Bedroom (in a garden), Cabin (in a snowy forest), Witch tower (the round top of a tower, above the clouds) and Space pod (drifting past a ringed planet). Each one is small and cozy, with a bit of the outside around it.
+- **Places**: every room keeps a place for a bed, sofa, desk, window, board, shelf, music, lamp, side table, plant and rug. Under each place, pick one of 4 to 7 pieces. Your picks are saved per room.
+
+What a piece does depends on its place: the desk opens the computer, the shelf your notes, the board your pictures, and so on, whichever piece stands there.
 
 ## Your character and pets
 
 Click **Character** (top right) to open the character creator. Your character stands on a podium in the middle: drag to turn around it, scroll to zoom, and try the **Idle**, **Walk**, **Wave**, **Dance** and **Stretch** poses. The camera moves to whatever you are editing, and every option is shown as a little picture of your character wearing it. Nothing is saved until you press **Done**; **Cancel** throws the changes away, and **Undo** steps back.
 
 - **Presets**: eight ready-made looks to start from.
-- **Body**: female or male, sliders for height, build and head size, proportion sliders for legs, arms, shoulders, waist, hips and neck, and skin tone (plus a few fantasy tones).
-- **Face**: 35 eye styles and eye colour, 26 eyebrows, 20 mouths and lip colour.
+- **Body**: female or male, sliders for height, build and head size, proportion sliders for legs, arms, shoulders, waist, hips and neck, a bust slider on the female body, and skin tone (plus a few fantasy tones).
+- **Face**: 35 eye styles and eye colour, 26 eyebrows, 20 mouths and lip colour. Try the nine expressions (happy, laugh, surprised, sad, angry, sleepy, wink, playful) with the buttons on the left of the preview.
 - **Hair**: 34 hairstyles and 13 beards, in any colour.
-- **Outfit**: 44 tops, 33 bottoms and 24 pairs of shoes, many in several colours.
-- **Extras**: glasses, headwear and earrings.
-- **Pets**: up to four, each a cat, dog, snake, hamster, bunny, bird or turtle, with several coats or breeds, a size slider and a collar colour. The preview shows the selected pet.
+- **Outfit**: 50 tops, 33 bottoms and 27 pairs of shoes, many in several colours. The **Spring**, **Summer**, **Autumn** and **Winter** buttons show only the clothes for that season.
+- **Extras**: glasses, headwear (including winter hats, a snowman head and pumpkin heads) and earrings.
+- **Pets**: up to four, from fifteen animals: a kitten, a fox and an owl, each in several coats, and a dog, bunny, panda, penguin, pig, chick, koala, parrot, tiger, cow, polar bear and monkey. Each has a size slider. The preview shows the selected pet.
 - **Random** makes a surprise look.
 
-Your character breathes, looks around and sometimes folds its arms or cheers while standing. It sits on chairs with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you, sit down when you stop, play when you dance, and curl up to nap when you sleep.
+Your character breathes, blinks, looks around and sometimes folds its arms or cheers while standing. Its face follows what it does: happy when it waves, laughing when it dances, sleepy in bed. It sits on sofas with its back to the backrest, sleeps on beds, and dances when music plays. Pets follow you (and run to catch up), sit down when you stop, play when you dance, and curl up to nap when you sleep.
 
-### Where the character comes from
+### Where it all comes from
 
-The character, clothes, hair and face pictures are the [Decentraland avatar assets](https://github.com/decentraland/avatar-assets) (Apache-2.0). The animations are from the [Quaternius Universal Animation Library](https://quaternius.com) (CC0). `tools/character/build.mjs` turns them into the small kit in `public/character`; see `tools/character/README.md`.
+- The character, clothes, hair and face pictures are the [Decentraland avatar assets](https://github.com/decentraland/avatar-assets) (Apache-2.0). The animations are from the [Quaternius Universal Animation Library](https://quaternius.com) (CC0). `tools/character/build.mjs` turns them into the small kit in `public/character`.
+- The furniture and scenery are from [KayKit Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0) by Kay Lousberg and several [Kenney](https://kenney.nl/assets) kits (all CC0).
+- The kitten, fox and owl are [Vuena's free low-poly animals](https://github.com/Vuena/free-low-poly-animals-cc0); the cube animals are [Kenney's Cube Pets](https://kenney.nl/assets/cube-pets) (all CC0).
+
+The full list is in the README's Credits section; `tools/rooms/README.md` and `tools/character/README.md` explain how the files are built.

@@ -8,7 +8,7 @@ export interface PoseInput {
   t: number;
   /** Seconds since the current activity started. */
   since: number;
-  /** Walk cycle phase in radians (unused by the kit character, kept for Blender models). */
+  /** Walk cycle phase in radians. */
   phase: number;
   /** 0..1, how loud the music is (for dancing). */
   beat?: number;

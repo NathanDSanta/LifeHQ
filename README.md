@@ -11,7 +11,7 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
   <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
 </p>
 
-<p align="center"><img src="website/img/hub-shelter.webp" width="720" alt="The 3D hub: a mountain shelter with a campfire"></p>
+<p align="center"><img src="website/img/hub-cabin.webp" width="720" alt="The 3D hub: a log cabin in a snowy forest"></p>
 
 ## What it does
 
@@ -19,11 +19,27 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
 - **Diary.** Press <kbd>Ctrl</kbd>+<kbd>T</kbd> as you start writing to stamp the time.
 - **Links and folder indexes.** `[[Link]]` notes together; switch on _Index_ for any folder to give it an `Index.md` hub.
 - **Dashboard.** Resizable widgets on a grid whose rows and columns you choose.
-- **3D hub.** An isometric room with your character. Walk to the desk to write, to the speaker to play music, to the sofa to sit.
+- **3D hub.** A cozy isometric room with your character and pets. Walk to the desk to write, to the speaker to play music, to the sofa to sit. Four rooms to decorate piece by piece.
 - **Desktop companion.** Your character and pet can live on your desktop.
 - **Music.** Local files and YouTube Music (your own account, so Premium works).
 
 Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows.
+
+## Credits
+
+The 3D hub is built from free, open asset packs. Thank you to their authors.
+
+| What                                                                                                 | From                                                                                                                                     | Author                  | Licence    |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
+| Character bodies, clothes, hair, accessories, face pictures, and the Christmas and Halloween clothes | [Decentraland avatar assets](https://github.com/decentraland/avatar-assets) (`base-avatars`, `xmas_2019`, `xmas_2020`, `halloween_2019`) | Metaverse Holdings Ltd. | Apache-2.0 |
+| Character animations                                                                                 | [Universal Animation Library](https://quaternius.com) 1 and 2                                                                            | Quaternius              | CC0        |
+| Furniture                                                                                            | [KayKit Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0)                                                 | Kay Lousberg            | CC0        |
+| Furniture and scenery                                                                                | [Kenney](https://kenney.nl/assets) Furniture, Nature, Holiday, Space Station, Space, Survival, Fantasy Town and Graveyard kits           | Kenney                  | CC0        |
+| Pets: kitten, fox and owl                                                                            | [Free Low-Poly Animals](https://github.com/Vuena/free-low-poly-animals-cc0)                                                              | Vuena                   | CC0        |
+| Pets: cube animals                                                                                   | [Kenney Cube Pets](https://kenney.nl/assets/cube-pets)                                                                                   | Kenney                  | CC0        |
+| Weather                                                                                              | [Open-Meteo](https://open-meteo.com)                                                                                                     | Open-Meteo              | CC BY 4.0  |
+
+Details and what was changed are in `public/character/CREDITS.md`, `public/rooms/CREDITS.md` and `public/pets/CREDITS.md`. The scripts that build these folders are in `tools/`.
 
 ## License
 

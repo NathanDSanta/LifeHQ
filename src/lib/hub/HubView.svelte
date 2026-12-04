@@ -92,7 +92,7 @@
     app.updateSettings({ room });
   }
 
-  // Dress the character and pets from settings (built-in looks or Blender models).
+  // Dress the character and pets from settings.
   let dressedAs = "";
   $effect(() => {
     const key = JSON.stringify(app.settings.avatar);

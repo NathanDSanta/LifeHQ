@@ -150,7 +150,7 @@
         Your life's headquarters: a diary, notes, tasks and music in plain Markdown files, with a
         widget dashboard and a cozy isometric 3D hub.
       </p>
-      <img src="img/hub-shelter.webp" alt="" style="margin: 6mm 0" />
+      <img src="img/hub-cabin.webp" alt="" style="margin: 6mm 0" />
       <div class="two">
         <div>
           <h3>Install</h3>
@@ -241,7 +241,7 @@
     <section class="page">
       <h2>The 3D hub: the same app, as a little game</h2>
       <div class="shots">
-        <img src="img/hub-spaceship.webp" alt="" />
+        <img src="img/hub-pod.webp" alt="" />
         <img src="img/hub-bedroom.webp" alt="" />
       </div>
       <div class="two">
@@ -306,10 +306,10 @@
             </tr>
           </table>
           <p>Every console knows <code>help</code>, <code>clear</code>, <code>exit</code>.</p>
-          <h3>Rooms and skins</h3>
+          <h3>Rooms</h3>
           <p>
-            Starter room, Spaceship bridge, Mountain shelter and Gamer bedroom; skins Neon, Cozy,
-            Retro terminal and Sakura. Pick them at the top right of the hub.
+            Bedroom, Cabin, Witch tower and Space pod. The <b>Room</b> button at the top right of
+            the hub picks the room and its furniture.
           </p>
           <h3>Desktop companion</h3>
           <p>
@@ -325,42 +325,33 @@
       </div>
     </section>
 
-    <!-- Page 4: Blender and the project -->
+    <!-- Page 4: decorating and the project -->
     <section class="page">
-      <h2>Your own rooms, characters and pets</h2>
+      <h2>Make it yours</h2>
       <div class="two">
         <div>
-          <h3>1 · Model it in Blender</h3>
+          <h3>1 · Decorate the room</h3>
           <ul>
-            <li>1 unit = 1 metre. Floor centred on the origin.</li>
-            <li>Visible walls along <b>−X</b> and <b>+Y</b>.</li>
-            <li>Characters face <b>−Y</b> (towards you in Front view), feet at the origin.</li>
+            <li><b>Room</b> (top right of the hub) opens the room panel.</li>
+            <li>Pick a room: Bedroom, Cabin, Witch tower or Space pod.</li>
             <li>
-              Optional animations named <code>Idle</code>, <code>Walk</code>, <code>Sit</code>.
+              Every room has eleven places: bed, sofa, desk, window, board, shelf, music, lamp, side
+              table, plant and rug. Pick one of several pieces for each.
             </li>
           </ul>
-          <h3>2 · Tag the furniture</h3>
+          <h3>2 · Create your character</h3>
           <p>
-            Object Properties → Custom Properties → New: name <code>lifehq</code>, type String,
-            value one of:
+            <b>Character</b> opens the creator: body and face sliders, hair, clothes with a season
+            filter (spring, summer, autumn, winter) and extras. Try expressions on the Face page.
+          </p>
+          <h3>3 · Pick your pets</h3>
+          <p>
+            Up to four pets from fifteen animals: kitten, fox and owl in several coats, and a dozen
+            cube animals. They follow you, sit, play and nap.
           </p>
           <p>
-            <code>diary</code> <code>notes</code> <code>tasks</code> <code>music</code>
-            <code>dashboard</code> <code>calendar</code> <code>settings</code> <code>seat</code>
-            <code>floor</code> <code>solid</code>
-          </p>
-          <p>
-            Group several parts by parenting them to an <b>Empty</b> and tagging the Empty. Add
-            <code>lifehq_label</code> to name it. Shortcut: name an object <code>LHQ_music</code>.
-          </p>
-          <h3>3 · Export and import</h3>
-          <p>
-            File → Export → glTF 2.0, format <b>.glb</b>, tick <b>Include → Custom Properties</b>.
-            In LifeHQ: <b>Settings → 3D hub → Import room</b> (or character, pet).
-          </p>
-          <p>
-            Start from <code>examples/blender/make_example_room.py</code>: run it in Blender's
-            Scripting tab.
+            All models come from free, open asset packs. The README lists every one with its author
+            and licence.
           </p>
         </div>
         <div>

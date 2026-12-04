@@ -8,6 +8,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Four small, cozy rooms for the 3D hub: Bedroom, Cabin, Witch tower and Space pod, each with a bit of the outside around it (garden, snowy forest, clouds, space).
+- Every room has eleven places (bed, sofa, desk, window, board, shelf, music, lamp, side table, plant, rug) with 4 to 7 pieces to pick for each, from the hub's **Room** button.
+- Pets are remade as animated models: a kitten, fox and owl in several coats, and twelve cube animals. They walk, run to catch up, sit, sleep and play.
+- Facial expressions (happy, laugh, surprised, sad, angry, sleepy, wink, playful) that follow what the character does, and blinking. Try them on the creator's Face page.
+- A bust slider for the female body.
+- Winter and autumn clothes (jackets, Christmas sweaters, a Santa suit, hats, a snowman head, pumpkin heads) and a season filter in the creator.
+- Credits for every asset pack in the README.
 - Leader key with a which-key style cheatsheet, keymaps after your Neovim config, remappable in settings or with `:map`.
 - noice-style command line for `:` commands and note search (path and first lines shown).
 - flash.nvim style jumping (`s`, `S`, `/`).
@@ -27,6 +34,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The room has a window; the sky and the lighting follow the time of day and the weather for your city or shared location.
 
 ### Changed
+
+- Softer hub lighting: gentler sun, brighter fill light and blurred shadows.
+- Sitting and lying look relaxed (bent knee, hand on the belly, breathing) instead of a stiff frame.
+- The character walks at the speed its walk animation moves, so its feet no longer slide.
+- The desktop companion shows only the room, without the outside.
+- Shoes that showed bare feet or nothing are fixed.
+
+### Removed
+
+- Hub colour schemes (skins), and Blender-made rooms, characters and pets. Saved pets become the closest new animal.
 
 - One workspace instead of separate pages: a quiet top bar (logo, 3D hub, settings, profile; search lives on its shortcut), a vault sidebar with Vault, Types and Music tabs, and notes in tabs and splits.
 - Notes render while you write, like Obsidian, with Vim keys (can be turned off for Ctrl shortcuts).

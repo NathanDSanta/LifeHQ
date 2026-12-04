@@ -26,7 +26,6 @@
   }: {
     look: AvatarLook;
     pets: PetLook[];
-    /** True when a Blender character replaces the built-in one. */
     onSave: (look: AvatarLook, pets: PetLook[]) => void;
     onClose: () => void;
   } = $props();
