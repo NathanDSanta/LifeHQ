@@ -42,6 +42,6 @@ cargo test --workspace      # Rust tests
 ## Branches and releases
 
 - Work happens on `develop` through pull requests. CI runs format, type and unit checks (fast, no full build).
-- `main` only gets working code. A pull request from `develop` to `main` is a release: the Release workflow runs every test on Linux and Windows, builds installers and publishes `vX.Y.Z` on the Releases page.
+- `main` only gets working code. A pull request from `develop` to `main` is a release: the Release workflow runs every test on Linux and Windows, builds installers and publishes `vX.Y.Z` on the Releases page. It then sends screenshots, links and the PDF guide to Telegram. To send that announcement again for a version that is already released, put `[announce]` in the merge commit's message.
 - Versions follow [Semantic Versioning](https://semver.org); commits follow [Conventional Commits](https://www.conventionalcommits.org); changes are listed in `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com)).
 - The website lives in `website/` and is published to the `gh-pages` branch by a workflow. These guides live in `wiki/` and are copied to the GitHub wiki by a workflow.
