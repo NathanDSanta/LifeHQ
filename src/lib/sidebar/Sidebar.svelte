@@ -59,15 +59,16 @@
     flex: 0 0 16rem;
     display: flex;
     flex-direction: column;
-    background: var(--panel);
-    border-right: 1px solid var(--line);
+    background: var(--bg);
     min-height: 0;
   }
   .tabs {
     display: flex;
     gap: 0.2rem;
-    padding: 0.4rem;
-    border-bottom: 1px solid var(--line);
+    margin: 0 0.4rem 0.2rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: var(--panel);
   }
   .tabs button {
     flex: 1;
@@ -75,9 +76,12 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    padding: 0.35rem 0.2rem;
+    padding: 0.3rem 0.2rem;
     font-size: 0.8rem;
     color: var(--muted);
+    border: none;
+    border-radius: 999px;
+    background: transparent;
   }
   .tabs button.active {
     color: var(--text);

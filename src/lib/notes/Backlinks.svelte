@@ -45,7 +45,6 @@
     display: flex;
     flex-direction: column;
     border-top: 1px solid var(--line);
-    background: var(--panel);
   }
   .head {
     display: flex;

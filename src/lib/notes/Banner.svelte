@@ -34,136 +34,115 @@
   }
 </script>
 
-<header
-  class="banner"
-  class:daily={info.day}
-  style:--hue={info.hue}
-  style:background-image={imageUrl ? `url("${imageUrl}")` : null}
->
-  <div class="shade"></div>
+<header class="banner">
+  {#if imageUrl}<div class="cover" style:background-image={`url("${imageUrl}")`}></div>{/if}
   {#if info.day}
-    <div class="day">
+    <div class="row">
       <div class="big">{info.day.dayNumber}</div>
       <div class="when">
-        <div class="weekday">{info.day.weekday}</div>
+        <h1>{info.day.weekday}</h1>
         <div class="muted">{info.day.monthYear}</div>
       </div>
-      <div class="stats">
-        <span>Week {info.day.week}</span>
-        <span>Day {info.day.dayOfYear}</span>
-        <span>{entries} {entries === 1 ? "entry" : "entries"}</span>
-        <span>{openTasks} open {openTasks === 1 ? "task" : "tasks"}</span>
-      </div>
       <nav>
-        <button class="ghost" onclick={() => goDay(-1)} title="Previous day (<leader>dp)">
-          <Icon name="prev" size={16} />
+        <button class="ghost round" onclick={() => goDay(-1)} title="Previous day (<leader>dp)">
+          <Icon name="prev" size={14} />
         </button>
         {#if !info.day.isToday}
-          <button class="ghost" onclick={() => app.openDay(new Date())}>Today</button>
+          <button class="ghost today" onclick={() => app.openDay(new Date())}>Today</button>
         {/if}
-        <button class="ghost" onclick={() => goDay(1)} title="Next day (<leader>dn)">
-          <Icon name="next" size={16} />
+        <button class="ghost round" onclick={() => goDay(1)} title="Next day (<leader>dn)">
+          <Icon name="next" size={14} />
         </button>
       </nav>
     </div>
-  {:else}
-    <div class="note">
-      {#if info.crumbs.length}<div class="crumbs">{info.crumbs.join(" / ")}</div>{/if}
-      <h1>
-        {#if info.icon}<span class="icon">{info.icon}</span>{/if}
-        {info.title}
-      </h1>
-      <div class="chips">
-        {#if info.type}<span class="chip">{info.type}</span>{/if}
-        {#if openTasks}<span class="chip">{openTasks} open tasks</span>{/if}
-      </div>
+    <div class="meta">
+      <span>Week {info.day.week}</span>
+      <span>Day {info.day.dayOfYear}</span>
+      <span>{entries} {entries === 1 ? "entry" : "entries"}</span>
+      <span>{openTasks} open {openTasks === 1 ? "task" : "tasks"}</span>
     </div>
+  {:else}
+    {#if info.crumbs.length}<div class="meta">{info.crumbs.join(" / ")}</div>{/if}
+    <h1>
+      {#if info.icon}<span class="emoji">{info.icon}</span>
+      {:else if info.typeIcon}<span class="type"><Icon name={info.typeIcon} size={22} /></span>{/if}
+      {info.title}
+    </h1>
+    {#if info.type || openTasks}
+      <div class="meta">
+        {#if info.type}<span>{info.type}</span>{/if}
+        {#if openTasks}<span>{openTasks} open {openTasks === 1 ? "task" : "tasks"}</span>{/if}
+      </div>
+    {/if}
   {/if}
 </header>
 
 <style>
   .banner {
-    position: relative;
-    min-height: 8.5rem;
-    margin: 0 0 1rem;
+    padding: 1rem 0 0.9rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .cover {
+    height: 9rem;
+    margin-bottom: 1rem;
     border-radius: var(--radius);
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    background:
-      radial-gradient(circle at 15% 20%, hsl(var(--hue) 70% 60% / 0.55), transparent 55%),
-      radial-gradient(circle at 85% 0%, hsl(calc(var(--hue) + 60) 70% 55% / 0.45), transparent 60%),
-      linear-gradient(135deg, var(--panel-2), var(--panel));
     background-size: cover;
     background-position: center;
   }
-  .shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--bg) 85%, transparent),
-      transparent 70%
-    );
-  }
-  .day,
-  .note {
-    position: relative;
-    width: 100%;
-    padding: 1rem 1.25rem;
-  }
-  .day {
+  .row {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 0.9rem;
   }
   .big {
-    font-size: 3.4rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--text);
-  }
-  .weekday {
-    font-size: 1.35rem;
+    font-size: 3rem;
     font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
   }
-  .stats {
+  .when {
+    flex: 1;
+  }
+  h1 {
     display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-    margin-left: auto;
-  }
-  .stats span,
-  .chip {
-    font-size: 0.78rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--panel) 75%, transparent);
-    border: 1px solid var(--line);
-  }
-  nav {
-    display: flex;
-    gap: 0.2rem;
-  }
-  nav button {
-    display: inline-flex;
     align-items: center;
-    background: color-mix(in srgb, var(--panel) 70%, transparent);
+    gap: 0.5rem;
+    margin: 0.1rem 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
-  .crumbs {
+  .type {
+    display: inline-flex;
+    color: var(--accent);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    margin-top: 0.35rem;
     font-size: 0.8rem;
     color: var(--muted);
   }
-  h1 {
-    margin: 0.15rem 0 0.4rem;
-    font-size: 1.8rem;
-  }
-  .icon {
-    margin-right: 0.3rem;
-  }
-  .chips {
+  nav {
     display: flex;
-    gap: 0.4rem;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .round {
+    display: inline-flex;
+    padding: 0.45rem;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .round:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .today {
+    font-size: 0.8rem;
+    border-radius: 999px;
   }
 </style>

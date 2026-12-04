@@ -79,5 +79,6 @@
   main {
     flex: 1;
     min-width: 0;
+    padding: 0 0.5rem 0.5rem 0;
   }
 </style>

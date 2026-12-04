@@ -96,7 +96,7 @@
     background: var(--panel-2);
   }
   .file.hub {
-    color: var(--accent-2);
+    color: var(--accent);
   }
   .index {
     opacity: 0.35;
@@ -107,6 +107,6 @@
     opacity: 1;
   }
   .index.on {
-    color: var(--accent-2);
+    color: var(--accent);
   }
 </style>

@@ -87,18 +87,14 @@
     min-width: 0;
     min-height: 0;
     height: 100%;
-    background: var(--bg);
-    border: 1px solid transparent;
-  }
-  .pane.focused {
-    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--panel);
+    border-radius: var(--radius);
+    overflow: hidden;
   }
   .tabs {
     display: flex;
-    gap: 2px;
-    padding: 0.3rem 0.4rem 0;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
+    gap: 0.2rem;
+    padding: 0.4rem 0.5rem 0.2rem;
     overflow-x: auto;
     flex: 0 0 auto;
     scrollbar-width: none;
@@ -106,17 +102,16 @@
   .tab {
     display: flex;
     align-items: center;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-radius: 999px;
     color: var(--muted);
     max-width: 14rem;
   }
   .tab.active {
-    background: var(--bg);
+    background: var(--panel-2);
     color: var(--text);
-    box-shadow: inset 0 2px 0 var(--accent);
   }
   .pane:not(.focused) .tab.active {
-    box-shadow: inset 0 2px 0 var(--line);
+    background: transparent;
   }
   .name {
     display: flex;
@@ -125,7 +120,8 @@
     padding: 0.35rem 0.3rem 0.35rem 0.6rem;
     min-width: 0;
     font-size: 0.85rem;
-    border-radius: 0;
+    border: none;
+    background: transparent;
   }
   .name span {
     overflow: hidden;

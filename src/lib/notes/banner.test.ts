@@ -13,7 +13,8 @@ describe("banners", () => {
     expect(info).toMatchObject({
       title: "Ana Ruiz",
       type: "person",
-      icon: "👤",
+      icon: "",
+      typeIcon: "person",
       image: "https://x/y.jpg",
       crumbs: ["People"],
     });

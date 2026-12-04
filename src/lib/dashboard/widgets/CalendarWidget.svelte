@@ -91,7 +91,7 @@
         >
           <span class="num">{day.getDate()}</span>
           {#each dayEvents(day).slice(0, 2) as e, i (i)}
-            <span class="pill" class:task={!e.time}>{e.time ? `${e.time} ` : "☐ "}{e.text}</span>
+            <span class="pill" class:task={!e.time}>{e.time ? `${e.time} ` : ""}{e.text}</span>
           {/each}
           {#if dayEvents(day).length > 2}<span class="more muted">
               +{dayEvents(day).length - 2}
@@ -117,7 +117,7 @@
         <div class="allday">
           {#each allDay(day) as e, i (i)}
             <button class="ghost pill task" class:done={e.done} onclick={() => app.open(e.path)}>
-              ☐ {e.text}
+              {e.text}
             </button>
           {/each}
         </div>
@@ -232,7 +232,8 @@
     text-align: left;
   }
   .pill.task {
-    background: color-mix(in srgb, var(--warm) 22%, transparent);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .pill.done {
     text-decoration: line-through;

@@ -319,8 +319,8 @@
   }
   .ghost-box {
     z-index: 2;
-    border: 2px solid var(--accent-2);
-    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    border: 2px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
     border-radius: var(--radius);
     pointer-events: none;
   }
