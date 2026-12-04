@@ -60,7 +60,7 @@ A contact is a note in `People/` with `type: person`. Run `:Contact Ana Ruiz` to
 
 - **Name, Birthday, Instagram and Phone** on the right. Click a value to change it; Enter saves.
 - **Relationship**: a ring with a number from 0 to 10. Drag it up or down (or scroll, or use the arrow keys) to change it.
-- **A picture** on the left, sized for square and vertical photos (like Instagram's). Click it to upload one, drop an image on it, or click it and paste. The arrow next to their Instagram handle opens their profile.
+- **A picture** on the left, sized for square and vertical photos (like Instagram's). Click it to upload one, drop an image on it, or copy a picture and press Ctrl+V while the contact is open. The arrow next to their Instagram handle opens their profile.
 
 Under the book icon you write your stories with that person, one `##` heading each. At the bottom, the **Gallery** keeps every picture you've uploaded, newest first; click one to see it big or to use it as their picture again. Pictures are saved in `Attachments/People/<name>/` in your vault.
 

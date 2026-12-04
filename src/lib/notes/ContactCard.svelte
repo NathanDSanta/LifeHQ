@@ -1,5 +1,6 @@
 <script lang="ts">
   import { noteTitle, parentOf } from "../fs/path";
+  import { workspace } from "../workspace/workspace.svelte";
   import Icon from "../ui/Icon.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { CONTACT_FIELDS, instagramUrl, readContact } from "./contact";
@@ -45,6 +46,15 @@
     if (file) void addPhoto(path, file);
   }
 
+  /** Ctrl+V with a picture copied, anywhere in this note except a text field, sets their photo. */
+  function paste(event: ClipboardEvent) {
+    if (workspace.activePath !== path || event.target instanceof HTMLInputElement) return;
+    const files = event.clipboardData?.files;
+    if (![...(files ?? [])].some((f) => f.type.startsWith("image/"))) return;
+    event.preventDefault();
+    take(files);
+  }
+
   function drop(event: DragEvent) {
     event.preventDefault();
     dropping = false;
@@ -59,6 +69,8 @@
   }
 </script>
 
+<svelte:window onpaste={paste} />
+
 <header class="contact">
   {#if crumbs}<div class="crumbs">{crumbs}</div>{/if}
   <h1>{contact.name}</h1>
@@ -67,12 +79,11 @@
       class="photo"
       class:dropping
       style:background-image={photoUrl ? `url("${photoUrl}")` : null}
-      title="Click, drop or paste a picture"
+      title="Click to upload, drop a picture here, or paste one (Ctrl+V)"
       onclick={() => picker?.click()}
       ondragover={(e) => (e.preventDefault(), (dropping = true))}
       ondragleave={() => (dropping = false)}
       ondrop={drop}
-      onpaste={(e) => take(e.clipboardData?.files)}
     >
       {#if !photoUrl}
         <Icon name="person" size={40} />
