@@ -1,6 +1,7 @@
 import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
 import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
 import { normalizePanels, type PanelChoice } from "../hub/popups/panels";
+import { normalizeRoom, type RoomChoice } from "../hub/rooms";
 import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 
@@ -19,12 +20,8 @@ export interface Settings {
   theme: "dark" | "light";
   mode: "normal" | "hub";
   musicFolder: string;
-  hubMap: string;
-  hubSkin: string;
-  /** "builtin" for the character you dress in the hub, or the name of a Blender model. */
-  hubCharacter: string;
-  /** "builtin" for the pets below, or the name of a Blender model for the first pet. */
-  pet: string;
+  /** The hub room: its theme and the furniture picked for each place. */
+  room: RoomChoice;
   avatar: AvatarLook;
   pets: PetLook[];
   /** What each piece of furniture shows when you use it. */
@@ -49,10 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "dark",
   mode: "normal",
   musicFolder: "",
-  hubMap: "simple",
-  hubSkin: "neon",
-  hubCharacter: "builtin",
-  pet: "builtin",
+  room: { theme: "bedroom", picks: {} },
   avatar: DEFAULT_LOOK,
   pets: DEFAULT_PETS,
   hubPanels: {},
@@ -67,9 +61,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarTab: "files",
   profile: { id: "", name: "", color: "#8b7bff" },
 };
-
-/** Names used before v0.2 for the built-in character and pet. */
-const LEGACY_BUILTIN = ["capsule", "blob"];
 
 /** Reads saved settings, filling anything missing or broken with defaults. */
 export function parseSettings(json: string | null): Settings {
@@ -89,8 +80,7 @@ export function parseSettings(json: string | null): Settings {
       ? saved.boardPictures.filter((p: unknown) => typeof p === "string")
       : [];
     merged.place = normalizePlace(saved.place);
-    if (LEGACY_BUILTIN.includes(merged.hubCharacter)) merged.hubCharacter = "builtin";
-    if (LEGACY_BUILTIN.includes(merged.pet)) merged.pet = "builtin";
+    merged.room = normalizeRoom(saved.room);
     return withProfileId(merged);
   } catch {
     return withProfileId({ ...DEFAULT_SETTINGS });

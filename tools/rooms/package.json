@@ -1,0 +1,15 @@
+{
+  "name": "lifehq-room-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds public/rooms from open furniture packs. Run once; the output is committed.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "sharp": "^0.35.6"
+  }
+}

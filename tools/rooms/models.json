@@ -1,0 +1,93 @@
+{
+  "kk": {
+    "pack": "KayKit Furniture Bits",
+    "dir": "kaykit",
+    "ext": "gltf",
+    "models": [
+      "armchair", "armchair_pillows", "bed_double_A", "bed_single_A", "bed_single_B", "book_set",
+      "cabinet_medium_decorated", "cabinet_small", "cabinet_small_decorated", "cactus_medium_A",
+      "cactus_small_A", "chair_A", "chair_B", "chair_C", "chair_stool", "couch", "couch_pillows",
+      "lamp_standing", "lamp_table", "pictureframe_large_B", "pictureframe_medium",
+      "pictureframe_small_A", "pillow_A", "pillow_B", "rug_oval_A", "rug_oval_B", "rug_rectangle_A",
+      "rug_rectangle_stripes_A", "rug_rectangle_stripes_B", "shelf_A_big", "shelf_B_large_decorated",
+      "shelf_B_small_decorated", "table_low", "table_medium", "table_medium_long", "table_small"
+    ]
+  },
+  "kf": {
+    "pack": "Kenney Furniture Kit",
+    "dir": "kenney/furniture",
+    "models": [
+      "desk", "deskCorner", "chairDesk", "computerScreen", "computerKeyboard", "computerMouse",
+      "laptop", "bookcaseOpen", "bookcaseClosedWide", "bookcaseOpenLow", "books", "radio", "speaker",
+      "speakerSmall", "televisionVintage", "lampRoundFloor", "lampSquareFloor", "lampRoundTable",
+      "pottedPlant", "plantSmall1", "plantSmall2", "plantSmall3", "rugRound", "rugRectangle",
+      "rugSquare", "loungeSofa", "loungeDesignSofa", "loungeChairRelax", "bedSingle", "bedDouble",
+      "sideTable", "sideTableDrawers", "cabinetBedDrawerTable", "benchCushion", "tableCoffee",
+      "bear", "cardboardBoxOpen", "trashcan", "coatRackStanding"
+    ]
+  },
+  "kn": {
+    "pack": "Kenney Nature Kit",
+    "dir": "kenney/nature",
+    "models": [
+      "tree_pineRoundA", "tree_pineRoundC", "tree_pineSmallA", "tree_oak", "tree_default",
+      "tree_fat", "tree_oak_fall", "tree_default_fall", "tree_detailed", "rock_largeA",
+      "rock_smallA", "stone_largeA", "stone_smallB", "stone_tallA", "flower_purpleA", "flower_redA",
+      "flower_yellowA", "grass", "grass_large", "plant_bush", "plant_bushLarge", "mushroom_red",
+      "mushroom_redGroup", "mushroom_tanGroup", "stump_round", "log", "log_stack", "fence_simple",
+      "campfire_logs", "campfire_stones", "pot_large", "path_stone", "crop_pumpkin", "sign"
+    ]
+  },
+  "kh": {
+    "pack": "Kenney Holiday Kit",
+    "dir": "kenney/holiday",
+    "models": [
+      "tree-decorated", "tree-snow-a", "tree-snow-b", "snowman", "snowman-hat", "present-a-cube",
+      "present-b-round", "present-a-rectangle", "lantern", "lantern-hanging", "wreath", "sled",
+      "rocks-medium", "snow-pile", "lights-colored", "candy-cane-red"
+    ]
+  },
+  "ks": {
+    "pack": "Kenney Space Station Kit",
+    "dir": "kenney/space-station",
+    "models": [
+      "bed-single", "bed-single-cover", "bed-double", "chair-armrest-headrest", "chair-cushion",
+      "computer", "computer-screen", "computer-wide", "computer-system", "container",
+      "container-tall", "container-flat", "display-wall", "display-wall-wide", "table",
+      "table-large", "table-display-planet", "table-display", "table-inset-small"
+    ]
+  },
+  "kp": {
+    "pack": "Kenney Space Kit",
+    "dir": "kenney/space",
+    "models": [
+      "satelliteDish", "rock_crystals", "rock_largeA", "meteor", "meteor_detailed",
+      "craft_speederA", "rover", "machine_generator", "astronautA"
+    ]
+  },
+  "kv": {
+    "pack": "Kenney Survival Kit",
+    "dir": "kenney/survival",
+    "models": [
+      "chest", "barrel", "bedroll", "campfire-pit", "workbench", "bucket", "tree-log", "box-large",
+      "bottle", "tool-axe", "signpost"
+    ]
+  },
+  "kt": {
+    "pack": "Kenney Fantasy Town Kit",
+    "dir": "kenney/fantasy-town",
+    "models": [
+      "lantern", "banner-green", "banner-red", "stall-stool", "stall-bench", "rock-large",
+      "tree-crooked", "tree-high-round", "hedge", "fence"
+    ]
+  },
+  "kg": {
+    "pack": "Kenney Graveyard Kit",
+    "dir": "kenney/graveyard",
+    "models": [
+      "candle", "candle-multiple", "pumpkin-carved", "pumpkin", "lantern-candle", "lantern-glass",
+      "detail-chalice", "detail-bowl", "urn-round", "altar-wood", "bench", "fire-basket",
+      "pine-crooked", "hay-bale"
+    ]
+  }
+}

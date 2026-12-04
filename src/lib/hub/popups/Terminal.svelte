@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import type { ConsoleContext, ConsoleProgram } from "../console/programs";
 
-  /** A little text console running one program, in the room's skin colours. */
+  /** A little text console running one program, in the room's colours. */
   let {
     program,
     ctx,

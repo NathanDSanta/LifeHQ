@@ -7,9 +7,8 @@
   import { app } from "./lib/app/state.svelte";
   import type { Settings } from "./lib/app/settings";
   import { onSettingsChanged } from "./lib/app/settingsSync";
-  import { mapFor } from "./lib/hub/assets";
   import { dressCharacter, dressPets } from "./lib/hub/dress";
-  import { skinById } from "./lib/hub/skins";
+  import { themeById } from "./lib/hub/rooms";
 
   let container = $state<HTMLElement>();
 
@@ -40,15 +39,10 @@
 
   /** Rebuilds only what changed since `before` (everything when before is null). */
   async function apply(scene: CompanionScene, s: Settings, before: Settings | null) {
-    const store = app.fileStore;
-    if (!before || before.hubMap !== s.hubMap) await scene.setRoom(mapFor(s.hubMap, store));
-    if (!before || before.hubCharacter !== s.hubCharacter || !same(before.avatar, s.avatar)) {
-      await dressCharacter(scene.crew, s, store);
-    }
-    if (!before || before.pet !== s.pet || !same(before.pets, s.pets)) {
-      await dressPets(scene.crew, s, store);
-    }
-    scene.stage.setTint(skinById(s.hubSkin).light);
+    if (!before || !same(before.room, s.room)) await scene.setRoom(s.room);
+    if (!before || !same(before.avatar, s.avatar)) dressCharacter(scene.crew, s);
+    if (!before || !same(before.pets, s.pets)) dressPets(scene.crew, s);
+    scene.stage.setTint(themeById(s.room.theme).light);
   }
 
   /** Drag the companion anywhere on the desktop. */

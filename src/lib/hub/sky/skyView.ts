@@ -1,5 +1,5 @@
-import { CanvasTexture, Group, PointLight, type MeshStandardMaterial } from "three";
-import { box, canvasMaterial, leftWallWindow, mat, paint } from "../maps/kit";
+import { PointLight, type CanvasTexture, type MeshStandardMaterial } from "three";
+import { canvasMaterial, paint } from "../rooms/shapes";
 import { daylight, type Daylight } from "./daylight";
 
 const W = 256;
@@ -14,12 +14,13 @@ const FRAME_MS = 70;
  */
 export class SkyView {
   readonly material: MeshStandardMaterial;
-  readonly glow = new PointLight("#ffffff", 0, 4, 1.8);
+  readonly glow = new PointLight("#ffffff", 0, 5, 1.6);
   private canvas = paint(W, H, () => {});
   private light: Daylight = daylight(0.6);
   private last = 0;
 
-  constructor() {
+  /** `space`: the window looks out on stars and a planet, whatever the weather. */
+  constructor(private space = false) {
     this.material = canvasMaterial(this.canvas);
     this.draw(0);
   }
@@ -27,7 +28,7 @@ export class SkyView {
   setDaylight(light: Daylight) {
     this.light = light;
     this.glow.color.set(light.sun);
-    this.glow.intensity = 0.4 + light.day * 2.2;
+    this.glow.intensity = 0.3 + light.day * 1.4;
     this.draw(performance.now());
   }
 
@@ -41,30 +42,11 @@ export class SkyView {
     this.last = now;
     const ctx = this.canvas.getContext("2d");
     if (!ctx) return;
-    drawSky(ctx, this.light, now / 1000);
+    if (this.space) drawSpace(ctx);
+    else drawSky(ctx, this.light, now / 1000);
     (this.material.map as CanvasTexture).needsUpdate = true;
     this.material.emissiveIntensity = 0.35 + this.light.day * 0.75;
   }
-}
-
-/** A framed window on the left wall with a live sky behind it. */
-export function skyWindow(size: number, z: number, y: number, w: number, h: number) {
-  const view = new SkyView();
-  const group = new Group();
-  group.add(leftWallWindow(size, z, y, w, h, view.material));
-  view.glow.position.set(-size / 2 + 0.6, y + h / 2, z);
-  group.add(view.glow, sill(size, z, y, w, h));
-  return { group, view };
-}
-
-/** Window bars in a cross, so it reads as a window and not a poster. */
-function sill(size: number, z: number, y: number, w: number, h: number) {
-  const frame = mat("#2b2b36");
-  const x = -size / 2 + 0.11;
-  const g = new Group();
-  g.add(box(0.03, h, 0.04, frame, x, y, z), box(0.03, 0.04, w, frame, x, y + h / 2 - 0.02, z));
-  g.add(box(0.22, 0.04, w + 0.2, frame, -size / 2 + 0.11, y - 0.06, z));
-  return g;
 }
 
 // Painting ---------------------------------------------------------------------
@@ -82,6 +64,21 @@ function drawSky(ctx: CanvasRenderingContext2D, d: Daylight, t: number) {
   if (d.sky === "rain" || d.sky === "storm") rain(ctx, t, d.sky === "storm");
   if (d.sky === "snow") snow(ctx, t);
   if (d.sky === "storm" && Math.sin(t * 1.7) > 0.995) flash(ctx);
+}
+
+function drawSpace(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#070a1c";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff";
+  for (let i = 0; i < 70; i++) ctx.fillRect((i * 97) % W, (i * 53) % H, 1.6, 1.6);
+  ctx.fillStyle = "#6fb6e8";
+  ctx.beginPath();
+  ctx.arc(W * 0.7, H * 0.62, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#8fd18a";
+  ctx.beginPath();
+  ctx.arc(W * 0.66, H * 0.58, 12, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function stars(ctx: CanvasRenderingContext2D, strength: number, sky: Daylight["sky"]) {

@@ -1,45 +1,24 @@
-import { AnimationMixer, Box3, Group, Vector3, type AnimationClip, type Object3D } from "three";
+import { Euler, Group, Quaternion, Vector3, type Object3D } from "three";
 import { Avatar } from "./avatar/avatar";
 import { DEFAULT_LOOK, type AvatarLook } from "./avatar/look";
 import { EMOTE_SECONDS, type Activity } from "./avatar/pose";
 import { distance, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
+import type { SeatSpot } from "./rooms/types";
 
 const SPEED = 2.2; // metres per second
 const STRIDE = 1.1; // metres per full walk cycle
 const FIDGETS: Activity[] = ["look", "stretch", "look", "wave"];
-/** Seats whose label matches this are for lying down. */
-const BED = /bed|bunk|hammock|futon/i;
-/** Clip names tried, in order, for each activity of a Blender model. */
-const CLIP_NAMES: Record<Activity, string[]> = {
-  idle: ["idle"],
-  walk: ["walk", "run"],
-  sit: ["sit"],
-  lie: ["sleep", "lie", "sit"],
-  read: ["read", "sit"],
-  play: ["play", "sit"],
-  wave: ["wave", "idle"],
-  dance: ["dance", "idle"],
-  stretch: ["stretch", "idle"],
-  look: ["look", "idle"],
-};
-
 /** What you can do on a seat. Lying down needs a long seat like a sofa or a bed. */
 export type SeatPose = "sit" | "lie" | "read" | "play";
-const LONG_SEAT = 1.4;
 
-/**
- * The player character. The built-in one is dressed from an AvatarLook; a Blender
- * model (.glb) can replace it, and its animations are used by name (Idle, Walk,
- * Sit, Sleep, Wave, Dance) when present.
- */
+/** The player character, dressed from an AvatarLook, walking and sitting around the room. */
 export class Character {
   readonly root = new Group();
   pos: Vec2 = { x: 0, z: 1 };
   target: Vec2 | null = null;
   seat: Object3D | null = null;
   activity: Activity = "idle";
-  private avatar: Avatar | null;
-  private model: Object3D | null = null;
+  private avatar: Avatar;
   private lying = false;
   private seatPose: SeatPose = "sit";
   /** True when the current seat is long enough to lie down on. */
@@ -49,44 +28,19 @@ export class Character {
   private nextFidget = 8;
   private emote: Activity | null = null;
   private phase = 0;
-  private mixer: AnimationMixer | null = null;
-  private clips: AnimationClip[] = [];
-  private playing = "";
 
   constructor(look: AvatarLook = DEFAULT_LOOK) {
     this.avatar = new Avatar(look);
     this.root.add(this.avatar.root);
   }
 
-  /** Dresses the built-in character (and drops any Blender model). */
   setLook(look: AvatarLook) {
-    this.dropModel();
-    if (this.avatar) return this.avatar.setLook(look);
-    this.avatar = new Avatar(look);
-    this.root.add(this.avatar.root);
+    this.avatar.setLook(look);
   }
 
-  /** Swaps the built-in character for a model made in Blender. */
-  useModel(model: Object3D, clips: AnimationClip[]) {
-    this.dropModel();
-    if (this.avatar) {
-      this.root.remove(this.avatar.root);
-      this.avatar.dispose();
-      this.avatar = null;
-    }
-    model.traverse((o) => (o.castShadow = true));
-    this.model = model;
-    this.root.add(model);
-    this.clips = clips;
-    this.mixer = clips.length ? new AnimationMixer(model) : null;
-    this.playing = "";
-  }
-
-  private dropModel() {
-    if (!this.model) return;
-    this.root.remove(this.model);
-    this.model = null;
-    this.mixer = null;
+  /** What the character is doing on its seat. */
+  get pose(): SeatPose {
+    return this.seatPose;
   }
 
   get walking() {
@@ -105,31 +59,36 @@ export class Character {
     this.since = 0;
   }
 
-  sitOn(seat: Object3D, label = "") {
-    const box = new Box3().setFromObject(seat);
+  sitOn(seat: Object3D) {
+    const spot = seat.userData.seat as SeatSpot | undefined;
     this.target = null;
     this.seat = seat;
-    const long = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-    this.canLie = long > LONG_SEAT || BED.test(label);
-    this.seatPose = BED.test(label) ? "lie" : "sit";
-    this.pos = { x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2 };
-    this.place(seat, box);
+    this.canLie = !!spot?.lie;
+    this.seatPose = spot?.start ?? "sit";
+    const p = seat.getWorldPosition(new Vector3());
+    this.pos = { x: p.x, z: p.z };
+    this.place(seat);
   }
 
   /** Switches between sitting, lying down, reading and playing while seated. */
   setSeatPose(pose: SeatPose) {
     if (!this.seat || (pose === "lie" && !this.canLie)) return;
     this.seatPose = pose;
-    this.place(this.seat, new Box3().setFromObject(this.seat));
+    this.place(this.seat);
   }
 
-  private place(seat: Object3D, box: Box3) {
-    this.lying = this.seatPose === "lie";
-    const top = this.lying ? Math.min(box.max.y, 0.55) : Math.min(box.max.y, 0.55) - 0.05;
-    this.root.position.set(this.pos.x, top, this.pos.z);
-    const longAlongX = box.max.x - box.min.x > box.max.z - box.min.z;
-    this.root.rotation.y = this.lying ? (longAlongX ? Math.PI / 2 : 0) : seatFacing(seat, box);
-    this.avatar?.holdBook(this.seatPose === "read");
+  /** Puts the body on the seat's cushion, or along it when lying down. */
+  private place(seat: Object3D) {
+    const spot = (seat.userData.seat as SeatSpot | undefined) ?? { y: 0.4 };
+    const lie = this.seatPose === "lie" ? spot.lie : undefined;
+    this.lying = !!lie;
+    seat.updateWorldMatrix(true, false);
+    const at = seat.localToWorld(new Vector3(0, lie?.y ?? spot.y, (lie ? lie.z : spot.z) ?? 0));
+    const facing = seat.getWorldQuaternion(new Quaternion());
+    const turn = new Euler().setFromQuaternion(facing, "YXZ").y;
+    this.root.position.copy(at);
+    this.root.rotation.y = turn + (lie?.turn ?? 0);
+    this.avatar.holdBook(this.seatPose === "read");
   }
 
   stand() {
@@ -137,7 +96,7 @@ export class Character {
     this.seat = null;
     this.lying = false;
     this.seatPose = "sit";
-    this.avatar?.holdBook(false);
+    this.avatar.holdBook(false);
     this.root.position.y = 0;
   }
 
@@ -150,8 +109,7 @@ export class Character {
     if (this.activity === "walk") this.phase += (dt * SPEED * Math.PI * 2) / STRIDE;
     const t = time / 1000;
     const input = { activity: this.activity, t, since: this.since, phase: this.phase, beat: music };
-    this.avatar?.update(dt, input, this.walking ? 1 : 0);
-    this.animateModel(dt);
+    this.avatar.update(dt, input, this.walking ? 1 : 0);
   }
 
   private chooseActivity(dt: number, music: number): Activity {
@@ -196,38 +154,4 @@ export class Character {
     const diff = Math.atan2(Math.sin(angle - current), Math.cos(angle - current));
     this.root.rotation.y = current + diff * Math.min(1, dt * 14);
   }
-
-  private animateModel(dt: number) {
-    if (!this.mixer) return;
-    if (this.activity !== this.playing) {
-      const clip = this.findClip(this.activity);
-      this.mixer.stopAllAction();
-      if (clip) this.mixer.clipAction(clip).play();
-      this.playing = this.activity;
-    }
-    this.mixer.update(dt);
-  }
-
-  private findClip(activity: Activity): AnimationClip | undefined {
-    for (const name of CLIP_NAMES[activity]) {
-      const clip = this.clips.find((c) => c.name.toLowerCase().includes(name));
-      if (clip) return clip;
-    }
-    return undefined;
-  }
-}
-
-/** Sit with your back to the backrest (the tallest part of the seat), or face the camera. */
-function seatFacing(seat: Object3D, box: Box3): number {
-  let back: Box3 | null = null;
-  for (const part of seat.children) {
-    const b = new Box3().setFromObject(part);
-    if (!back || b.max.y > back.max.y) back = b;
-  }
-  if (!back) return Math.PI / 4;
-  const centre = box.getCenter(new Vector3());
-  const rest = back.getCenter(new Vector3());
-  const dx = centre.x - rest.x;
-  const dz = centre.z - rest.z;
-  return Math.hypot(dx, dz) > 0.1 ? Math.atan2(dx, dz) : Math.PI / 4;
 }

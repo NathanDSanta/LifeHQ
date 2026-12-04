@@ -21,14 +21,12 @@
   let {
     look,
     pets,
-    usingModel,
     onSave,
     onClose,
   }: {
     look: AvatarLook;
     pets: PetLook[];
     /** True when a Blender character replaces the built-in one. */
-    usingModel: boolean;
     onSave: (look: AvatarLook, pets: PetLook[]) => void;
     onClose: () => void;
   } = $props();
@@ -192,12 +190,6 @@
     <div class="view" bind:this={stage}></div>
     <header>
       <h2>{page === "pets" ? "Your pets" : "Create your character"}</h2>
-      {#if usingModel && page !== "pets"}
-        <p class="note">
-          You're using your own Blender character in the room. Pick “Built-in” under Character in
-          Settings to use this one.
-        </p>
-      {/if}
     </header>
     <div class="turn">
       <button title="Turn left" aria-label="Turn left" onclick={() => studio?.spin(-0.6)}>‹</button>
@@ -367,14 +359,6 @@
     margin: 0;
     font-size: 1.15rem;
     letter-spacing: 0.02em;
-  }
-  .note {
-    margin: 0.5rem 0 0;
-    max-width: 26rem;
-    padding: 0.5rem 0.7rem;
-    border-radius: var(--radius-sm);
-    background: rgb(8 9 24 / 0.7);
-    font-size: 0.82rem;
   }
   .turn,
   .poses {

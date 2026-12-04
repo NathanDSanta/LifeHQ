@@ -1,12 +1,12 @@
 import { Crew } from "./crew";
-import type { MapDef } from "./maps";
+import { buildRoom, type RoomChoice } from "./rooms";
 import { Roamer } from "./roamer";
 import { Room } from "./room";
 import { Stage } from "./stage";
 
 /**
- * The desktop companion: the whole room as a little diorama on a transparent
- * window, with the character and pets living in it on their own.
+ * The desktop companion: just the room (nothing around it) as a little diorama
+ * on a transparent window, with the character and pets living in it on their own.
  */
 export class CompanionScene {
   readonly crew = new Crew();
@@ -23,10 +23,11 @@ export class CompanionScene {
     this.frame = requestAnimationFrame(this.loop);
   }
 
-  async setRoom(def: MapDef) {
+  async setRoom(choice: RoomChoice) {
     const ticket = ++this.building; // ignore rooms that finish loading after a newer one
-    const built = await def.build();
+    const built = await buildRoom(choice);
     if (ticket !== this.building) return;
+    built.exterior?.removeFromParent();
     if (this.room) this.stage.scene.remove(this.room.built.root);
     this.room = new Room(built);
     this.stage.scene.add(built.root);

@@ -1,4 +1,4 @@
-import { Group, type Object3D } from "three";
+import { Group } from "three";
 import type { Activity } from "./avatar/pose";
 import { distance, freeSpotNear, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
 import { buildPet, type PetBody, type PetMood } from "./pets";
@@ -30,13 +30,12 @@ export function restMood(restFor: number, owner: Activity): PetMood {
   return "idle";
 }
 
-/** A pet that follows the character around. A Blender model can replace the built-in body. */
+/** A pet that follows the character around. */
 export class Pet {
   readonly root = new Group();
   pos: Vec2 = { x: 1, z: 2 };
   mood: PetMood = "idle";
   private body: PetBody | null = null;
-  private model: Object3D | null = null;
   private restFor = 0;
 
   constructor(
@@ -52,20 +51,12 @@ export class Pet {
     this.root.add(this.body.root);
   }
 
-  useModel(model: Object3D) {
-    this.clear();
-    model.traverse((o) => (o.castShadow = true));
-    this.model = model;
-    this.root.add(model);
-  }
-
   private clear() {
     for (const child of [...this.root.children]) {
       this.root.remove(child);
-      if (child !== this.model) disposeTree(child);
+      disposeTree(child);
     }
     this.body = null;
-    this.model = null;
   }
 
   dispose() {
@@ -102,7 +93,6 @@ export class Pet {
     }
     this.root.position.set(this.pos.x, 0, this.pos.z);
     this.body?.animate({ t: time / 1000, dt, mood: this.mood });
-    if (this.model) this.hop(time, moved);
   }
 
   /** Its own spot beside the owner, or right in front of them when they want to play. */
@@ -136,11 +126,5 @@ export class Pet {
     const current = this.root.rotation.y;
     const diff = Math.atan2(Math.sin(angle - current), Math.cos(angle - current));
     this.root.rotation.y = current + diff * Math.min(1, k);
-  }
-
-  /** Blender pets have no rig we know about, so they just hop while moving. */
-  private hop(time: number, moving: boolean) {
-    const y = moving ? Math.abs(Math.sin(time * 0.015)) * 0.18 : Math.sin(time * 0.003) * 0.02;
-    this.root.position.y = y;
   }
 }

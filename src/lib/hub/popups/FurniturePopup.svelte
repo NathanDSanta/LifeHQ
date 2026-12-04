@@ -2,7 +2,6 @@
   import { fly } from "svelte/transition";
   import type { FileStore } from "../../fs/types";
   import type { ConsoleContext } from "../console/programs";
-  import type { Skin } from "../skins";
   import type { Place, Weather } from "../sky/weather";
   import AppLinks from "./AppLinks.svelte";
   import Clock from "./Clock.svelte";
@@ -21,7 +20,7 @@
   let {
     action,
     label,
-    skin,
+    accent,
     ctx,
     panels,
     store,
@@ -35,7 +34,8 @@
   }: {
     action: FurnitureAction;
     label: string;
-    skin: Skin;
+    /** The room's highlight colour. */
+    accent: string;
     ctx: ConsoleContext;
     panels: PanelId[];
     store: FileStore;
@@ -68,9 +68,9 @@
   class="popup"
   role="dialog"
   aria-label={label}
-  style:--bg={skin.consoleBg}
-  style:--fg={skin.consoleText}
-  style:--hl={skin.consoleAccent}
+  style:--bg="rgb(14 16 34 / 0.94)"
+  style:--fg="#e8eaf6"
+  style:--hl={accent}
   transition:fly={{ y: 24, duration: 240 }}
 >
   <header>

@@ -7,7 +7,7 @@ import { Roamer } from "./roamer";
 import { Room } from "./room";
 import { Stage } from "./stage";
 import { interactableFor, type Interactable } from "./tags";
-import type { BuiltRoom } from "./maps";
+import type { BuiltRoom } from "./rooms";
 import { pinPictures } from "./board";
 import type { SeatPose } from "./character";
 import type { Daylight } from "./sky/daylight";
@@ -182,7 +182,7 @@ export class HubEngine {
 
   private use(item: Interactable) {
     if (item.action === "seat") {
-      this.character.sitOn(item.object, item.label);
+      this.character.sitOn(item.object);
       this.event("sit");
     } else {
       this.cb.onInteract(item);
