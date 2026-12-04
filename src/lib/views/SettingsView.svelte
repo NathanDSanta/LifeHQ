@@ -7,6 +7,8 @@
   import { importModel, listModels, type AssetKind } from "../hub/assets";
   import { BUILTIN_MAPS } from "../hub/maps";
   import { SKINS } from "../hub/skins";
+  import EditorSettings from "./EditorSettings.svelte";
+  import KeymapSettings from "./KeymapSettings.svelte";
 
   let vaultPath = $state("");
   let models = $state<Record<AssetKind, string[]>>({ maps: [], characters: [], pets: [] });
@@ -73,6 +75,9 @@
       </select>
     </label>
   </div>
+
+  <EditorSettings />
+  <KeymapSettings />
 
   <div class="card group">
     <h2>3D hub</h2>
