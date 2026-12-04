@@ -10,8 +10,8 @@ import { makeWindow } from "./windows";
 
 const HALF = Math.PI / 2;
 const BACK = Math.PI;
-const SOFA: SeatSpot = { y: 0.34, z: 0.12, lie: { y: 0.36, turn: HALF, z: 0.1 } };
-const BED: SeatSpot = { y: 0.38, z: 0.2, start: "lie", lie: { y: 0.4, turn: 0, z: 0.15 } };
+const SOFA: SeatSpot = { y: 0.34, z: 0.12, lie: { y: 0.36, turn: HALF, x: -0.14, z: 0.1 } };
+const BED: SeatSpot = { y: 0.38, z: 0.2, start: "lie", lie: { y: 0.4, turn: 0, z: -0.02 } };
 const WARM = "#ffd3a1";
 
 const bed: Variant[] = [

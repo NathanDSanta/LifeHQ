@@ -5,8 +5,6 @@ import { EMOTE_SECONDS, type Activity } from "./avatar/pose";
 import { distance, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
 import type { SeatSpot } from "./rooms/types";
 
-const SPEED = 2.2; // metres per second
-const STRIDE = 1.1; // metres per full walk cycle
 const FIDGETS: Activity[] = ["look", "stretch", "look", "wave"];
 /** What you can do on a seat. Lying down needs a long seat like a sofa or a bed. */
 export type SeatPose = "sit" | "lie" | "read" | "play";
@@ -27,7 +25,6 @@ export class Character {
   private idleFor = 0;
   private nextFidget = 8;
   private emote: Activity | null = null;
-  private phase = 0;
 
   constructor(look: AvatarLook = DEFAULT_LOOK) {
     this.avatar = new Avatar(look);
@@ -83,7 +80,9 @@ export class Character {
     const lie = this.seatPose === "lie" ? spot.lie : undefined;
     this.lying = !!lie;
     seat.updateWorldMatrix(true, false);
-    const at = seat.localToWorld(new Vector3(0, lie?.y ?? spot.y, (lie ? lie.z : spot.z) ?? 0));
+    const at = seat.localToWorld(
+      new Vector3(lie?.x ?? 0, lie?.y ?? spot.y, (lie ? lie.z : spot.z) ?? 0),
+    );
     const facing = seat.getWorldQuaternion(new Quaternion());
     const turn = new Euler().setFromQuaternion(facing, "YXZ").y;
     this.root.position.copy(at);
@@ -106,9 +105,8 @@ export class Character {
     if (!this.seat) this.root.position.set(this.pos.x, 0, this.pos.z);
     this.setActivity(this.chooseActivity(dt, music));
     this.since += dt;
-    if (this.activity === "walk") this.phase += (dt * SPEED * Math.PI * 2) / STRIDE;
     const t = time / 1000;
-    const input = { activity: this.activity, t, since: this.since, phase: this.phase, beat: music };
+    const input = { activity: this.activity, t, since: this.since, phase: 0, beat: music };
     this.avatar.update(dt, input, this.walking ? 1 : 0);
   }
 
@@ -141,7 +139,12 @@ export class Character {
 
   private walk(dt: number, floor: Box2, solids: Box2[]) {
     const target = this.target!;
-    const next = resolveMove(this.pos, stepTowards(this.pos, target, SPEED * dt), floor, solids);
+    const next = resolveMove(
+      this.pos,
+      stepTowards(this.pos, target, this.avatar.walkSpeed * dt),
+      floor,
+      solids,
+    );
     const moved = distance(next, this.pos);
     if (moved > 0.0001) this.turnTowards(Math.atan2(next.x - this.pos.x, next.z - this.pos.z), dt);
     this.pos = next;

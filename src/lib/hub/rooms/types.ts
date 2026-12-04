@@ -55,7 +55,7 @@ export interface SeatSpot {
   /** Beds: lie down straight away. */
   start?: "lie";
   /** Lying down: mattress height and which way the head points (0: to the back). */
-  lie?: { y: number; turn: number; z?: number };
+  lie?: { y: number; turn: number; x?: number; z?: number };
 }
 
 /** A warm lamp light above the slot. */

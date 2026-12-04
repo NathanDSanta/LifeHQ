@@ -27,6 +27,7 @@ import { FACE_PARTS, SLOTS, type AvatarLook, type FacePart, type Slot } from "./
 import { SEATED, type Activity, type PoseInput } from "./pose";
 import { applyBust } from "./bust";
 import { Face, type Expression } from "./face";
+import { relax } from "./relax";
 
 /** Which kit animation plays for each activity. */
 export const CLIP_FOR: Record<Activity, string> = {
@@ -51,6 +52,10 @@ const MOOD: Partial<Record<Activity, Expression>> = {
   stretch: "sleepy",
 };
 
+/** Walking speed until the animation has been measured, in metres per second. */
+const DEFAULT_WALK = 0.86;
+/** The walk animation plays this much faster than it was made: a brisk walk for a small room. */
+const WALK_PACE = 1.5;
 /** How high the hip joint sits above the character's origin when seated or lying, in metres. */
 const SEATED_HIPS = 0.12;
 const LYING_HIPS = 0.14;
@@ -90,7 +95,10 @@ export class Avatar {
   private wantBook = false;
   private version = 0;
   private activity: Activity = "idle";
+  /** Metres per second the walk animation covers; walk at this speed and the feet stay put. */
+  walkSpeed = DEFAULT_WALK;
   private face: Face | null = null;
+  private settled = 1;
   private expression: Expression | null = null;
 
   constructor(look: AvatarLook) {
@@ -244,8 +252,33 @@ export class Avatar {
     this.mixer = new AnimationMixer(model);
     this.actions = new Map(clips.map((c) => [c.name, this.mixer!.clipAction(c)]));
     this.measureStances(model);
+    this.walkSpeed = this.measureWalk(model) * this.root.scale.y * WALK_PACE;
+    this.actions.get(CLIP_FOR.walk)?.setEffectiveTimeScale(WALK_PACE);
     this.playing = null;
     this.play(this.activity, 0);
+  }
+
+  /**
+   * How fast the walk animation really moves, in metres per second: the speed
+   * at which a foot slides back under the body while it is on the ground.
+   * Walking at this speed keeps the feet from sliding on the floor.
+   */
+  private measureWalk(model: Object3D): number {
+    const foot = this.bones.get(BONE.feet);
+    const action = this.actions.get(CLIP_FOR.walk);
+    if (!foot || !action || !this.mixer) return DEFAULT_WALK;
+    const steps = 48;
+    const length = action.getClip().duration;
+    action.reset().play();
+    const spots: Vector3[] = [];
+    for (let i = 0; i <= steps; i++) {
+      this.mixer.setTime((i / steps) * length);
+      model.updateMatrixWorld(true);
+      spots.push(model.worldToLocal(foot.getWorldPosition(new Vector3())));
+    }
+    action.stop();
+    this.mixer.setTime(0);
+    return groundSpeed(spots, length / steps) || DEFAULT_WALK;
   }
 
   /** Finds where the hips end up in each seated pose, so the body can be placed on the seat. */
@@ -301,10 +334,14 @@ export class Avatar {
     void speed;
     if (input.activity !== this.activity) {
       this.activity = input.activity;
+      this.settled = 0;
       this.play(input.activity);
     }
     this.mixer?.update(dt);
     this.place(dt);
+    // Ease the resting touches in, so sitting down doesn't snap.
+    this.settled = Math.min(1, this.settled + dt * 3);
+    relax(this.activity, this.bones, this.root, input.t, this.settled);
     this.face?.set(this.expression ?? MOOD[this.activity] ?? "neutral");
     this.face?.update(dt);
   }
@@ -363,6 +400,21 @@ const FALLBACK_HEIGHT: Record<Part, number> = {
   knees: 0.5,
   feet: 0.08,
 };
+
+/** The average backwards speed of a foot while it is near its lowest, from samples `dt` apart. */
+export function groundSpeed(spots: Vector3[], dt: number): number {
+  const low = Math.min(...spots.map((p) => p.y));
+  const high = Math.max(...spots.map((p) => p.y));
+  const onGround = low + (high - low) * 0.15;
+  let total = 0;
+  let count = 0;
+  for (let i = 1; i < spots.length; i++) {
+    if (spots[i].y > onGround || spots[i - 1].y > onGround) continue;
+    total += Math.hypot(spots[i].x - spots[i - 1].x, spots[i].z - spots[i - 1].z) / dt;
+    count++;
+  }
+  return count ? total / count : 0;
+}
 
 /** The styles and variants the look wears, in slot order, skipping unknown ids. */
 export function wornStyles(kit: Catalog, look: AvatarLook) {
