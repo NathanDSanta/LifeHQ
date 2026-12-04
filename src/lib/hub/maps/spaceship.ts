@@ -12,6 +12,7 @@ import {
   roomShell,
   sphere,
 } from "./kit";
+import { petBed, pottedPlant } from "./decor";
 import type { BuiltRoom } from "./types";
 
 /** A spaceship bridge: metal floor, glowing strips and a window full of stars. */
@@ -23,6 +24,7 @@ export function buildSpaceship(): BuiltRoom {
       height: 3.2,
       floor: mat("#3a3f55", { metalness: 0.6, roughness: 0.4 }),
       wall: mat("#565c78", { metalness: 0.5 }),
+      pattern: "tiles",
     }),
   );
 
@@ -117,6 +119,7 @@ export function buildSpaceship(): BuiltRoom {
   );
 
   root.add(helm, chair, holo, crates, terminal, jukebox, calendar, engineering);
+  root.add(pottedPlant(3.4, 3.4, 0.9, "#5ee7ff"), petBed(-2.4, 2.8, "#5ee7ff"));
   root.add(light("#9fb4ff", 5, 0, 2.8, 0, 10), light("#4fd1c5", 3, 1, 1.6, 0.5, 4));
 
   return {

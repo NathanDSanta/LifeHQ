@@ -12,6 +12,7 @@ import {
   roomShell,
   sphere,
 } from "./kit";
+import { petBed, pottedPlant } from "./decor";
 import type { BuiltRoom } from "./types";
 
 /** A cozy log shelter in the mountains, with a campfire in the middle. */
@@ -100,6 +101,7 @@ export function buildShelter(): BuiltRoom {
   const axe = item("settings", "Tool rack", -3.9, -2.6, box(0.08, 1, 0.6, wood, 0, 0.9, 0));
 
   root.add(campfire, radio, bench, stump, shelf, map, lantern, chest, axe);
+  root.add(pottedPlant(3.4, 3.4, 0.9, "#2e7d32"), petBed(-1.2, 2.6, "#b5523b"));
   root.add(light("#ffcf99", 2, -2, 2.6, -2, 8));
 
   return {

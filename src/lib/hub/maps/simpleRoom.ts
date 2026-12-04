@@ -1,4 +1,13 @@
 import { Group } from "three";
+import {
+  bookStack,
+  clockOnLeftWall,
+  cushion,
+  frameOnBackWall,
+  mug,
+  petBed,
+  pottedPlant,
+} from "./decor";
 import { box, cylinder, glow, item, light, mat, roomShell, sphere } from "./kit";
 import type { BuiltRoom } from "./types";
 
@@ -96,16 +105,23 @@ export function buildSimpleRoom(): BuiltRoom {
     sphere(0.05, glow("#06d6a0", 2), 0, 1.6, 0.05),
   );
 
-  const plant = item(
-    "solid",
-    null,
-    -3.3,
-    3.3,
-    cylinder(0.25, 0.45, mat("#d1855c")),
-    sphere(0.45, mat("#4caf50"), 0, 0.85, 0),
-  );
-
-  root.add(desk, shelf, board, speaker, sofa, screen, calendar, settings, plant);
+  root.add(desk, shelf, board, speaker, sofa, screen, calendar, settings);
+  root.add(...decorations());
   root.add(light("#ffd9a0", 6, 0, 2.6, 0, 9));
   return { root };
+}
+
+function decorations() {
+  const cushions = [cushion(1.95, 0.62, 1.0, "#ffd166"), cushion(1.95, 0.62, 2.2, "#ef476f")];
+  for (const c of cushions) c.scale.set(0.4, 0.6, 1);
+  return [
+    pottedPlant(-3.3, 3.3, 1.2),
+    pottedPlant(3.5, -2.6, 0.8, "#81c784"),
+    mug(-2.85, 0.8, -1.65),
+    bookStack(-3.05, 0.8, -2.75),
+    frameOnBackWall(2.3, 1.75, 0.7, 0.5, "#8ab4f8"),
+    clockOnLeftWall(-2.2, 2.1),
+    petBed(-1.8, 2.9),
+    ...cushions,
+  ];
 }

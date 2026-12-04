@@ -1,4 +1,5 @@
 import { Color, Group, MeshStandardMaterial } from "three";
+import { cushion, frameOnBackWall, mug, petBed, pottedPlant } from "./decor";
 import { box, canvasMaterial, cylinder, glow, item, light, mat, paint, roomShell } from "./kit";
 import type { BuiltRoom } from "./types";
 
@@ -89,6 +90,14 @@ export function buildBedroom(): BuiltRoom {
   );
 
   root.add(desk, pc, chair, bed, nightstand, shelf, whiteboard, poster, lamp);
+  root.add(
+    pottedPlant(-3.4, 3.4, 0.9),
+    mug(-0.35, 0.8, -3.3, "#ff4fd8"),
+    frameOnBackWall(-3.1, 1.6, 0.6, 0.45, "#5e548e"),
+    cushion(2.15, 0.7, -3.05, "#ff9ec7"),
+    cushion(3.0, 0.7, -3.05, "#9fb4ff"),
+    petBed(1.0, 3.0, "#8b7bff"),
+  );
   const rgbLight = light("#ff4fd8", 4, -2, 2.4, -2, 8);
   root.add(rgbLight, light("#9fb4ff", 3, 2, 2.6, 2, 9));
 
