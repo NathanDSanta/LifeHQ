@@ -73,14 +73,28 @@ jobs:
           releaseName: LifeHQ v__VERSION__
           releaseBodyPath: release-notes.md
           releaseDraft: false
-          prerelease: ${{ startsWith(needs.version.outputs.version, '0.') }}
+          prerelease: false
 
+  # Runs after a new release is built, or again for an existing one when the
+  # merge commit to main says "[announce]".
   announce:
     name: Tell Telegram
-    needs: [version, build]
+    needs: [version, test, build]
+    if: >-
+      !cancelled() && needs.test.result == 'success' &&
+      (needs.build.result == 'success' ||
+      contains(github.event.head_commit.message, '[announce]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The website's download button points at releases/latest, so make sure
+      # this release is the latest one (and not a pre-release).
+      - name: Mark the release as latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v${{ needs.version.outputs.version }}" --prerelease=false --latest
+      - name: Install ImageMagick for the screenshots
+        run: sudo apt-get update -q && sudo apt-get install -yq imagemagick
       - name: Send screenshots, links and the PDF guide
         env:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
