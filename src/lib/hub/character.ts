@@ -15,11 +15,17 @@ const CLIP_NAMES: Record<Activity, string[]> = {
   walk: ["walk", "run"],
   sit: ["sit"],
   lie: ["sleep", "lie", "sit"],
+  read: ["read", "sit"],
+  play: ["play", "sit"],
   wave: ["wave", "idle"],
   dance: ["dance", "idle"],
   stretch: ["stretch", "idle"],
   look: ["look", "idle"],
 };
+
+/** What you can do on a seat. Lying down needs a long seat like a sofa or a bed. */
+export type SeatPose = "sit" | "lie" | "read" | "play";
+const LONG_SEAT = 1.4;
 
 /**
  * The player character. The built-in one is dressed from an AvatarLook; a Blender
@@ -35,6 +41,9 @@ export class Character {
   private avatar: Avatar | null;
   private model: Object3D | null = null;
   private lying = false;
+  private seatPose: SeatPose = "sit";
+  /** True when the current seat is long enough to lie down on. */
+  canLie = false;
   private since = 0;
   private idleFor = 0;
   private nextFidget = 8;
@@ -100,18 +109,35 @@ export class Character {
     const box = new Box3().setFromObject(seat);
     this.target = null;
     this.seat = seat;
-    this.lying = BED.test(label);
+    const long = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+    this.canLie = long > LONG_SEAT || BED.test(label);
+    this.seatPose = BED.test(label) ? "lie" : "sit";
     this.pos = { x: (box.min.x + box.max.x) / 2, z: (box.min.z + box.max.z) / 2 };
+    this.place(seat, box);
+  }
+
+  /** Switches between sitting, lying down, reading and playing while seated. */
+  setSeatPose(pose: SeatPose) {
+    if (!this.seat || (pose === "lie" && !this.canLie)) return;
+    this.seatPose = pose;
+    this.place(this.seat, new Box3().setFromObject(this.seat));
+  }
+
+  private place(seat: Object3D, box: Box3) {
+    this.lying = this.seatPose === "lie";
     const top = this.lying ? Math.min(box.max.y, 0.55) : Math.min(box.max.y, 0.55) - 0.05;
     this.root.position.set(this.pos.x, top, this.pos.z);
     const longAlongX = box.max.x - box.min.x > box.max.z - box.min.z;
     this.root.rotation.y = this.lying ? (longAlongX ? Math.PI / 2 : 0) : seatFacing(seat, box);
+    this.avatar?.holdBook(this.seatPose === "read");
   }
 
   stand() {
     if (!this.seat) return;
     this.seat = null;
     this.lying = false;
+    this.seatPose = "sit";
+    this.avatar?.holdBook(false);
     this.root.position.y = 0;
   }
 
@@ -129,7 +155,7 @@ export class Character {
   }
 
   private chooseActivity(dt: number, music: number): Activity {
-    if (this.seat) return this.lying ? "lie" : "sit";
+    if (this.seat) return this.lying ? "lie" : this.seatPose;
     if (this.walking) {
       this.emote = null;
       this.idleFor = 0;

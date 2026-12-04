@@ -16,6 +16,7 @@ export const ACTIONS = [
   "dashboard",
   "calendar",
   "settings",
+  "board",
   "seat",
 ] as const;
 
@@ -35,6 +36,7 @@ const LABELS: Record<HubAction, string> = {
   dashboard: "Dashboard",
   calendar: "Calendar",
   settings: "Settings",
+  board: "Picture board",
   seat: "Sit down",
 };
 

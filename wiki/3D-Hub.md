@@ -1,6 +1,8 @@
 # The 3D hub
 
-The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **3D hub** in the top bar; click **Normal mode** (top right) to go back.
+The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **3D hub** in the top bar and the room opens **in its own window**, so you can keep it next to your notes or on another screen. **Open LifeHQ** (top right) brings the main window forward. In the browser preview the hub opens inside the page instead, with **Normal mode** to go back.
+
+Both windows share the same vault, settings and music: what you write in the hub shows up in the app, and the speaker shows the song playing in the app.
 
 ## Controls
 
@@ -24,19 +26,45 @@ When the LifeHQ window loses focus, the character starts roaming **unless it is 
 
 ## Furniture
 
-Each room has one piece of furniture per feature. Click it and your character walks over and opens a console:
+Click a piece of furniture and your character walks over and opens a pop-up. Furniture with more than one panel shows them as tabs. Click the sliders icon in the pop-up to **choose what it shows**; your choice is saved for that piece of furniture.
 
-| Furniture action              | Console commands                                                            |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| Diary                         | Type anything to add a time-stamped entry; `open` shows today in the editor |
-| Tasks                         | `add <text>`; type a task's number to complete it                           |
-| Notes                         | Type words to search; `open <n>` opens a result                             |
-| Music                         | `play`, `pause`, `next`, `prev`, `youtube`                                  |
-| Dashboard, Calendar, Settings | `open` shows that page in normal mode                                       |
-| Seat (sofa, bench, chair)     | Your character sits down                                                    |
-| Bed (a seat named "Bed")      | Your character lies down and sleeps                                         |
+| Furniture                 | Shows by default                                                             |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| Speaker                   | **Now playing**: the song, artist, play/pause, next, previous, YouTube Music |
+| Desk                      | **Computer** (diary, tasks, notes and music consoles) and **Papers**         |
+| Picture board             | **Pictures** from your gallery                                               |
+| Notes, Tasks              | A console for that feature                                                   |
+| Calendar                  | **Clock & weather**, and a link to the diary                                 |
+| Dashboard, Settings       | A link to that page in LifeHQ                                                |
+| Seat (sofa, bench, chair) | Your character sits down                                                     |
+| Bed (a seat named "Bed")  | Your character lies down and sleeps                                          |
 
-Every console also knows `help`, `clear` and `exit`. Music furniture (speakers, jukebox, RGB tower) pulses while music plays.
+Panels you can pick: Now playing, Computer, Papers, Pictures, Tasks, Diary, Notes, Clock & weather and Open in LifeHQ.
+
+- **Papers** is a notepad saved to `Hub/Desk papers.md` in your vault.
+- **Consoles** know `help`, `clear` and `exit`. Diary: type anything to add a time-stamped entry. Tasks: `add <text>`, or a task's number to complete it. Notes: type words to search, `open <n>` to open a result. Music: `play`, `pause`, `next`, `prev`, `youtube`.
+
+Music furniture (speakers, jukebox, RGB tower) pulses while music plays.
+
+## Gallery and the picture board
+
+Open the **Picture board** and click **Import pictures** to add images (PNG, JPEG, GIF, WebP). They are copied to the `Gallery` folder in your vault, so they travel with your notes. In the **Gallery** tab, click a picture to pin it to the board or take it down; up to six fit. Pinned pictures hang on the cork board in the room as little framed photos.
+
+## The sofa
+
+Sitting on a seat shows a bar at the bottom with poses:
+
+- **Sit**
+- **Lie down** (on seats long enough, like the sofa)
+- **Read a book**: your character opens a book on their lap
+- **Play with your pet**: your pets come over and play in front of you
+- **Stand up**
+
+## The window, time of day and weather
+
+The Starter room and the Gamer bedroom have a window. The sky outside and the light in the room follow the time of day: sunrise, golden hour, dusk and a starry night with the moon.
+
+To follow your real weather too, open the **Calendar** and in **Clock & weather** search for your city or press **Use my location** (LifeHQ asks before sharing it, and only keeps a rounded position). Clouds, fog, rain, snow and storms then show in the window, and grey weather dims the room. Weather comes from [Open-Meteo](https://open-meteo.com) (no account needed) and refreshes every 15 minutes. **Forget** removes the place. Without a place, the hub guesses the daylight from your clock and time zone.
 
 ## Rooms and skins
 

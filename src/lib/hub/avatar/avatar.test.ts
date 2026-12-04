@@ -56,7 +56,18 @@ describe("avatar look", () => {
 });
 
 describe("poses", () => {
-  const activities: Activity[] = ["idle", "walk", "sit", "lie", "wave", "dance", "stretch", "look"];
+  const activities: Activity[] = [
+    "idle",
+    "walk",
+    "sit",
+    "lie",
+    "read",
+    "play",
+    "wave",
+    "dance",
+    "stretch",
+    "look",
+  ];
 
   it("gives finite rotations for every activity", () => {
     for (const activity of activities) {
@@ -76,6 +87,13 @@ describe("poses", () => {
     const sit = poseFor({ activity: "sit", t: 0, since: 0, phase: 0 });
     expect(sit.joints.hipL![0]).toBeCloseTo(-Math.PI / 2);
     expect(poseFor({ activity: "lie", t: 0, since: 0, phase: 0 }).pitch).toBeCloseTo(-Math.PI / 2);
+  });
+
+  it("reads and plays while seated, thighs level", () => {
+    for (const activity of ["read", "play"] as const) {
+      const pose = poseFor({ activity, t: 1, since: 1, phase: 0 });
+      expect(pose.joints.hipL![0]).toBeCloseTo(-Math.PI / 2, 1);
+    }
   });
 
   it("blends part of the way between two poses", () => {

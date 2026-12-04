@@ -1,5 +1,7 @@
 import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
 import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
+import { normalizePanels, type PanelChoice } from "../hub/popups/panels";
+import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 
 export type CalendarView = "month" | "week" | "workweek" | "day";
@@ -25,6 +27,12 @@ export interface Settings {
   pet: string;
   avatar: AvatarLook;
   pets: PetLook[];
+  /** What each piece of furniture shows when you use it. */
+  hubPanels: PanelChoice;
+  /** Gallery pictures pinned to the hub's picture board. */
+  boardPictures: string[];
+  /** Where you are, for the hub window's daylight and weather. Null: guess from the clock. */
+  place: Place | null;
   vimMode: boolean;
   lineNumbers: "off" | "relative" | "absolute";
   banners: "all" | "daily" | "off";
@@ -47,6 +55,9 @@ export const DEFAULT_SETTINGS: Settings = {
   pet: "builtin",
   avatar: DEFAULT_LOOK,
   pets: DEFAULT_PETS,
+  hubPanels: {},
+  boardPictures: [],
+  place: null,
   vimMode: true,
   lineNumbers: "relative",
   banners: "all",
@@ -73,6 +84,11 @@ export function parseSettings(json: string | null): Settings {
     };
     merged.avatar = normalizeLook(saved.avatar);
     merged.pets = saved.pets === undefined ? DEFAULT_PETS : normalizePets(saved.pets);
+    merged.hubPanels = normalizePanels(saved.hubPanels);
+    merged.boardPictures = Array.isArray(saved.boardPictures)
+      ? saved.boardPictures.filter((p: unknown) => typeof p === "string")
+      : [];
+    merged.place = normalizePlace(saved.place);
     if (LEGACY_BUILTIN.includes(merged.hubCharacter)) merged.hubCharacter = "builtin";
     if (LEGACY_BUILTIN.includes(merged.pet)) merged.pet = "builtin";
     return withProfileId(merged);

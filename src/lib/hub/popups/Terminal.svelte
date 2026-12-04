@@ -1,23 +1,17 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { fly } from "svelte/transition";
-  import type { Skin } from "../skins";
-  import type { ConsoleContext, ConsoleProgram } from "./programs";
+  import type { ConsoleContext, ConsoleProgram } from "../console/programs";
 
+  /** A little text console running one program, in the room's skin colours. */
   let {
     program,
-    label,
-    skin,
     ctx,
-    onClose,
+    onExit,
   }: {
     program: ConsoleProgram;
-    label: string;
-    skin: Skin;
     ctx: ConsoleContext;
-    onClose: () => void;
+    onExit: () => void;
   } = $props();
-
   interface Line {
     text: string;
     kind: "out" | "in" | "dim";
@@ -46,29 +40,18 @@
     input = "";
     if (!command) return;
     print([`> ${command}`], "in");
-    if (command === "exit" || command === "quit") return onClose();
+    if (command === "exit" || command === "quit") return onExit();
     if (command === "clear") return void (lines = []);
     if (command === "help") return print([...program.help, "clear, exit"], "dim");
     print(await program.run(command, ctx));
   }
 
   function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape") onClose();
+    if (event.key === "Escape") onExit();
   }
 </script>
 
-<div
-  class="console"
-  style:--bg={skin.consoleBg}
-  style:--fg={skin.consoleText}
-  style:--hl={skin.consoleAccent}
-  transition:fly={{ y: 24, duration: 240 }}
->
-  <header>
-    <span class="dots"><i></i><i></i><i></i></span>
-    <span>lifehq://{program.title.toLowerCase()} — {label}</span>
-    <button class="close" onclick={onClose} aria-label="Close">×</button>
-  </header>
+<div class="console">
   <div class="screen" bind:this={screen}>
     {#each lines as line, i (i)}
       <div class="line {line.kind}">{line.text}</div>
@@ -83,24 +66,14 @@
 
 <style>
   .console {
-    position: absolute;
-    left: 50%;
-    bottom: 6%;
-    translate: -50% 0;
-    width: min(40rem, 92vw);
-    height: min(24rem, 55vh);
+    position: relative;
+    height: 100%;
     display: flex;
     flex-direction: column;
     background: var(--bg);
     color: var(--fg);
-    border: 1px solid color-mix(in srgb, var(--hl) 60%, transparent);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.4),
-      0 0 40px color-mix(in srgb, var(--hl) 35%, transparent);
     font-family: var(--mono);
     font-size: 0.92rem;
-    backdrop-filter: blur(8px);
     overflow: hidden;
   }
   /* Faint scanlines for the retro console feel. */
@@ -110,32 +83,6 @@
     inset: 0;
     pointer-events: none;
     background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.12) 2px 3px);
-  }
-  header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0.8rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--hl) 30%, transparent);
-    color: var(--hl);
-    font-size: 0.8rem;
-  }
-  .dots i {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-right: 4px;
-    border-radius: 50%;
-    background: var(--hl);
-    opacity: 0.6;
-  }
-  .close {
-    margin-left: auto;
-    background: none;
-    border: none;
-    color: var(--fg);
-    font-size: 1.2rem;
-    padding: 0 0.3rem;
   }
   .screen {
     flex: 1;

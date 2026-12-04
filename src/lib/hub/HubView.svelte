@@ -11,13 +11,25 @@
   import type { AvatarLook } from "./avatar/look";
   import type { PetLook } from "./pets/look";
   import Creator from "./creator/Creator.svelte";
-  import { PROGRAMS, type ConsoleContext } from "./console/programs";
-  import ConsolePopup from "./console/ConsolePopup.svelte";
+  import type { ConsoleContext } from "./console/programs";
+  import FurniturePopup from "./popups/FurniturePopup.svelte";
+  import { panelsFor, type FurnitureAction, type PanelId } from "./popups/panels";
+  import { pictureUrl } from "./popups/gallery";
+  import type { SeatPose } from "./character";
   import type { ControlMode } from "./controlMode";
   import type { Interactable } from "./tags";
+  import { daylight, guessElevation, sunElevation } from "./sky/daylight";
+  import { fetchWeather, type Place, type Weather } from "./sky/weather";
+  import { remoteMusic } from "./window/remote.svelte";
+  import { EVENTS, send } from "./window/bridge";
   import Icon from "../ui/Icon.svelte";
 
+  /** True in the hub's own window: the app (and the music player) live in the main window. */
+  let { standalone = false }: { standalone?: boolean } = $props();
+
   const VIEWS: ViewId[] = ["dashboard", "diary", "notes", "tasks", "music", "settings"];
+  // svelte-ignore state_referenced_locally
+  const player = standalone ? remoteMusic : music;
 
   let container = $state<HTMLElement>();
   let engine: HubEngine | null = null;
@@ -34,22 +46,29 @@
       return app.vault!;
     },
     openInApp(target) {
-      using = null;
+      close();
+      if (standalone) return send(EVENTS.open, target);
       if (VIEWS.includes(target as ViewId)) app.go(target as ViewId);
       else app.open(target);
       app.updateSettings({ mode: "normal" });
     },
-    music,
+    music: player,
   };
+
+  /** Leaves the hub: back to the app (in its own window, the app comes to the front). */
+  function toApp() {
+    if (standalone) send(EVENTS.open, "");
+    else app.updateSettings({ mode: "normal" });
+  }
 
   onMount(() => {
     engine = new HubEngine(container!, {
       onInteract: (item) => (using = item),
       onModeChange: (m) => (mode = m),
       onHover: (label) => (hover = label),
-      onFrame: (t) => music.tick(t),
+      onFrame: (t) => player.tick(t),
       onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
-      musicLevel: () => music.level,
+      musicLevel: () => player.level,
     });
     loadCustomMaps();
     return () => engine?.dispose();
@@ -108,8 +127,61 @@
 
   function close() {
     using = null;
-    noteIndex.reload();
+    if (standalone) send(EVENTS.vaultChanged);
+    else noteIndex.reload();
   }
+
+  function choosePanels(action: FurnitureAction, panels: PanelId[]) {
+    app.updateSettings({ hubPanels: { ...app.settings.hubPanels, [action]: panels } });
+  }
+
+  // Pictures pinned to the picture board.
+  $effect(() => {
+    const paths = $state.snapshot(app.settings.boardPictures);
+    const store = app.fileStore;
+    if (!engine || !store) return;
+    Promise.all(paths.map((p) => pictureUrl(store, p).catch(() => null))).then((urls) =>
+      engine?.setPictures(urls.filter((u): u is string => !!u)),
+    );
+  });
+
+  // Daylight and weather, refreshed every minute.
+  let weather = $state<Weather | null>(null);
+  $effect(() => {
+    const place = $state.snapshot(app.settings.place);
+    const update = () => void updateSky(place);
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  });
+
+  async function updateSky(place: Place | null) {
+    const now = new Date();
+    weather = place ? await fetchWeather(place) : null;
+    const elevation = place ? sunElevation(now, place.lat, place.lon) : guessElevation(now);
+    engine?.setDaylight(daylight(elevation, weather?.sky ?? "clear"));
+  }
+
+  // Things to do on a seat.
+  let canLie = $state(false);
+  let seatPose = $state<SeatPose>("sit");
+  $effect(() => {
+    if (mode !== "seated" || !engine) return;
+    canLie = engine.character.canLie;
+    seatPose = canLie && /bed/i.test(hover ?? "") ? "lie" : "sit";
+  });
+
+  function pose(next: SeatPose) {
+    seatPose = next;
+    engine?.setSeatPose(next);
+  }
+
+  const SEAT_POSES: { id: SeatPose; label: string }[] = [
+    { id: "sit", label: "Sit" },
+    { id: "lie", label: "Lie down" },
+    { id: "read", label: "Read a book" },
+    { id: "play", label: "Play with your pet" },
+  ];
 
   const MODE_LABEL: Record<ControlMode, string> = {
     player: "You're in control",
@@ -126,8 +198,18 @@
     <button onclick={() => engine?.toggleRoaming()}>
       {mode === "roaming" ? "Take control" : "Let it roam"}
     </button>
-    {#if mode === "seated"}<button onclick={() => engine?.standUp()}>Stand up</button>{/if}
   </div>
+
+  {#if mode === "seated" && !using}
+    <div class="hud seat-bar">
+      {#each SEAT_POSES as p (p.id)}
+        {#if (p.id !== "lie" || canLie) && (p.id !== "play" || app.settings.pets.length || app.settings.pet !== "builtin")}
+          <button class:on={seatPose === p.id} onclick={() => pose(p.id)}>{p.label}</button>
+        {/if}
+      {/each}
+      <button onclick={() => engine?.standUp()}>Stand up</button>
+    </div>
+  {/if}
 
   <div class="hud top-right">
     <select
@@ -147,8 +229,9 @@
     <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Character and pets">
       <Icon name="pet" size={16} /> Character
     </button>
-    <button class="primary" onclick={() => app.updateSettings({ mode: "normal" })}>
-      <Icon name="dashboard" size={16} /> Normal mode
+    <button class="primary" onclick={toApp}>
+      <Icon name="dashboard" size={16} />
+      {standalone ? "Open LifeHQ" : "Normal mode"}
     </button>
   </div>
 
@@ -169,12 +252,21 @@
     />
   {/if}
 
-  {#if using && using.action !== "seat"}
-    <ConsolePopup
-      program={PROGRAMS[using.action]}
+  {#if using && using.action !== "seat" && app.fileStore}
+    {@const action = using.action}
+    <FurniturePopup
+      {action}
       label={using.label}
       {skin}
       {ctx}
+      panels={panelsFor(action, app.settings.hubPanels)}
+      store={app.fileStore}
+      pictures={app.settings.boardPictures}
+      place={app.settings.place}
+      {weather}
+      onPanels={(panels) => choosePanels(action, panels)}
+      onPictures={(paths) => app.updateSettings({ boardPictures: paths })}
+      onPlace={(place) => app.updateSettings({ place })}
       onClose={close}
     />
   {/if}
@@ -228,6 +320,24 @@
   .top-left {
     top: 1rem;
     left: 1rem;
+  }
+  .seat-bar {
+    left: 50%;
+    bottom: 2.6rem;
+    translate: -50% 0;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: rgb(20 22 45 / 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .seat-bar button {
+    border-radius: 999px;
+    background: transparent;
+    border-color: transparent;
+  }
+  .seat-bar button.on {
+    background: var(--hl);
+    color: #fff;
   }
   .top-right {
     top: 1rem;

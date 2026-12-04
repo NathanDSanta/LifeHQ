@@ -2,6 +2,7 @@ import { Color, Group, MeshStandardMaterial } from "three";
 import { cushion, frameOnBackWall, mug, petBed, pottedPlant } from "./decor";
 import { box, canvasMaterial, cylinder, glow, item, light, mat, paint, roomShell } from "./kit";
 import type { BuiltRoom } from "./types";
+import { skyWindow } from "../sky/skyView";
 
 /** A cozy gamer bedroom with RGB lights that cycle colours. */
 export function buildBedroom(): BuiltRoom {
@@ -101,9 +102,13 @@ export function buildBedroom(): BuiltRoom {
   const rgbLight = light("#ff4fd8", 4, -2, 2.4, -2, 8);
   root.add(rgbLight, light("#9fb4ff", 3, 2, 2.6, 2, 9));
 
+  const outside = skyWindow(8, -1.6, 1.2, 1.2, 1.1);
+  root.add(outside.group);
+
   const hue = new Color();
   return {
     root,
+    skies: [outside.view],
     update: (t) => {
       hue.setHSL((((t * 0.00005) % 1) + 1) % 1, 0.9, 0.6);
       (rgb as MeshStandardMaterial).emissive.copy(hue);

@@ -1,4 +1,4 @@
-import { Group, Vector3 } from "three";
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { disposeTree } from "../shapes";
 import { buildBody } from "./body";
 import { type Expression } from "./face";
@@ -20,6 +20,7 @@ export class Avatar {
   private blinkIn = 2;
   private blinkLeft = 0;
   private sway = 0;
+  private book: Group | null = null;
 
   constructor(look: AvatarLook) {
     this.setLook(look);
@@ -36,6 +37,18 @@ export class Avatar {
     this.rig.joints.head.add(this.head.group);
     this.rig.root.traverse((o) => (o.castShadow = true));
     this.root.add(this.rig.root);
+    this.book = null;
+  }
+
+  /** Shows or hides an open book held in front of the chest, for reading. */
+  holdBook(show: boolean) {
+    if (show && !this.book) {
+      this.book = openBook();
+      this.book.position.set(0, -0.03, 0.27);
+      this.book.rotation.x = -1.0;
+      this.rig.joints.chest.add(this.book);
+    }
+    if (this.book) this.book.visible = show;
   }
 
   update(dt: number, input: PoseInput, speed: number) {
@@ -50,7 +63,8 @@ export class Avatar {
   /** Lowers the body onto a seat or lays it flat on a bed. */
   private withPlacement(pose: Pose, activity: PoseInput["activity"]): Pose {
     const hips = hipHeight(this.rig.p);
-    if (activity === "sit") return { ...pose, lift: pose.lift - hips + SEAT_DEPTH };
+    if (activity === "sit" || activity === "read" || activity === "play")
+      return { ...pose, lift: pose.lift - hips + SEAT_DEPTH };
     if (activity === "lie") return { ...pose, lift: pose.lift + BED_THICKNESS };
     return pose;
   }
@@ -100,8 +114,27 @@ export class Avatar {
   }
 }
 
+/** Two pages and a cover, opened in a shallow V. */
+function openBook(): Group {
+  const book = new Group();
+  const cover = new MeshStandardMaterial({ color: "#b5452f", roughness: 0.7 });
+  const paper = new MeshStandardMaterial({ color: "#f6f0e0", roughness: 0.9 });
+  for (const s of [-1, 1]) {
+    const half = new Group();
+    half.rotation.y = s * 0.25;
+    const page = new Mesh(new BoxGeometry(0.1, 0.14, 0.012), paper);
+    page.position.x = s * 0.05;
+    const back = new Mesh(new BoxGeometry(0.105, 0.145, 0.004), cover);
+    back.position.set(s * 0.05, 0, -0.008);
+    half.add(page, back);
+    book.add(half);
+  }
+  return book;
+}
+
 function expressionFor(activity: PoseInput["activity"], blinking: boolean): Expression {
   if (activity === "lie") return "sleep";
+  if (activity === "play") return "happy";
   if (activity === "dance" || activity === "wave") return "happy";
   return blinking ? "blink" : "normal";
 }

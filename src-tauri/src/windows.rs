@@ -1,4 +1,4 @@
-//! Extra windows: the desktop companion and the YouTube Music player.
+//! Extra windows: the 3D hub, the desktop companion and the YouTube Music player.
 
 use tauri::{
     AppHandle, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window,
@@ -6,6 +6,7 @@ use tauri::{
 };
 
 const COMPANION: &str = "companion";
+const HUB: &str = "hub";
 const YOUTUBE: &str = "youtube";
 const YOUTUBE_URL: &str = "https://music.youtube.com";
 const YOUTUBE_BRIDGE: &str = include_str!("scripts/youtube_bridge.js");
@@ -25,6 +26,23 @@ pub fn show_main(app: &AppHandle) {
         let _ = window.show();
         let _ = window.set_focus();
     }
+}
+
+/// The 3D hub in its own window, so it can sit on another screen next to the app.
+#[tauri::command]
+pub async fn hub_open(app: AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window(HUB) {
+        window.show().map_err(|e| e.to_string())?;
+        return window.set_focus().map_err(|e| e.to_string());
+    }
+    let url = WebviewUrl::App("index.html?view=hub".into());
+    WebviewWindowBuilder::new(&app, HUB, url)
+        .title("LifeHQ hub")
+        .inner_size(1280.0, 800.0)
+        .min_inner_size(640.0, 420.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 /// A transparent, always-on-top window showing your whole room as a little diorama,

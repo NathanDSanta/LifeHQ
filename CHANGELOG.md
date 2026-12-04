@@ -18,6 +18,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
 - Up to four pets: cats (7 coats), dogs (7 breeds), snakes, hamsters, bunnies, birds and turtles, with their own walks, naps and moods.
 - Blender characters can use `Sleep`, `Wave`, `Dance` and `Stretch` animations too.
+- The 3D hub opens in its own window, sharing the vault, settings and music with the app.
+- Furniture opens pop-ups where you choose what is shown: now playing on the speaker, a computer and papers on the desk, pictures on the board, clock and weather, consoles and app links.
+- A simple picture gallery (vault `Gallery` folder) with import; pin up to six pictures to the room's picture board.
+- Sofa poses: sit, lie down, read a book, play with your pet.
+- The room has a window; the sky and the lighting follow the time of day and the weather for your city or shared location.
 
 ### Changed
 
