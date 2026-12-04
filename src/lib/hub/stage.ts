@@ -1,13 +1,20 @@
 import {
   ACESFilmicToneMapping,
+  Box3,
   DirectionalLight,
   HemisphereLight,
   OrthographicCamera,
   PCFSoftShadowMap,
   SRGBColorSpace,
   Scene,
+  Vector3,
   WebGLRenderer,
+  type Object3D,
 } from "three";
+
+/** The camera looks at its focus point from this direction (isometric). */
+const VIEW_OFFSET = new Vector3(12, 12, 12);
+const HOME = new Vector3(0, 0.6, 0);
 
 /**
  * The renderer, scene, lights and isometric camera. Rendering runs on the GPU
@@ -21,6 +28,10 @@ export class Stage {
   readonly sky = new HemisphereLight("#dfe6ff", "#2a2440", 1.1);
   /** How many metres of the room fit vertically on screen. */
   viewSize = 11;
+  private focus = HOME.clone();
+  private focusGoal = HOME.clone();
+  private zoomGoal: number | null = null;
+  private zoomBefore = 1;
 
   constructor(private container: HTMLElement) {
     this.renderer = new WebGLRenderer({
@@ -36,8 +47,7 @@ export class Stage {
     container.appendChild(this.renderer.domElement);
 
     // Classic isometric view from the open corner, looking at the two back walls.
-    this.camera.position.set(12, 12, 12);
-    this.camera.lookAt(0, 0.6, 0);
+    this.placeCamera();
     this.camera.near = 0.1;
     this.camera.far = 100;
 
@@ -71,11 +81,61 @@ export class Stage {
   }
 
   zoom(delta: number) {
+    if (this.zoomGoal !== null) return; // the camera is busy gliding
     this.camera.zoom = Math.min(2.5, Math.max(0.6, this.camera.zoom * (delta > 0 ? 0.9 : 1.1)));
     this.camera.updateProjectionMatrix();
   }
 
+  /** Glides the camera to look closely at a point (e.g. the character), or back home with null. */
+  setFocus(point: Vector3 | null, zoom = 2.2) {
+    if (point && this.zoomGoal === null) this.zoomBefore = this.camera.zoom;
+    this.focusGoal.copy(point ?? HOME);
+    this.zoomGoal = point ? zoom : this.zoomBefore;
+  }
+
+  /** Frames a whole object (e.g. a room) so it just fits the window. */
+  fitTo(object: Object3D, margin = 1.08) {
+    const box = new Box3().setFromObject(object);
+    const centre = box.getCenter(new Vector3());
+    this.focus.copy(centre);
+    this.focusGoal.copy(centre);
+    this.placeCamera();
+    this.camera.updateMatrixWorld();
+    const view = this.camera.matrixWorldInverse;
+    const projected = new Box3();
+    for (const x of [box.min.x, box.max.x])
+      for (const y of [box.min.y, box.max.y])
+        for (const z of [box.min.z, box.max.z])
+          projected.expandByPoint(new Vector3(x, y, z).applyMatrix4(view));
+    const size = projected.getSize(new Vector3());
+    const { clientWidth: w, clientHeight: h } = this.container;
+    const aspect = w && h ? w / h : 1;
+    this.viewSize = Math.max(size.y, size.x / aspect) * margin;
+    this.resize();
+  }
+
+  private placeCamera() {
+    this.camera.position.copy(this.focus).add(VIEW_OFFSET);
+    this.camera.lookAt(this.focus);
+  }
+
+  /** Eases the camera towards its focus and zoom goals. */
+  private glide() {
+    if (this.focus.distanceToSquared(this.focusGoal) > 1e-6) {
+      this.focus.lerp(this.focusGoal, 0.08);
+      this.placeCamera();
+    }
+    if (this.zoomGoal === null) return;
+    this.camera.zoom += (this.zoomGoal - this.camera.zoom) * 0.08;
+    if (Math.abs(this.zoomGoal - this.camera.zoom) < 0.002) {
+      this.camera.zoom = this.zoomGoal;
+      if (this.focusGoal.equals(HOME)) this.zoomGoal = null;
+    }
+    this.camera.updateProjectionMatrix();
+  }
+
   render() {
+    this.glide();
     this.renderer.render(this.scene, this.camera);
   }
 

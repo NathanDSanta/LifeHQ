@@ -6,7 +6,11 @@
   import { HubEngine } from "./engine";
   import { BUILTIN_MAPS, type MapDef } from "./maps";
   import { SKINS, skinById } from "./skins";
-  import { customMap, listModels, loadModel } from "./assets";
+  import { customMap, listModels } from "./assets";
+  import { dressCharacter, dressPets } from "./dress";
+  import type { AvatarLook } from "./avatar/look";
+  import type { PetLook } from "./pets/look";
+  import Wardrobe from "./wardrobe/Wardrobe.svelte";
   import { PROGRAMS, type ConsoleContext } from "./console/programs";
   import ConsolePopup from "./console/ConsolePopup.svelte";
   import type { ControlMode } from "./controlMode";
@@ -21,6 +25,7 @@
   let hover = $state<string | null>(null);
   let using = $state<Interactable | null>(null);
   let maps = $state<MapDef[]>(BUILTIN_MAPS);
+  let dressing = $state(false);
 
   const skin = $derived(skinById(app.settings.hubSkin));
 
@@ -43,7 +48,7 @@
       onModeChange: (m) => (mode = m),
       onHover: (label) => (hover = label),
       onFrame: (t) => music.tick(t),
-      onBack: () => (using ? close() : engine?.standUp()),
+      onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
       musicLevel: () => music.level,
     });
     loadCustomMaps();
@@ -68,30 +73,54 @@
   });
 
   $effect(() => {
-    engine?.character.setColor(skin.character);
     engine?.stage.setTint(skin.light);
   });
 
-  // Use a Blender character or pet if one is chosen in Settings.
+  // Dress the character and pets from settings (built-in looks or Blender models).
+  let dressedAs = "";
   $effect(() => {
-    const name = app.settings.hubCharacter;
-    if (name !== "capsule" && app.fileStore && engine) {
-      loadModel(app.fileStore, "characters", name).then((m) =>
-        engine?.character.useModel(m.scene, m.animations),
-      );
-    }
+    const { hubCharacter, avatar } = app.settings;
+    const key = hubCharacter + JSON.stringify(avatar);
+    if (!engine || key === dressedAs) return;
+    dressedAs = key;
+    dressCharacter(engine.crew, $state.snapshot(app.settings), app.fileStore);
+  });
+
+  let petsAs = "";
+  $effect(() => {
+    const { pet, pets } = app.settings;
+    const key = pet + JSON.stringify(pets);
+    if (!engine || key === petsAs) return;
+    petsAs = key;
+    dressPets(engine.crew, $state.snapshot(app.settings), app.fileStore);
   });
 
   $effect(() => {
-    const name = app.settings.pet;
-    if (name !== "blob" && app.fileStore && engine) {
-      loadModel(app.fileStore, "pets", name).then((m) => engine?.pet.useModel(m.scene));
-    }
+    if (engine) engine.paused = using !== null || dressing;
   });
 
+  // While the wardrobe is open the character stands still and the camera zooms in.
   $effect(() => {
-    if (engine) engine.paused = using !== null;
+    if (dressing) engine?.startPosing();
+    else engine?.stopPosing();
   });
+
+  /** Shows a change at once and saves it shortly after, so dragging a colour stays smooth. */
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  function saveSoon(patch: { avatar?: AvatarLook; pets?: PetLook[] }) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => app.updateSettings(patch), 350);
+  }
+
+  function changeLook(avatar: AvatarLook) {
+    app.settings.avatar = avatar;
+    saveSoon({ avatar });
+  }
+
+  function changePets(pets: PetLook[]) {
+    app.settings.pets = pets;
+    saveSoon({ pets });
+  }
 
   function close() {
     using = null;
@@ -131,6 +160,9 @@
     >
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
+    <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Wardrobe and pets">
+      <Icon name="pet" size={16} /> Wardrobe
+    </button>
     <button class="primary" onclick={() => app.updateSettings({ mode: "normal" })}>
       <Icon name="dashboard" size={16} /> Normal mode
     </button>
@@ -139,8 +171,20 @@
   {#if hover && !using}<div class="tooltip">{hover}</div>{/if}
 
   <div class="hud bottom-left muted">
-    Click to walk · WASD or stick to move · E / A to use · Esc / B to leave · scroll to zoom
+    Click to walk · click yourself to wave · WASD or stick to move · E / A to use · Esc / B to leave
+    · scroll to zoom
   </div>
+
+  {#if dressing}
+    <Wardrobe
+      look={app.settings.avatar}
+      pets={app.settings.pets}
+      usingModel={app.settings.hubCharacter !== "builtin"}
+      onLook={changeLook}
+      onPets={changePets}
+      onClose={() => (dressing = false)}
+    />
+  {/if}
 
   {#if using && using.action !== "seat"}
     <ConsolePopup
@@ -189,6 +233,10 @@
     display: inline-flex;
     gap: 0.35rem;
     align-items: center;
+  }
+  .hud button.on {
+    border-color: var(--hl);
+    color: var(--hl);
   }
   .hud button.primary {
     background: var(--hl);
