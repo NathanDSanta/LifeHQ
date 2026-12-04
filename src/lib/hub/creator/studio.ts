@@ -81,9 +81,10 @@ export class Studio {
   }
 
   /** A picture of the character wearing `look`, framed on `view`. */
-  avatarShot(look: AvatarLook, view: View): Shot {
+  async avatarShot(look: AvatarLook, view: View): Promise<Shot> {
     const avatar = new Avatar(look);
-    avatar.update(1, { activity: "idle", t: 0, since: 0, phase: 0 }, 0);
+    await avatar.ready;
+    avatar.update(0.5, { activity: "idle", t: 0, since: 0, phase: 0 }, 0);
     const { target, distance } = framing(avatar, view);
     return { object: avatar.root, target, distance, dispose: () => avatar.dispose() };
   }

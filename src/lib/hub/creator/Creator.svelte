@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import Icon from "../../ui/Icon.svelte";
-  import { DEFAULT_LOOK, optionLabel, randomLook, type AvatarLook } from "../avatar/look";
+  import { loadCatalog, type Catalog } from "../avatar/kit";
+  import { BODIES, DEFAULT_LOOK, type AvatarLook } from "../avatar/look";
+  import { randomLook } from "../avatar/random";
   import { PRESETS } from "../avatar/presets";
   import { SPECIES, STYLES, type PetLook } from "../pets/look";
   import LookPanel from "./LookPanel.svelte";
@@ -45,12 +47,14 @@
   let pose = $state<StudioPose>("idle");
   let petIndex = $state(0);
   let thumbs = $state<Record<string, string>>({});
+  let kit = $state<Catalog | null>(null);
   let stage = $state<HTMLElement>();
   let studio: Studio | null = null;
 
   const section = $derived(SECTIONS.find((s) => s.id === page));
 
   onMount(() => {
+    loadCatalog().then((c) => (kit = c));
     studio = new Studio(stage!);
     showSubject();
     return () => studio?.dispose();
@@ -149,17 +153,15 @@
             done(`${species}:${style.id}`),
           );
         }
-    for (const group of SECTIONS.find((x) => x.id === open)?.groups ?? []) {
-      if (group.kind !== "tiles") continue;
-      for (const option of group.options) {
-        const variant = { ...current, [group.field]: option };
+    if (open === "body")
+      for (const body of BODIES) {
+        const variant = { ...current, body };
         thumbnails.request(
-          JSON.stringify(variant) + group.view,
-          () => s.avatarShot(variant, group.view),
-          done(`${group.field}:${option}`),
+          JSON.stringify(variant),
+          () => s.avatarShot(variant, "full"),
+          done(`body:${body}`),
         );
       }
-    }
   }
 
   function save() {
@@ -202,7 +204,9 @@
     </div>
     <div class="poses">
       {#each POSES as p (p)}
-        <button class:on={pose === p} onclick={() => (pose = p)}>{optionLabel(p)}</button>
+        <button class:on={pose === p} onclick={() => (pose = p)}>
+          {p[0].toUpperCase() + p.slice(1)}
+        </button>
       {/each}
     </div>
   </div>
@@ -235,6 +239,7 @@
         <LookPanel
           {section}
           look={draft.look}
+          {kit}
           {thumbs}
           onChange={(patch) => changeLook(patch, false)}
           onRecord={record}
@@ -243,7 +248,11 @@
       {/if}
     </div>
     <footer>
-      <button title="Random look" onclick={() => changeLook(randomLook())}>
+      <button
+        title="Random look"
+        disabled={!kit}
+        onclick={() => kit && changeLook(randomLook(kit))}
+      >
         <Icon name="sparkle" size={15} /> Random
       </button>
       <button disabled={!history.length} onclick={undo}>Undo</button>

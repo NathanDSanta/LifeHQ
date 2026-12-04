@@ -21,7 +21,8 @@ export class Thumbnails {
   private scene = new Scene();
   private camera = new PerspectiveCamera(28, 1, 0.02, 30);
   private cache = new Map<string, string>();
-  private queue: { key: string; make: () => Shot; done: (url: string) => void }[] = [];
+  private queue: { key: string; make: () => Shot | Promise<Shot>; done: (url: string) => void }[] =
+    [];
   private running = false;
 
   constructor() {
@@ -29,7 +30,7 @@ export class Thumbnails {
   }
 
   /** Calls `done` with a picture for `key`, making it with `make` if it is not cached. */
-  request(key: string, make: () => Shot, done: (url: string) => void) {
+  request(key: string, make: () => Shot | Promise<Shot>, done: (url: string) => void) {
     const hit = this.cache.get(key);
     if (hit) return done(hit);
     this.queue = this.queue.filter((j) => j.key !== key);
@@ -42,12 +43,12 @@ export class Thumbnails {
     this.queue = [];
   }
 
-  private run = () => {
+  private run = async () => {
     const job = this.queue.shift();
     if (!job) return void (this.running = false);
     this.running = true;
     try {
-      const url = this.draw(job.make());
+      const url = this.draw(await job.make());
       this.cache.set(job.key, url);
       job.done(url);
     } catch {

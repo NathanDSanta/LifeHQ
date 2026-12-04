@@ -1,0 +1,7083 @@
+{
+ "bodies": {
+  "female": {
+   "glb": "parts/body-female.glb",
+   "materials": [
+    {
+     "name": "AvatarSkin_MAT",
+     "tex": "tex/0c50b31f469c.webp"
+    },
+    {
+     "name": "AvatarMaskEyebrows_MAT",
+     "tex": "tex/955da00101e0.webp"
+    },
+    {
+     "name": "AvatarMaskEyes_MAT",
+     "tex": "tex/0005405ce685.webp"
+    },
+    {
+     "name": "AvatarMaskMouth_MAT",
+     "tex": "tex/f9c500aade3f.webp"
+    }
+   ],
+   "anims": "anims/female.json"
+  },
+  "male": {
+   "glb": "parts/body-male.glb",
+   "materials": [
+    {
+     "name": "AvatarSkin_MAT",
+     "tex": "tex/353f000927fb.webp"
+    },
+    {
+     "name": "AvatarEyebrows_MAT",
+     "tex": "tex/18fbb5f6b653.webp"
+    },
+    {
+     "name": "AvatarEyes_MAT",
+     "tex": "tex/d5b59de204fc.webp"
+    },
+    {
+     "name": "AvatarMouth_MAT",
+     "tex": "tex/3e979977bbcd.webp"
+    }
+   ],
+   "anims": "anims/male.json"
+  }
+ },
+ "slots": {
+  "hair": [
+   {
+    "id": "hair_anime_01",
+    "name": "Idol",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_anime_01-female.glb",
+     "male": "parts/hair-hair_anime_01-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_Anime_Fringe_MAT"
+     ],
+     "male": [
+      "Hair_Anime_Fringe_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_anime_01",
+      "name": "Idol",
+      "thumb": "thumbs/5d772dc0b758.webp",
+      "tex": {
+       "female": [
+        "tex/3708b8e57a3f.webp"
+       ],
+       "male": [
+        "tex/3708b8e57a3f.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_undere",
+    "name": "Undere Hair Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_undere-female.glb",
+     "male": "parts/hair-hair_undere-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_Anime_Long_MAT"
+     ],
+     "male": [
+      "Hair_Anime_Long_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_undere",
+      "name": "Undere Hair Style",
+      "thumb": "thumbs/3aec0e31b794.webp",
+      "tex": {
+       "female": [
+        "tex/96d64f26d05e.webp"
+       ],
+       "male": [
+        "tex/96d64f26d05e.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_bun",
+    "name": "Hair Bun",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_bun-female.glb",
+     "male": "parts/hair-hair_bun-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Bun_Accessory_MAT",
+      "F_Hair_Bun_MAT"
+     ],
+     "male": [
+      "F_Bun_Accessory_MAT",
+      "F_Hair_Bun_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_bun",
+      "name": "Hair Bun",
+      "thumb": "thumbs/44875b15e798.webp",
+      "tex": {
+       "female": [
+        null,
+        "tex/fbf53b5cec18.webp"
+       ],
+       "male": [
+        null,
+        "tex/fbf53b5cec18.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_coolshortstyle",
+    "name": "Short Modern Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_coolshortstyle-female.glb",
+     "male": "parts/hair-hair_coolshortstyle-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_CoolShortStyle_MAT"
+     ],
+     "male": [
+      "F_Hair_CoolShortStyle_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_coolshortstyle",
+      "name": "Short Modern Style",
+      "thumb": "thumbs/5b2c2a97eb61.webp",
+      "tex": {
+       "female": [
+        "tex/28c33bb8b427.webp"
+       ],
+       "male": [
+        "tex/28c33bb8b427.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "cornrows",
+    "name": "Cornrow",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-cornrows-female.glb",
+     "male": "parts/hair-cornrows-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_Cornrows_MAT"
+     ],
+     "male": [
+      "F_Hair_Cornrows_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "cornrows",
+      "name": "Cornrow",
+      "thumb": "thumbs/1a2560d4974b.webp",
+      "tex": {
+       "female": [
+        "tex/c73aaf6a6bf9.webp"
+       ],
+       "male": [
+        "tex/c73aaf6a6bf9.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "double_bun",
+    "name": "Double Bun",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-double_bun-female.glb",
+     "male": "parts/hair-double_bun-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_DoubleBun_MAT",
+      "F_DoubleBun_Accessory_MAT"
+     ],
+     "male": [
+      "F_Hair_DoubleBun_MAT",
+      "F_DoubleBun_Accessory_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "double_bun",
+      "name": "Double Bun",
+      "thumb": "thumbs/eac720ed31d6.webp",
+      "tex": {
+       "female": [
+        "tex/9b5695eeaf7d.webp",
+        null
+       ],
+       "male": [
+        "tex/9b5695eeaf7d.webp",
+        null
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "modern_hair",
+    "name": "Modern Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-modern_hair-female.glb",
+     "male": "parts/hair-modern_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_ModernHair_MAT"
+     ],
+     "male": [
+      "F_Hair_ModernHair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "modern_hair",
+      "name": "Modern Style",
+      "thumb": "thumbs/cd99045fc1ae.webp",
+      "tex": {
+       "female": [
+        "tex/192fada7ffc6.webp"
+       ],
+       "male": [
+        "tex/192fada7ffc6.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_f_oldie",
+    "name": "Short Grandma Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_f_oldie-female.glb",
+     "male": "parts/hair-hair_f_oldie-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_Oldie_01_MAT"
+     ],
+     "male": [
+      "F_Hair_Oldie_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_f_oldie",
+      "name": "Short Grandma Style",
+      "thumb": "thumbs/19ec095e4cff.webp",
+      "tex": {
+       "female": [
+        "tex/2f567f2dfe2a.webp"
+       ],
+       "male": [
+        "tex/2f567f2dfe2a.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_f_oldie_02",
+    "name": "Short Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_f_oldie_02-female.glb",
+     "male": "parts/hair-hair_f_oldie_02-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_Oldie_02_MAT"
+     ],
+     "male": [
+      "F_Hair_Oldie_02_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_f_oldie_02",
+      "name": "Short Hair",
+      "thumb": "thumbs/da8019c04a86.webp",
+      "tex": {
+       "female": [
+        "tex/c65e7b6c2ccc.webp"
+       ],
+       "male": [
+        "tex/c65e7b6c2ccc.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pompous",
+    "name": "Pompous Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-pompous-female.glb",
+     "male": "parts/hair-pompous-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_PompousHair_MAT"
+     ],
+     "male": [
+      "F_Hair_PompousHair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pompous",
+      "name": "Pompous Hair",
+      "thumb": "thumbs/790e23759cc3.webp",
+      "tex": {
+       "female": [
+        "tex/3b5c9305182e.webp"
+       ],
+       "male": [
+        "tex/3b5c9305182e.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pony_tail",
+    "name": "Ponytail",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-pony_tail-female.glb",
+     "male": "parts/hair-pony_tail-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_PonyTail_MAT",
+      "F_PonyTail_Accessory_MAT"
+     ],
+     "male": [
+      "F_Hair_PonyTail_MAT",
+      "F_PonyTail_Accessory_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pony_tail",
+      "name": "Ponytail",
+      "thumb": "thumbs/cd0b1923b65f.webp",
+      "tex": {
+       "female": [
+        "tex/fc873e7b5b73.webp",
+        null
+       ],
+       "male": [
+        "tex/fc873e7b5b73.webp",
+        null
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_punk",
+    "name": "Punk",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_punk-female.glb",
+     "male": "parts/hair-hair_punk-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_Punk_MAT"
+     ],
+     "male": [
+      "Hair_Punk_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_punk",
+      "name": "Punk",
+      "thumb": "thumbs/febf9256a26a.webp",
+      "tex": {
+       "female": [
+        "tex/04322b24691a.webp"
+       ],
+       "male": [
+        "tex/04322b24691a.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "shoulder_bob_hair",
+    "name": "Shoulder Bob Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-shoulder_bob_hair-female.glb",
+     "male": "parts/hair-shoulder_bob_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_ShoulderBobHair_MAT",
+      "F_ShoulderBobHair_Accessory_MAT"
+     ],
+     "male": [
+      "F_Hair_ShoulderBobHair_MAT",
+      "F_ShoulderBobHair_Accessory_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "shoulder_bob_hair",
+      "name": "Shoulder Bob Hair",
+      "thumb": "thumbs/b7da8bac2ab2.webp",
+      "tex": {
+       "female": [
+        "tex/b67997a4a128.webp",
+        null
+       ],
+       "male": [
+        "tex/b67997a4a128.webp",
+        null
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "curly_hair",
+    "name": "Curly Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-curly_hair-female.glb",
+     "male": "parts/hair-curly_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_ShoulderCurlyHair_MAT"
+     ],
+     "male": [
+      "F_Hair_ShoulderCurlyHair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "curly_hair",
+      "name": "Curly Hair",
+      "thumb": "thumbs/3e8a7c52ad30.webp",
+      "tex": {
+       "female": [
+        "tex/55c6e25f133d.webp"
+       ],
+       "male": [
+        "tex/55c6e25f133d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "shoulder_hair",
+    "name": "Shoulder Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-shoulder_hair-female.glb",
+     "male": "parts/hair-shoulder_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_ShoulderBobHair_MAT"
+     ],
+     "male": [
+      "F_Hair_ShoulderBobHair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "shoulder_hair",
+      "name": "Shoulder Hair",
+      "thumb": "thumbs/276967421c94.webp",
+      "tex": {
+       "female": [
+        "tex/8862c79cbaa0.webp"
+       ],
+       "male": [
+        "tex/8862c79cbaa0.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "standard_hair",
+    "name": "Classic Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-standard_hair-female.glb",
+     "male": "parts/hair-standard_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_Standard_MAT"
+     ],
+     "male": [
+      "F_Hair_Standard_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "standard_hair",
+      "name": "Classic Style",
+      "thumb": "thumbs/104a8ac2f4de.webp",
+      "tex": {
+       "female": [
+        "tex/49e8e1c384a7.webp"
+       ],
+       "male": [
+        "tex/49e8e1c384a7.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_stylish_hair",
+    "name": "Short Stylish Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_stylish_hair-female.glb",
+     "male": "parts/hair-hair_stylish_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_StylishHair_MAT"
+     ],
+     "male": [
+      "F_Hair_StylishHair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_stylish_hair",
+      "name": "Short Stylish Hair",
+      "thumb": "thumbs/896879fb952a.webp",
+      "tex": {
+       "female": [
+        "tex/fc3a15016d32.webp"
+       ],
+       "male": [
+        "tex/fc3a15016d32.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "two_tails",
+    "name": "Pigtails",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-two_tails-female.glb",
+     "male": "parts/hair-two_tails-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_Hair_TwoTails_MAT",
+      "F_TwoTails_Accessory_MAT"
+     ],
+     "male": [
+      "F_Hair_TwoTails_MAT",
+      "F_TwoTails_Accessory_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "two_tails",
+      "name": "Pigtails",
+      "thumb": "thumbs/d36a87a6011a.webp",
+      "tex": {
+       "female": [
+        "tex/9baa9c7d05f8.webp",
+        null
+       ],
+       "male": [
+        "tex/9baa9c7d05f8.webp",
+        null
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "moptop",
+    "name": "Moptop",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-moptop-female.glb",
+     "male": "parts/hair-moptop-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_Beatle_MAT"
+     ],
+     "male": [
+      "Hair_Beatle_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "moptop",
+      "name": "Moptop",
+      "thumb": "thumbs/39880a25e7e3.webp",
+      "tex": {
+       "female": [
+        "tex/84579814a10c.webp"
+       ],
+       "male": [
+        "tex/84579814a10c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "curtained_hair",
+    "name": "Curtained hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-curtained_hair-female.glb",
+     "male": "parts/hair-curtained_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_BookStyle_MAT"
+     ],
+     "male": [
+      "M_Hair_BookStyle_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "curtained_hair",
+      "name": "Curtained hair",
+      "thumb": "thumbs/abdce2bea4ca.webp",
+      "tex": {
+       "female": [
+        "tex/75fe3896b59b.webp"
+       ],
+       "male": [
+        "tex/75fe3896b59b.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "cool_hair",
+    "name": "Cool Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-cool_hair-female.glb",
+     "male": "parts/hair-cool_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Cool_MAT"
+     ],
+     "male": [
+      "M_Hair_Cool_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "cool_hair",
+      "name": "Cool Hair",
+      "thumb": "thumbs/479690ae6eaf.webp",
+      "tex": {
+       "female": [
+        "tex/6bc0259b486c.webp"
+       ],
+       "male": [
+        "tex/6bc0259b486c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "keanu_hair",
+    "name": "Keanu Hair Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-keanu_hair-female.glb",
+     "male": "parts/hair-keanu_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Keanu_MAT"
+     ],
+     "male": [
+      "M_Hair_Keanu_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "keanu_hair",
+      "name": "Keanu Hair Style",
+      "thumb": "thumbs/09bd01d2fcdd.webp",
+      "tex": {
+       "female": [
+        "tex/dd2386c94600.webp"
+       ],
+       "male": [
+        "tex/dd2386c94600.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "slicked_hair",
+    "name": "Slicked hairstyle",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-slicked_hair-female.glb",
+     "male": "parts/hair-slicked_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Lamas_MAT",
+      "M_Lamas_Accessory_MAT"
+     ],
+     "male": [
+      "M_Hair_Lamas_MAT",
+      "M_Lamas_Accessory_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "slicked_hair",
+      "name": "Slicked hairstyle",
+      "thumb": "thumbs/8df3ac8dcee4.webp",
+      "tex": {
+       "female": [
+        "tex/4135816529fe.webp",
+        null
+       ],
+       "male": [
+        "tex/4135816529fe.webp",
+        null
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hair_oldie",
+    "name": "Oldie",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-hair_oldie-female.glb",
+     "male": "parts/hair-hair_oldie-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Oldie_01_MAT"
+     ],
+     "male": [
+      "M_Hair_Oldie_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hair_oldie",
+      "name": "Oldie",
+      "thumb": "thumbs/751074acbea4.webp",
+      "tex": {
+       "female": [
+        "tex/545fb4a5b796.webp"
+       ],
+       "male": [
+        "tex/545fb4a5b796.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "punk",
+    "name": "Punk Mohawk",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-punk-female.glb",
+     "male": "parts/hair-punk-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_Mohawk_MAT"
+     ],
+     "male": [
+      "Hair_Mohawk_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "punk",
+      "name": "Punk Mohawk",
+      "thumb": "thumbs/b4fbf11a7f56.webp",
+      "tex": {
+       "female": [
+        "tex/75e70596c9d3.webp"
+       ],
+       "male": [
+        "tex/75e70596c9d3.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "rasta",
+    "name": "Dreads",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-rasta-female.glb",
+     "male": "parts/hair-rasta-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Rasta_01_MAT"
+     ],
+     "male": [
+      "M_Hair_Rasta_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "rasta",
+      "name": "Dreads",
+      "thumb": "thumbs/daed39ed3050.webp",
+      "tex": {
+       "female": [
+        "tex/eb99f78c30c3.webp"
+       ],
+       "male": [
+        "tex/eb99f78c30c3.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "semi_afro",
+    "name": "Small Afro",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-semi_afro-female.glb",
+     "male": "parts/hair-semi_afro-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_SemiAfro_01_MAT"
+     ],
+     "male": [
+      "M_Hair_SemiAfro_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "semi_afro",
+      "name": "Small Afro",
+      "thumb": "thumbs/f186deadf879.webp",
+      "tex": {
+       "female": [
+        "tex/7be45bc878ec.webp"
+       ],
+       "male": [
+        "tex/7be45bc878ec.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "semi_bold",
+    "name": "Bald On Top",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-semi_bold-female.glb",
+     "male": "parts/hair-semi_bold-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_SemiBald_01_MAT"
+     ],
+     "male": [
+      "M_Hair_SemiBald_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "semi_bold",
+      "name": "Bald On Top",
+      "thumb": "thumbs/59c2d98ecbd6.webp",
+      "tex": {
+       "female": [
+        "tex/48e433c919a0.webp"
+       ],
+       "male": [
+        "tex/48e433c919a0.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "short_hair",
+    "name": "Short Hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-short_hair-female.glb",
+     "male": "parts/hair-short_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_ShortHair_01_MAT"
+     ],
+     "male": [
+      "M_Hair_ShortHair_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "short_hair",
+      "name": "Short Hair",
+      "thumb": "thumbs/8ea658b1f9fb.webp",
+      "tex": {
+       "female": [
+        "tex/369bb3587ab7.webp"
+       ],
+       "male": [
+        "tex/369bb3587ab7.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "relaxed_hair",
+    "name": "Relaxed Hair Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-relaxed_hair-female.glb",
+     "male": "parts/hair-relaxed_hair-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Standard_01_MAT"
+     ],
+     "male": [
+      "M_Hair_Standard_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "relaxed_hair",
+      "name": "Relaxed Hair Style",
+      "thumb": "thumbs/ccb25faf0c7c.webp",
+      "tex": {
+       "female": [
+        "tex/64fbe2b4175f.webp"
+       ],
+       "male": [
+        "tex/64fbe2b4175f.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "casual_hair_01",
+    "name": "Casual Hair Style",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-casual_hair_01-female.glb",
+     "male": "parts/hair-casual_hair_01-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT.001"
+     ]
+    },
+    "variants": [
+     {
+      "id": "casual_hair_01",
+      "name": "Casual Hair Style",
+      "thumb": "thumbs/992d79e4c044.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "casual_hair_02",
+    "name": "Elvis Wannabe",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-casual_hair_02-female.glb",
+     "male": "parts/hair-casual_hair_02-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Standard_02_MAT"
+     ],
+     "male": [
+      "M_Hair_Standard_02_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "casual_hair_02",
+      "name": "Elvis Wannabe",
+      "thumb": "thumbs/62ecd9d60768.webp",
+      "tex": {
+       "female": [
+        "tex/b18bc7cf9693.webp"
+       ],
+       "male": [
+        "tex/b18bc7cf9693.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "casual_hair_03",
+    "name": "Simple Hairstyle",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-casual_hair_03-female.glb",
+     "male": "parts/hair-casual_hair_03-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_Standard_03_MAT"
+     ],
+     "male": [
+      "M_Hair_Standard_03_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "casual_hair_03",
+      "name": "Simple Hairstyle",
+      "thumb": "thumbs/f6ad40989a59.webp",
+      "tex": {
+       "female": [
+        "tex/6ac15024d627.webp"
+       ],
+       "male": [
+        "tex/6ac15024d627.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "tall_front_01",
+    "name": "Pompadour hair",
+    "hides": [],
+    "glb": {
+     "female": "parts/hair-tall_front_01-female.glb",
+     "male": "parts/hair-tall_front_01-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_Hair_TallFront_MAT"
+     ],
+     "male": [
+      "M_Hair_TallFront_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "tall_front_01",
+      "name": "Pompadour hair",
+      "thumb": "thumbs/6b28ba18a73b.webp",
+      "tex": {
+       "female": [
+        "tex/2b80ba2d3fc7.webp"
+       ],
+       "male": [
+        "tex/2b80ba2d3fc7.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "beard": [
+   {
+    "id": "balbo_beard",
+    "name": "Balbo",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-balbo_beard-female.glb",
+     "male": "parts/beard-balbo_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "balbo_beard",
+      "name": "Balbo",
+      "thumb": "thumbs/e1ff3ef5e057.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "lincoln_beard",
+    "name": "Lincoln",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-lincoln_beard-female.glb",
+     "male": "parts/beard-lincoln_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "lincoln_beard",
+      "name": "Lincoln",
+      "thumb": "thumbs/d268d03845e0.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "beard",
+    "name": "Beard",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-beard-female.glb",
+     "male": "parts/beard-beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "beard",
+      "name": "Beard",
+      "thumb": "thumbs/02b5e081bacb.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "chin_beard",
+    "name": "Soul Patch",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-chin_beard-female.glb",
+     "male": "parts/beard-chin_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "chin_beard",
+      "name": "Soul Patch",
+      "thumb": "thumbs/d507db492ceb.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "french_beard",
+    "name": "French Moustache",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-french_beard-female.glb",
+     "male": "parts/beard-french_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "french_beard",
+      "name": "French Moustache",
+      "thumb": "thumbs/aec8c52416d5.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "full_beard",
+    "name": "Full Beard",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-full_beard-female.glb",
+     "male": "parts/beard-full_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "full_beard",
+      "name": "Full Beard",
+      "thumb": "thumbs/4b09d8fe7683.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "goatee_beard",
+    "name": "Goatee",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-goatee_beard-female.glb",
+     "male": "parts/beard-goatee_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "goatee_beard",
+      "name": "Goatee",
+      "thumb": "thumbs/2767fe82e2b9.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "granpa_beard",
+    "name": "Walrus",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-granpa_beard-female.glb",
+     "male": "parts/beard-granpa_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "granpa_beard",
+      "name": "Walrus",
+      "thumb": "thumbs/6824ecf19d7d.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "horseshoe_beard",
+    "name": "Horseshoe",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-horseshoe_beard-female.glb",
+     "male": "parts/beard-horseshoe_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "horseshoe_beard",
+      "name": "Horseshoe",
+      "thumb": "thumbs/1a9b27fe49e0.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "handlebar",
+    "name": "Handlebar",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-handlebar-female.glb",
+     "male": "parts/beard-handlebar-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "handlebar",
+      "name": "Handlebar",
+      "thumb": "thumbs/293a4161bb40.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "Mustache_Short_Beard",
+    "name": "Anchor Beard",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-Mustache_Short_Beard-female.glb",
+     "male": "parts/beard-Mustache_Short_Beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "Mustache_Short_Beard",
+      "name": "Anchor Beard",
+      "thumb": "thumbs/38c349ba6b4e.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "short_boxed_beard",
+    "name": "Short Boxed",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-short_boxed_beard-female.glb",
+     "male": "parts/beard-short_boxed_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "short_boxed_beard",
+      "name": "Short Boxed",
+      "thumb": "thumbs/8cf12d2ee6b9.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "old_mustache_beard",
+    "name": "Chevron",
+    "hides": [],
+    "glb": {
+     "female": "parts/beard-old_mustache_beard-female.glb",
+     "male": "parts/beard-old_mustache_beard-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Hair_MAT"
+     ],
+     "male": [
+      "Hair_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "old_mustache_beard",
+      "name": "Chevron",
+      "thumb": "thumbs/450e00e6381a.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "top": [
+   {
+    "id": "bee_t_shirt",
+    "name": "Bee T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-bee_t_shirt-female.glb",
+     "male": "parts/top-bee_t_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Stripe_T-Shirt_FEMALE_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "Stripe_T-Shirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "bee_t_shirt",
+      "name": "Bee T-Shirt",
+      "thumb": "thumbs/2e450eecf6b3.webp",
+      "tex": {
+       "female": [
+        "tex/00903e8fe7ad.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/15b2877ae896.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "black_top",
+    "name": "Black Top",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-black_top-female.glb",
+     "male": "parts/top-black_top-male.glb"
+    },
+    "materials": {
+     "female": [
+      "BlackCropTop_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "BlackCropTop_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "black_top",
+      "name": "Black Top",
+      "thumb": "thumbs/54b2db9c7e89.webp",
+      "tex": {
+       "female": [
+        "tex/5fbc5f53d6c3.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/5fbc5f53d6c3.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "simple_blue_tshirt",
+    "name": "Simple Blue T-shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-simple_blue_tshirt-female.glb",
+     "male": "parts/top-simple_blue_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "LightBlueTee_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "LightBlueTee_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "simple_blue_tshirt",
+      "name": "Simple Blue T-shirt",
+      "thumb": "thumbs/dd7d1056809f.webp",
+      "tex": {
+       "female": [
+        "tex/06a1f1440bf8.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/4b79b90024d0.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_blue_elegant_shirt",
+    "name": "Blue Elegant Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_blue_elegant_shirt-female.glb",
+     "male": "parts/top-f_blue_elegant_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "ElegantShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "ElegantShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_blue_elegant_shirt",
+      "name": "Blue Elegant Shirt",
+      "thumb": "thumbs/ef9c7d24e70c.webp",
+      "tex": {
+       "female": [
+        "tex/a19233e92f03.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/a19233e92f03.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_blue_jacket",
+    "name": "Blue Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_blue_jacket-female.glb",
+     "male": "parts/top-f_blue_jacket-male.glb"
+    },
+    "materials": {
+     "female": [
+      "BlueBlazer_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "BlueBlazer_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_blue_jacket",
+      "name": "Blue Jacket",
+      "thumb": "thumbs/ae75362f0a05.webp",
+      "tex": {
+       "female": [
+        "tex/906ab21b3395.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/906ab21b3395.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "brown_sleveless_dress",
+    "name": "Brown Sleeveless Dress",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-brown_sleveless_dress-female.glb",
+     "male": "parts/top-brown_sleveless_dress-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_BrownSleevelessDress_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_BrownSleevelessDress_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "brown_sleveless_dress",
+      "name": "Brown Sleeveless Dress",
+      "thumb": "thumbs/a6589b08b98d.webp",
+      "tex": {
+       "female": [
+        "tex/ab4997becbe8.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/ab4997becbe8.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "croupier_shirt",
+    "name": "Croupier Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-croupier_shirt-female.glb",
+     "male": "parts/top-croupier_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "CasinoShirt_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "CasinoShirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "croupier_shirt",
+      "name": "Croupier Shirt",
+      "thumb": "thumbs/23a040268de0.webp",
+      "tex": {
+       "female": [
+        "tex/7c91a208f35b.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/8226de734fed.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "colored_sweater",
+    "name": "Colored Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-colored_sweater-female.glb",
+     "male": "parts/top-colored_sweater-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_ColoredPullover_MAT"
+     ],
+     "male": [
+      "F_uBody_ColoredPullover_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "colored_sweater",
+      "name": "Colored Sweater",
+      "thumb": "thumbs/c7b8632c4c3c.webp",
+      "tex": {
+       "female": [
+        "tex/e1015da3db64.webp"
+       ],
+       "male": [
+        "tex/e1015da3db64.webp"
+       ]
+      }
+     },
+     {
+      "id": "baggy_pullover",
+      "name": "Baggy Pullover",
+      "thumb": "thumbs/0e0484d11f18.webp",
+      "tex": {
+       "female": [
+        "tex/a7aadbd516f6.webp"
+       ],
+       "male": [
+        "tex/a41e80ef0f10.webp"
+       ]
+      }
+     },
+     {
+      "id": "m_sweater_02",
+      "name": "Christmas Sweater",
+      "thumb": "thumbs/fd06c334164b.webp",
+      "tex": {
+       "female": [
+        "tex/5812106f6c61.webp"
+       ],
+       "male": [
+        "tex/1816e7f59d61.webp"
+       ]
+      }
+     },
+     {
+      "id": "turtle_neck_sweater",
+      "name": "Turtle Neck Sweater",
+      "thumb": "thumbs/526074d894d2.webp",
+      "tex": {
+       "female": [
+        "tex/280bde58f222.webp"
+       ],
+       "male": [
+        "tex/7d288b755aac.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "elegant_striped_shirt",
+    "name": "Elegant Striped Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-elegant_striped_shirt-female.glb",
+     "male": "parts/top-elegant_striped_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT.001",
+      "ElegantStripedShirt_MAT"
+     ],
+     "male": [
+      "ElegantStripedShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "elegant_striped_shirt",
+      "name": "Elegant Striped Shirt",
+      "thumb": "thumbs/ca6659728ef8.webp",
+      "tex": {
+       "female": [
+        "tex/0c50b31f469c.webp",
+        "tex/a85802b62d14.webp"
+       ],
+       "male": [
+        "tex/a85802b62d14.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "simple_green_tshirt",
+    "name": "Simple Green T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-simple_green_tshirt-female.glb",
+     "male": "parts/top-simple_green_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "LightGreen_Tee_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "LightGreen_Tee_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "simple_green_tshirt",
+      "name": "Simple Green T-Shirt",
+      "thumb": "thumbs/235a3f0f7a7c.webp",
+      "tex": {
+       "female": [
+        "tex/fdc444911544.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/fdc444911544.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "light_green_shirt",
+    "name": "Light Green Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-light_green_shirt-female.glb",
+     "male": "parts/top-light_green_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_LightGreenShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_LightGreenShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "light_green_shirt",
+      "name": "Light Green Shirt",
+      "thumb": "thumbs/516bc42b80d8.webp",
+      "tex": {
+       "female": [
+        "tex/1e902d2061aa.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/975ec624855b.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_pink_simple_tshirt",
+    "name": "Simple Pink T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_pink_simple_tshirt-female.glb",
+     "male": "parts/top-f_pink_simple_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Pink_T-Shirt_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "Pink_T-Shirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_pink_simple_tshirt",
+      "name": "Simple Pink T-Shirt",
+      "thumb": "thumbs/cf55043aedcd.webp",
+      "tex": {
+       "female": [
+        "tex/13bb5f715c0c.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/1db787bbf208.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "f_simple_yellow_tshirt",
+      "name": "Simple Yellow T-shirt",
+      "thumb": "thumbs/14ffce040c03.webp",
+      "tex": {
+       "female": [
+        "tex/8198213464df.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/f6a06bc3dea7.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "blue_tshirt",
+      "name": "Blue T-Shirt",
+      "thumb": "thumbs/2243a46d1537.webp",
+      "tex": {
+       "female": [
+        "tex/c8269c8eeb4b.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/1633f9a630c9.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "green_tshirt",
+      "name": "Green T-Shirt",
+      "thumb": "thumbs/3bdd6ca51a78.webp",
+      "tex": {
+       "female": [
+        "tex/9a001c9ad37e.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/629224562afc.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "red_tshirt",
+      "name": "Red T-Shirt",
+      "thumb": "thumbs/ff7b16b3fed1.webp",
+      "tex": {
+       "female": [
+        "tex/816c6c069d52.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/1fc6c009aeab.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "orangebasictshirt",
+      "name": "Orange T-Shirt",
+      "thumb": "thumbs/1776da83ad82.webp",
+      "tex": {
+       "female": [
+        "tex/b8084154f266.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/eee247da7f20.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_pride_t_shirt",
+    "name": "Gay Pride T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_pride_t_shirt-female.glb",
+     "male": "parts/top-f_pride_t_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "PrideVest_MALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "PrideVest_FEMALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_pride_t_shirt",
+      "name": "Gay Pride T-Shirt",
+      "thumb": "thumbs/b091df8162fd.webp",
+      "tex": {
+       "female": [
+        "tex/bd4d629d8256.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/6caa388e2284.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_red_simple_tshirt",
+    "name": "Red Simple T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_red_simple_tshirt-female.glb",
+     "male": "parts/top-f_red_simple_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "DarkRed_T-Shirt_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "DarkRed_T-Shirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_red_simple_tshirt",
+      "name": "Red Simple T-Shirt",
+      "thumb": "thumbs/b1a64f321ba9.webp",
+      "tex": {
+       "female": [
+        "tex/8164ec7a5620.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/8d309692cdf6.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_red_elegant_jacket",
+    "name": "Red Elegant Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_red_elegant_jacket-female.glb",
+     "male": "parts/top-f_red_elegant_jacket-male.glb"
+    },
+    "materials": {
+     "female": [
+      "uBody_RedElgantJacket_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "uBody_RedElgantJacket_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_red_elegant_jacket",
+      "name": "Red Elegant Jacket",
+      "thumb": "thumbs/0e9a57a72a0b.webp",
+      "tex": {
+       "female": [
+        "tex/9318c25591e0.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/9318c25591e0.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "Red_topcoat",
+    "name": "Red Topcoat",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-Red_topcoat-female.glb",
+     "male": "parts/top-Red_topcoat-male.glb"
+    },
+    "materials": {
+     "female": [
+      "RedJacket_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "RedJacket_MAT",
+      "AvatarSkin_MAT.001"
+     ]
+    },
+    "variants": [
+     {
+      "id": "Red_topcoat",
+      "name": "Red Topcoat",
+      "thumb": "thumbs/048f9be8bdc9.webp",
+      "tex": {
+       "female": [
+        "tex/6558eb46c834.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/6558eb46c834.webp",
+        "tex/0c50b31f469c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "roller_outfit",
+    "name": "Roller Skate Outfit",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-roller_outfit-female.glb",
+     "male": "parts/top-roller_outfit-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_RollerOutfit_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "uBody_RollerOutfit_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "roller_outfit",
+      "name": "Roller Skate Outfit",
+      "thumb": "thumbs/12d811f3efe3.webp",
+      "tex": {
+       "female": [
+        "tex/89a553f8203b.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/a1a9c2b84754.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "school_shirt",
+    "name": "School Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-school_shirt-female.glb",
+     "male": "parts/top-school_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "SchoolShirt_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "SchoolShirt_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "school_shirt",
+      "name": "School Shirt",
+      "thumb": "thumbs/6fff72df0559.webp",
+      "tex": {
+       "female": [
+        "tex/2400ededdfed.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/2400ededdfed.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_sport_purple_tshirt",
+    "name": "Purple Sport T-shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_sport_purple_tshirt-female.glb",
+     "male": "parts/top-f_sport_purple_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "PurpleSportTShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "PurpleSportTShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_sport_purple_tshirt",
+      "name": "Purple Sport T-shirt",
+      "thumb": "thumbs/e06faf8bdb65.webp",
+      "tex": {
+       "female": [
+        "tex/f0e019b25cb2.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/f0e019b25cb2.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "striped_top",
+    "name": "Striped Top",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-striped_top-female.glb",
+     "male": "parts/top-striped_top-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_StripeTop_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_StripeTop_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "striped_top",
+      "name": "Striped Top",
+      "thumb": "thumbs/5410fd4f4719.webp",
+      "tex": {
+       "female": [
+        "tex/e02445fcfa41.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/6df5c2556869.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_sweater",
+    "name": "Yellow Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_sweater-female.glb",
+     "male": "parts/top-f_sweater-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_Sweater_01b_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "M_uBody_Sweater_01b_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_sweater",
+      "name": "Yellow Sweater",
+      "thumb": "thumbs/adac68926c17.webp",
+      "tex": {
+       "female": [
+        "tex/77c01990af34.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/77c01990af34.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_body_swimsuit",
+    "name": "Swimsuit",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_body_swimsuit-female.glb",
+     "male": "parts/top-f_body_swimsuit-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Swimsuit",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "Swimsuit",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_body_swimsuit",
+      "name": "Swimsuit",
+      "thumb": "thumbs/dc7c4e6757b4.webp",
+      "tex": {
+       "female": [
+        "tex/bcd94a8f1edb.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/bcd94a8f1edb.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_white_shirt",
+    "name": "White Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-f_white_shirt-female.glb",
+     "male": "parts/top-f_white_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "WhiteShirt_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "WhiteShirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_white_shirt",
+      "name": "White Shirt",
+      "thumb": "thumbs/7163a831e175.webp",
+      "tex": {
+       "female": [
+        "tex/fba0e3c7ed88.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/9bef35ea9c53.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "white_top",
+    "name": "White Top",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-white_top-female.glb",
+     "male": "parts/top-white_top-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_WhiteTop_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_WhiteTop_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "white_top",
+      "name": "White Top",
+      "thumb": "thumbs/1139e0c12d30.webp",
+      "tex": {
+       "female": [
+        "tex/49d18d8349cd.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/1f926060d920.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "lovely_yellow_shirt",
+    "name": "Lovely Yellow Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-lovely_yellow_shirt-female.glb",
+     "male": "parts/top-lovely_yellow_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_YellowLovelyTShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_YellowLovelyTShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "lovely_yellow_shirt",
+      "name": "Lovely Yellow Shirt",
+      "thumb": "thumbs/85db1464d3e2.webp",
+      "tex": {
+       "female": [
+        "tex/d5b2d5a3f044.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/171507efb8ed.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "black_jacket",
+    "name": "Black Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-black_jacket-female.glb",
+     "male": "parts/top-black_jacket-male.glb"
+    },
+    "materials": {
+     "female": [
+      "BikerJacket_MAT"
+     ],
+     "male": [
+      "BikerJacket_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "black_jacket",
+      "name": "Black Jacket",
+      "thumb": "thumbs/db81eb6b1a77.webp",
+      "tex": {
+       "female": [
+        "tex/a80855f57328.webp"
+       ],
+       "male": [
+        "tex/a80855f57328.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "elegant_sweater",
+    "name": "Elegant Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-elegant_sweater-female.glb",
+     "male": "parts/top-elegant_sweater-male.glb"
+    },
+    "materials": {
+     "female": [
+      "uBody_ElegantSweater_MAT"
+     ],
+     "male": [
+      "uBody_ElegantSweater_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "elegant_sweater",
+      "name": "Elegant Sweater",
+      "thumb": "thumbs/d0d9ea082ce3.webp",
+      "tex": {
+       "female": [
+        "tex/53653c8e68b5.webp"
+       ],
+       "male": [
+        "tex/53653c8e68b5.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "green_square_shirt",
+    "name": "Green Square Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-green_square_shirt-female.glb",
+     "male": "parts/top-green_square_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "GreenCheckeredShirt_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "GreenCheckeredShirt_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "green_square_shirt",
+      "name": "Green Square Shirt",
+      "thumb": "thumbs/85bde8729f62.webp",
+      "tex": {
+       "female": [
+        "tex/4eb00c72e3ee.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/4eb00c72e3ee.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "green_hoodie",
+    "name": "Green Hoodie",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-green_hoodie-female.glb",
+     "male": "parts/top-green_hoodie-male.glb"
+    },
+    "materials": {
+     "female": [
+      "BasicHoodie_MAT"
+     ],
+     "male": [
+      "BasicHoodie_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "green_hoodie",
+      "name": "Green Hoodie",
+      "thumb": "thumbs/112fbe569215.webp",
+      "tex": {
+       "female": [
+        "tex/b04e6fc1ad2b.webp"
+       ],
+       "male": [
+        "tex/b04e6fc1ad2b.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pride_tshirt",
+    "name": "Gay Pride T-Shirts",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-pride_tshirt-female.glb",
+     "male": "parts/top-pride_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Pride_T-Shirt_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "Pride_T-Shirt_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pride_tshirt",
+      "name": "Gay Pride T-Shirts",
+      "thumb": "thumbs/742d9b304e2a.webp",
+      "tex": {
+       "female": [
+        "tex/c114805ecc21.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/1dbdd45a7545.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "puffer_jacket_hoodie",
+    "name": "Puffer Jacket Hoodie",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-puffer_jacket_hoodie-female.glb",
+     "male": "parts/top-puffer_jacket_hoodie-male.glb"
+    },
+    "materials": {
+     "female": [
+      "RedPufferHoodie_MAT"
+     ],
+     "male": [
+      "RedPufferHoodie_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "puffer_jacket_hoodie",
+      "name": "Puffer Jacket Hoodie",
+      "thumb": "thumbs/1d64de509c67.webp",
+      "tex": {
+       "female": [
+        "tex/a0e6118b7d54.webp"
+       ],
+       "male": [
+        "tex/a0e6118b7d54.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "puffer_jacket",
+    "name": "Puffer Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-puffer_jacket-female.glb",
+     "male": "parts/top-puffer_jacket-male.glb"
+    },
+    "materials": {
+     "female": [
+      "GreyPuffer_MAT"
+     ],
+     "male": [
+      "GreyPuffer_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "puffer_jacket",
+      "name": "Puffer Jacket",
+      "thumb": "thumbs/d526854a4f03.webp",
+      "tex": {
+       "female": [
+        "tex/8501da393d88.webp"
+       ],
+       "male": [
+        "tex/8501da393d88.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "red_square_shirt",
+    "name": "Red Square Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-red_square_shirt-female.glb",
+     "male": "parts/top-red_square_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "RedCheckeredShirt_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "RedCheckeredShirt_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "red_square_shirt",
+      "name": "Red Square Shirt",
+      "thumb": "thumbs/9dd5858fd085.webp",
+      "tex": {
+       "female": [
+        "tex/d43843841c31.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/d43843841c31.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "safari_shirt",
+    "name": "Safari Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-safari_shirt-female.glb",
+     "male": "parts/top-safari_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "SafariShirt_MAT"
+     ],
+     "male": [
+      "SafariShirt_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "safari_shirt",
+      "name": "Safari Shirt",
+      "thumb": "thumbs/7594c747e929.webp",
+      "tex": {
+       "female": [
+        "tex/36c7654dde92.webp"
+       ],
+       "male": [
+        "tex/36c7654dde92.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sleeveless_punk_shirt",
+    "name": "Sleeveless Punk shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-sleeveless_punk_shirt-female.glb",
+     "male": "parts/top-sleeveless_punk_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "SkullVest_FEMALE_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "SkullVest_MALE_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sleeveless_punk_shirt",
+      "name": "Sleeveless Punk shirt",
+      "thumb": "thumbs/606660840bf9.webp",
+      "tex": {
+       "female": [
+        "tex/dac787669dcf.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/56d05136d0e5.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "soccer_shirt",
+    "name": "Soccer T-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-soccer_shirt-female.glb",
+     "male": "parts/top-soccer_shirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "YellowNo1_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "YellowNo1_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "soccer_shirt",
+      "name": "Soccer T-Shirt",
+      "thumb": "thumbs/5e7bce4573c3.webp",
+      "tex": {
+       "female": [
+        "tex/5061195301ff.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/5061195301ff.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sport_jacket",
+    "name": "Sport Jacket",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-sport_jacket-female.glb",
+     "male": "parts/top-sport_jacket-male.glb"
+    },
+    "materials": {
+     "female": [
+      "SportJacket_MAT"
+     ],
+     "male": [
+      "SportJacket_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sport_jacket",
+      "name": "Sport Jacket",
+      "thumb": "thumbs/84bd5b8e36d4.webp",
+      "tex": {
+       "female": [
+        "tex/697a374739ce.webp"
+       ],
+       "male": [
+        "tex/697a374739ce.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "striped_pijama",
+    "name": "Striped Pajama Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-striped_pijama-female.glb",
+     "male": "parts/top-striped_pijama-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_StripedPyjamas_01_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_StripedPyjamas_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "striped_pijama",
+      "name": "Striped Pajama Shirt",
+      "thumb": "thumbs/0c5a7350263f.webp",
+      "tex": {
+       "female": [
+        "tex/f5a33df20532.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/f5a33df20532.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "striped_shirt_01",
+    "name": "Green Striped Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-striped_shirt_01-female.glb",
+     "male": "parts/top-striped_shirt_01-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_StripedShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_StripedShirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "striped_shirt_01",
+      "name": "Green Striped Shirt",
+      "thumb": "thumbs/4bcb75563d75.webp",
+      "tex": {
+       "female": [
+        "tex/a7b8ac146b26.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/a7b8ac146b26.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "m_sweater",
+    "name": "Blue and Red Sweater",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-m_sweater-female.glb",
+     "male": "parts/top-m_sweater-male.glb"
+    },
+    "materials": {
+     "female": [
+      "Sweater01_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "Sweater01_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "m_sweater",
+      "name": "Blue and Red Sweater",
+      "thumb": "thumbs/762bf9633dfc.webp",
+      "tex": {
+       "female": [
+        "tex/ebc57e416792.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/ebc57e416792.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "yellow_tshirt",
+    "name": "YellowT-Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-yellow_tshirt-female.glb",
+     "male": "parts/top-yellow_tshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_uBody_YellowTShirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_uBody_YellowTShirtMAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "yellow_tshirt",
+      "name": "YellowT-Shirt",
+      "thumb": "thumbs/21f4a3737f47.webp",
+      "tex": {
+       "female": [
+        "tex/b42a67289864.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/97287afb0758.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "denimdungareesblue",
+    "name": "Denim Blue Dungarees",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-denimdungareesblue-female.glb",
+     "male": "parts/top-denimdungareesblue-male.glb"
+    },
+    "materials": {
+     "female": [
+      "DenimDungarees_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "DenimDungarees_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "denimdungareesblue",
+      "name": "Denim Blue Dungarees",
+      "thumb": "thumbs/0d62274325c8.webp",
+      "tex": {
+       "female": [
+        "tex/99d6fad7b978.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/99d6fad7b978.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "denimdungareesred",
+      "name": "Denim Red Dungarees",
+      "thumb": "thumbs/b08564828436.webp",
+      "tex": {
+       "female": [
+        "tex/7ee16f5591a4.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/7ee16f5591a4.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "poloblacktshirt",
+    "name": "Black Polo T Shirt",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-poloblacktshirt-female.glb",
+     "male": "parts/top-poloblacktshirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "PoloTee_MAT.001",
+      "AvatarSkin_MAT.056"
+     ],
+     "male": [
+      "PoloTee_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "poloblacktshirt",
+      "name": "Black Polo T Shirt",
+      "thumb": "thumbs/45dc9ea1efe5.webp",
+      "tex": {
+       "female": [
+        "tex/4a1e1d808f26.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/4a1e1d808f26.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "polobluetshirt",
+      "name": "Blue Polo T Shirt",
+      "thumb": "thumbs/c8ccabadf24d.webp",
+      "tex": {
+       "female": [
+        "tex/47ede6a8c1f1.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/47ede6a8c1f1.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     },
+     {
+      "id": "polocoloredtshirt",
+      "name": "Colored Polo T Shirt",
+      "thumb": "thumbs/4dd7c284c116.webp",
+      "tex": {
+       "female": [
+        "tex/da760807466c.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/da760807466c.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "skatercoloredlongsleeve",
+    "name": "Colored Skater Long Sleeve",
+    "hides": [
+     "uBody"
+    ],
+    "glb": {
+     "female": "parts/top-skatercoloredlongsleeve-female.glb",
+     "male": "parts/top-skatercoloredlongsleeve-male.glb"
+    },
+    "materials": {
+     "female": [
+      "08 - Default.001"
+     ],
+     "male": [
+      "08 - Default"
+     ]
+    },
+    "variants": [
+     {
+      "id": "skatercoloredlongsleeve",
+      "name": "Colored Skater Long Sleeve",
+      "thumb": "thumbs/91b0c61bad24.webp",
+      "tex": {
+       "female": [
+        "tex/0e5482935de6.webp"
+       ],
+       "male": [
+        "tex/0e5482935de6.webp"
+       ]
+      }
+     },
+     {
+      "id": "skaterquadlongsleeve",
+      "name": "Quad Skater Long Sleeve",
+      "thumb": "thumbs/c4de84fc3621.webp",
+      "tex": {
+       "female": [
+        "tex/e4314ef9a883.webp"
+       ],
+       "male": [
+        "tex/e4314ef9a883.webp"
+       ]
+      }
+     },
+     {
+      "id": "skatertriangleslongsleeve",
+      "name": "Skater Long Sleeve with Triangle Pattern",
+      "thumb": "thumbs/f09139203413.webp",
+      "tex": {
+       "female": [
+        "tex/37db24f0a250.webp"
+       ],
+       "male": [
+        "tex/37db24f0a250.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "bottom": [
+   {
+    "id": "f_african_leggins",
+    "name": "African Leggins",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_african_leggins-female.glb",
+     "male": "parts/bottom-f_african_leggins-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_AfricanLeggings_MAT"
+     ],
+     "male": [
+      "lBody_AfricanLeggings_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_african_leggins",
+      "name": "African Leggins",
+      "thumb": "thumbs/ab39e969d2ae.webp",
+      "tex": {
+       "female": [
+        "tex/612e220b3fa1.webp"
+       ],
+       "male": [
+        "tex/612e220b3fa1.webp"
+       ]
+      }
+     },
+     {
+      "id": "f_red_modern_pants",
+      "name": "Red Modern Pants",
+      "thumb": "thumbs/4d6f8274243a.webp",
+      "tex": {
+       "female": [
+        "tex/5c42f2314494.webp"
+       ],
+       "male": [
+        "tex/5c42f2314494.webp"
+       ]
+      }
+     },
+     {
+      "id": "f_roller_leggings",
+      "name": "Roller leggings",
+      "thumb": "thumbs/23c742d8ba15.webp",
+      "tex": {
+       "female": [
+        "tex/f9acbbdfd40c.webp"
+       ],
+       "male": [
+        "tex/f9acbbdfd40c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_capris",
+    "name": "Brown Capris",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_capris-female.glb",
+     "male": "parts/bottom-f_capris-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_BrownKneesTrousers_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_BrownKneesTrousers_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_capris",
+      "name": "Brown Capris",
+      "thumb": "thumbs/eed2f4f4d07c.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/8dcd1dc06700.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/8dcd1dc06700.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_brown_skirt",
+    "name": "Brown Skirt",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_brown_skirt-female.glb",
+     "male": "parts/bottom-f_brown_skirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_BrownSkirtDRess_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "lBody_BrownSkirtDRess_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_brown_skirt",
+      "name": "Brown Skirt",
+      "thumb": "thumbs/039979eeab36.webp",
+      "tex": {
+       "female": [
+        "tex/888a5023a973.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/888a5023a973.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_brown_trousers",
+    "name": "New Brown Trousers",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_brown_trousers-female.glb",
+     "male": "parts/bottom-f_brown_trousers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_BrownTrousers"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_BrownTrousers"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_brown_trousers",
+      "name": "New Brown Trousers",
+      "thumb": "thumbs/03e54774c801.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/c7588e4f2c9a.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/c7588e4f2c9a.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_country_pants",
+    "name": "Country Music Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_country_pants-female.glb",
+     "male": "parts/bottom-f_country_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_CountryPant_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_CountryPant_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_country_pants",
+      "name": "Country Music Pants",
+      "thumb": "thumbs/0c869216945d.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/0a097c86c4d4.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/0a097c86c4d4.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_diamond_leggings",
+    "name": "Diamond leggings",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_diamond_leggings-female.glb",
+     "male": "parts/bottom-f_diamond_leggings-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_DiamondLeggings_MAT"
+     ],
+     "male": [
+      "lBody_DiamondLeggings_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_diamond_leggings",
+      "name": "Diamond leggings",
+      "thumb": "thumbs/25cfbfaa7254.webp",
+      "tex": {
+       "female": [
+        "tex/cb35ee7422f5.webp"
+       ],
+       "male": [
+        "tex/cb35ee7422f5.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "distressed_black_Jeans",
+    "name": "Worn out black Jeans",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-distressed_black_Jeans-female.glb",
+     "male": "parts/bottom-distressed_black_Jeans-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_DistressedJeans_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "lBody_DistressedJeans_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "distressed_black_Jeans",
+      "name": "Worn out black Jeans",
+      "thumb": "thumbs/0f66cb5ac739.webp",
+      "tex": {
+       "female": [
+        "tex/0f7f7ac53882.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/0f7f7ac53882.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "elegant_blue_trousers",
+    "name": "Elegant Blue Trousers",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-elegant_blue_trousers-female.glb",
+     "male": "parts/bottom-elegant_blue_trousers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_ElegantBlueTrousers"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_ElegantBlueTrousers"
+     ]
+    },
+    "variants": [
+     {
+      "id": "elegant_blue_trousers",
+      "name": "Elegant Blue Trousers",
+      "thumb": "thumbs/5aa5fb765969.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/71c3b9aa921b.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/71c3b9aa921b.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_jeans",
+    "name": "Jeans",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_jeans-female.glb",
+     "male": "parts/bottom-f_jeans-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_Jeans_01_MAT"
+     ],
+     "male": [
+      "lBody_Jeans_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_jeans",
+      "name": "Jeans",
+      "thumb": "thumbs/4dd25550eff2.webp",
+      "tex": {
+       "female": [
+        "tex/15c0e4509c22.webp"
+       ],
+       "male": [
+        "tex/15c0e4509c22.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_red_comfy_pants",
+    "name": "Red Comfy Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_red_comfy_pants-female.glb",
+     "male": "parts/bottom-f_red_comfy_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "20 - Default"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "M_lBody_RedComfortPants"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_red_comfy_pants",
+      "name": "Red Comfy Pants",
+      "thumb": "thumbs/d9337994081d.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/ceca8327ee98.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/ceca8327ee98.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_school_skirt",
+    "name": "School Skirt",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_school_skirt-female.glb",
+     "male": "parts/bottom-f_school_skirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody SchoolSkirt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody SchoolSkirt_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_school_skirt",
+      "name": "School Skirt",
+      "thumb": "thumbs/04b1b33772f3.webp",
+      "tex": {
+       "female": [
+        "tex/d30345828f15.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/d30345828f15.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_short_blue_jeans",
+    "name": "Short Blue Jeans",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_short_blue_jeans-female.glb",
+     "male": "parts/bottom-f_short_blue_jeans-male.glb"
+    },
+    "materials": {
+     "female": [
+      "F_lBody_ShortBlueJeans_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "F_lBody_ShortBlueJeans_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_short_blue_jeans",
+      "name": "Short Blue Jeans",
+      "thumb": "thumbs/ac484c3b2383.webp",
+      "tex": {
+       "female": [
+        "tex/0c774426e635.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/0c774426e635.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_short_colored_leggins",
+    "name": "Short Colored Leggins",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_short_colored_leggins-female.glb",
+     "male": "parts/bottom-f_short_colored_leggins-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_ShortcoloredLeggings_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_ShortcoloredLeggings_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_short_colored_leggins",
+      "name": "Short Colored Leggins",
+      "thumb": "thumbs/1e6451b50511.webp",
+      "tex": {
+       "female": [
+        "tex/5071d42be821.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/5071d42be821.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_sport_shorts",
+    "name": "Sport Shorts",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_sport_shorts-female.glb",
+     "male": "parts/bottom-f_sport_shorts-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_SportShorts_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_SportShorts_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_sport_shorts",
+      "name": "Sport Shorts",
+      "thumb": "thumbs/598b20c60a6d.webp",
+      "tex": {
+       "female": [
+        "tex/5db06d40298a.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/5db06d40298a.webp"
+       ]
+      }
+     },
+     {
+      "id": "soccer_pants",
+      "name": "Soccer Pants",
+      "thumb": "thumbs/4e278d9b0aaf.webp",
+      "tex": {
+       "female": [
+        "tex/6a86b4222156.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/6a86b4222156.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_stripe_long_skirt",
+    "name": "Long Striped Skirt",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_stripe_long_skirt-female.glb",
+     "male": "parts/bottom-f_stripe_long_skirt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_StripeLongSkirt_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "lBody_StripeLongSkirt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_stripe_long_skirt",
+      "name": "Long Striped Skirt",
+      "thumb": "thumbs/7ceb4bdf5b9a.webp",
+      "tex": {
+       "female": [
+        "tex/e1f4cc4ddd55.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/e1f4cc4ddd55.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_stripe_white_pants",
+    "name": "Striped White Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_stripe_white_pants-female.glb",
+     "male": "parts/bottom-f_stripe_white_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_StripeWhitePant_MAT"
+     ],
+     "male": [
+      "lBody_StripeWhitePant_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_stripe_white_pants",
+      "name": "Striped White Pants",
+      "thumb": "thumbs/7949a5d9b26a.webp",
+      "tex": {
+       "female": [
+        "tex/ac4d4d57511f.webp"
+       ],
+       "male": [
+        "tex/ac4d4d57511f.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_yoga_trousers",
+    "name": "Yoga Trousers",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-f_yoga_trousers-female.glb",
+     "male": "parts/bottom-f_yoga_trousers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_YogaTrousers_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_YogaTrousers_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_yoga_trousers",
+      "name": "Yoga Trousers",
+      "thumb": "thumbs/cd523f81de76.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/4c68fc68dc2d.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/4c68fc68dc2d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "basketball_shorts",
+    "name": "Basketball Shorts",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-basketball_shorts-female.glb",
+     "male": "parts/bottom-basketball_shorts-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_BasketballShorts_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "lBody_BasketballShorts_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "basketball_shorts",
+      "name": "Basketball Shorts",
+      "thumb": "thumbs/cf724aa1135c.webp",
+      "tex": {
+       "female": [
+        "tex/17bf6b6cbcc7.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/17bf6b6cbcc7.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "brown_pants_02",
+    "name": "Brown Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-brown_pants_02-female.glb",
+     "male": "parts/bottom-brown_pants_02-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_BrownPants_MAT"
+     ],
+     "male": [
+      "lBody_BrownPants_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "brown_pants_02",
+      "name": "Brown Pants",
+      "thumb": "thumbs/a5724b0fb70e.webp",
+      "tex": {
+       "female": [
+        "tex/3d28662e8dc4.webp"
+       ],
+       "male": [
+        "tex/3d28662e8dc4.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "cargo_shorts",
+    "name": "Cargo Shorts",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-cargo_shorts-female.glb",
+     "male": "parts/bottom-cargo_shorts-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_CargoShorts_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "lBody_CargoShorts_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "cargo_shorts",
+      "name": "Cargo Shorts",
+      "thumb": "thumbs/f18d413a33f2.webp",
+      "tex": {
+       "female": [
+        "tex/48825bfa3bff.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/48825bfa3bff.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "comfortablepants",
+    "name": "Comfortable Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-comfortablepants-female.glb",
+     "male": "parts/bottom-comfortablepants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_ComfortablePants_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_ComfortablePants_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "comfortablepants",
+      "name": "Comfortable Pants",
+      "thumb": "thumbs/aca1952a133c.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/a5743edcdada.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/a5743edcdada.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "grey_joggers",
+    "name": "Grey Joggers",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-grey_joggers-female.glb",
+     "male": "parts/bottom-grey_joggers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_GreyJoggers_MAT"
+     ],
+     "male": [
+      "lBody_GreyJoggers_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "grey_joggers",
+      "name": "Grey Joggers",
+      "thumb": "thumbs/0b0d56a147ab.webp",
+      "tex": {
+       "female": [
+        "tex/51ed5ad4db7c.webp"
+       ],
+       "male": [
+        "tex/51ed5ad4db7c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "hip_hop_joggers",
+    "name": "Hip Hop Joggers",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-hip_hop_joggers-female.glb",
+     "male": "parts/bottom-hip_hop_joggers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_HipHopJoggers_MAT"
+     ],
+     "male": [
+      "lBody_HipHopJoggers_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "hip_hop_joggers",
+      "name": "Hip Hop Joggers",
+      "thumb": "thumbs/70143bb29fea.webp",
+      "tex": {
+       "female": [
+        "tex/c4d9c7447772.webp"
+       ],
+       "male": [
+        "tex/c4d9c7447772.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "kilt",
+    "name": "Kilt",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-kilt-female.glb",
+     "male": "parts/bottom-kilt-male.glb"
+    },
+    "materials": {
+     "female": [
+      "M_lBody_Kilt_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "M_lBody_Kilt_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "kilt",
+      "name": "Kilt",
+      "thumb": "thumbs/5c277e0b34e4.webp",
+      "tex": {
+       "female": [
+        "tex/8580bcfe8bf0.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/8580bcfe8bf0.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "brown_pants",
+    "name": "Brown Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-brown_pants-female.glb",
+     "male": "parts/bottom-brown_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_LongPants_01_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_LongPants_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "brown_pants",
+      "name": "Brown Pants",
+      "thumb": "thumbs/0f98635ee87d.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/bb6b1ddc8b4a.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/bb6b1ddc8b4a.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "oxford_pants",
+    "name": "Oxford Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-oxford_pants-female.glb",
+     "male": "parts/bottom-oxford_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_OxfordPants_MAT"
+     ],
+     "male": [
+      "lBody_OxfordPants_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "oxford_pants",
+      "name": "Oxford Pants",
+      "thumb": "thumbs/3ac1ad912aec.webp",
+      "tex": {
+       "female": [
+        "tex/638868549924.webp"
+       ],
+       "male": [
+        "tex/638868549924.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "safari_pants",
+    "name": "Safari Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-safari_pants-female.glb",
+     "male": "parts/bottom-safari_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_SafariPants_01_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_SafariPants_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "safari_pants",
+      "name": "Safari Pants",
+      "thumb": "thumbs/09038ff6a2a6.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/0bafa325cced.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/0bafa325cced.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "jean_shorts",
+    "name": "Jean Shorts",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-jean_shorts-female.glb",
+     "male": "parts/bottom-jean_shorts-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_ShortPants_01_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "lBody_ShortPants_01_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "jean_shorts",
+      "name": "Jean Shorts",
+      "thumb": "thumbs/09dc0496c0d1.webp",
+      "tex": {
+       "female": [
+        "tex/be10c7711f76.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/be10c7711f76.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pijama_pants",
+    "name": "Striped Pajama Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-pijama_pants-female.glb",
+     "male": "parts/bottom-pijama_pants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "lBody_StripePijama_01_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_StripePijama_01_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pijama_pants",
+      "name": "Striped Pajama Pants",
+      "thumb": "thumbs/602ee66b6467.webp",
+      "tex": {
+       "female": [
+        "tex/353f000927fb.webp",
+        "tex/8b31eb91b843.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/8b31eb91b843.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "striped_swim_suit",
+    "name": "Striped Swimsuit",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-striped_swim_suit-female.glb",
+     "male": "parts/bottom-striped_swim_suit-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_StripeSwimSuit_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_StripeSwimSuit_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "striped_swim_suit",
+      "name": "Striped Swimsuit",
+      "thumb": "thumbs/8101f7bdb4e4.webp",
+      "tex": {
+       "female": [
+        "tex/19a55a6bbf49.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/19a55a6bbf49.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "swim_short",
+    "name": "Swim Short",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-swim_short-female.glb",
+     "male": "parts/bottom-swim_short-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_SwimShort_MAT",
+      "AvatarSkin_MAT.001"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "lBody_SwimShort_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "swim_short",
+      "name": "Swim Short",
+      "thumb": "thumbs/22f96bdf244c.webp",
+      "tex": {
+       "female": [
+        "tex/35dc0827de58.webp",
+        "tex/0c50b31f469c.webp"
+       ],
+       "male": [
+        "tex/353f000927fb.webp",
+        "tex/35dc0827de58.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "trash_jean",
+    "name": "Trash Jeans",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-trash_jean-female.glb",
+     "male": "parts/bottom-trash_jean-male.glb"
+    },
+    "materials": {
+     "female": [
+      "lBody_TrashJeans_01_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "lBody_TrashJeans_01_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "trash_jean",
+      "name": "Trash Jeans",
+      "thumb": "thumbs/c60281f5de42.webp",
+      "tex": {
+       "female": [
+        "tex/f142a8289679.webp",
+        "tex/353f000927fb.webp"
+       ],
+       "male": [
+        "tex/f142a8289679.webp",
+        "tex/353f000927fb.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "corduroygreenpants",
+    "name": "Corduroy Green Pants",
+    "hides": [
+     "lBody"
+    ],
+    "glb": {
+     "female": "parts/bottom-corduroygreenpants-female.glb",
+     "male": "parts/bottom-corduroygreenpants-male.glb"
+    },
+    "materials": {
+     "female": [
+      "CorduroyPants_MAT.001",
+      "AvatarSkin_MAT.003"
+     ],
+     "male": [
+      "CorduroyPants_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "corduroygreenpants",
+      "name": "Corduroy Green Pants",
+      "thumb": "thumbs/06bb497df780.webp",
+      "tex": {
+       "female": [
+        "tex/95d36f892426.webp",
+        "tex/ac0da96eee8a.webp"
+       ],
+       "male": [
+        "tex/95d36f892426.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     },
+     {
+      "id": "corduroypurplepants",
+      "name": "Corduroy Purple Pants",
+      "thumb": "thumbs/6be3515e9579.webp",
+      "tex": {
+       "female": [
+        "tex/350a56564aa4.webp",
+        "tex/ac0da96eee8a.webp"
+       ],
+       "male": [
+        "tex/350a56564aa4.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     },
+     {
+      "id": "corduroysandypants",
+      "name": "Corduroy Sandy Pants",
+      "thumb": "thumbs/82f7a03421fc.webp",
+      "tex": {
+       "female": [
+        "tex/bf6679798107.webp",
+        "tex/ac0da96eee8a.webp"
+       ],
+       "male": [
+        "tex/bf6679798107.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "shoes": [
+   {
+    "id": "bear_slippers",
+    "name": "Bear Slippers",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-bear_slippers-female.glb",
+     "male": "parts/shoes-bear_slippers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "bear_slippers",
+      "name": "Bear Slippers",
+      "thumb": "thumbs/f4481c5ae26c.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/a6d50aa80caa.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/a6d50aa80caa.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "citycomfortableshoes",
+    "name": "Comfortable Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-citycomfortableshoes-female.glb",
+     "male": "parts/shoes-citycomfortableshoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "citycomfortableshoes",
+      "name": "Comfortable Shoes",
+      "thumb": "thumbs/5b7973c37201.webp",
+      "tex": {
+       "female": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "classic_shoes",
+    "name": "Classic Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-classic_shoes-female.glb",
+     "male": "parts/shoes-classic_shoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "classic_shoes",
+      "name": "Classic Shoes",
+      "thumb": "thumbs/3c9cb357c056.webp",
+      "tex": {
+       "female": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "crocs",
+    "name": "Crocs",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-crocs-female.glb",
+     "male": "parts/shoes-crocs-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "crocs",
+      "name": "Crocs",
+      "thumb": "thumbs/16b6d34ab56b.webp",
+      "tex": {
+       "female": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "crocsocks",
+    "name": "Croc Socks",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-crocsocks-female.glb",
+     "male": "parts/shoes-crocsocks-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "crocsocks",
+      "name": "Croc Socks",
+      "thumb": "thumbs/2f1ee886a7e3.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "Espadrilles",
+    "name": "Espadrilles",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-Espadrilles-female.glb",
+     "male": "parts/shoes-Espadrilles-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "Espadrilles",
+      "name": "Espadrilles",
+      "thumb": "thumbs/30e8974b38c1.webp",
+      "tex": {
+       "female": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "bun_shoes",
+    "name": "Bun shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-bun_shoes-female.glb",
+     "male": "parts/shoes-bun_shoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "bun_shoes",
+      "name": "Bun shoes",
+      "thumb": "thumbs/18435efcd6db.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "comfy_green_sandals",
+    "name": "Comfy Green Sandals",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-comfy_green_sandals-female.glb",
+     "male": "parts/shoes-comfy_green_sandals-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "comfy_green_sandals",
+      "name": "Comfy Green Sandals",
+      "thumb": "thumbs/d71852366a1d.webp",
+      "tex": {
+       "female": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pink_sleepers",
+    "name": "Pink Sleepers",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-pink_sleepers-female.glb",
+     "male": "parts/shoes-pink_sleepers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pink_sleepers",
+      "name": "Pink Sleepers",
+      "thumb": "thumbs/a37a3092f49b.webp",
+      "tex": {
+       "female": [
+        "tex/bc29f5f8f827.webp",
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/bc29f5f8f827.webp",
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "ruby_blue_loafer",
+    "name": "Loafer Blue Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-ruby_blue_loafer-female.glb",
+     "male": "parts/shoes-ruby_blue_loafer-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "ruby_blue_loafer",
+      "name": "Loafer Blue Shoes",
+      "thumb": "thumbs/b57e1362d6cf.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "ruby_red_loafer",
+    "name": "Loafer Red Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-ruby_red_loafer-female.glb",
+     "male": "parts/shoes-ruby_red_loafer-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "ruby_red_loafer",
+      "name": "Loafer Red Shoes",
+      "thumb": "thumbs/836a92480eee.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "Moccasin",
+    "name": "Moccasin",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-Moccasin-female.glb",
+     "male": "parts/shoes-Moccasin-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "Moccasin",
+      "name": "Moccasin",
+      "thumb": "thumbs/24d618e0533e.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sport_black_shoes",
+    "name": "Sport Black Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-sport_black_shoes-female.glb",
+     "male": "parts/shoes-sport_black_shoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sport_black_shoes",
+      "name": "Sport Black Shoes",
+      "thumb": "thumbs/7fd60baa921a.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp",
+        "tex/bc29f5f8f827.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp",
+        "tex/bc29f5f8f827.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sport_colored_shoes",
+    "name": "Sport Colored Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-sport_colored_shoes-female.glb",
+     "male": "parts/shoes-sport_colored_shoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sport_colored_shoes",
+      "name": "Sport Colored Shoes",
+      "thumb": "thumbs/bcbcdeaa969e.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp",
+        "tex/bc29f5f8f827.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp",
+        "tex/bc29f5f8f827.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pink_blue_socks",
+    "name": "Pink and Blue Socks",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-pink_blue_socks-female.glb",
+     "male": "parts/shoes-pink_blue_socks-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pink_blue_socks",
+      "name": "Pink and Blue Socks",
+      "thumb": "thumbs/9499bf7f874a.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "red_sandals",
+    "name": "Red Sandals",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-red_sandals-female.glb",
+     "male": "parts/shoes-red_sandals-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "red_sandals",
+      "name": "Red Sandals",
+      "thumb": "thumbs/ded2a7aacdbf.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "comfy_sport_sandals",
+    "name": "Comfy Sport Sandals",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-comfy_sport_sandals-female.glb",
+     "male": "parts/shoes-comfy_sport_sandals-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "comfy_sport_sandals",
+      "name": "Comfy Sport Sandals",
+      "thumb": "thumbs/61ca8c4e01c4.webp",
+      "tex": {
+       "female": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "m_greenflipflops",
+    "name": "Green Flip Flops",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-m_greenflipflops-female.glb",
+     "male": "parts/shoes-m_greenflipflops-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "m_greenflipflops",
+      "name": "Green Flip Flops",
+      "thumb": "thumbs/172356ea3f0f.webp",
+      "tex": {
+       "female": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/a6d50aa80caa.webp",
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "m_mountainshoes.glb",
+    "name": "Mountain Boots",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-m_mountainshoes.glb-female.glb",
+     "male": "parts/shoes-m_mountainshoes.glb-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "m_mountainshoes.glb",
+      "name": "Mountain Boots",
+      "thumb": "thumbs/785fbc3a2964.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp",
+        "tex/a6d50aa80caa.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp",
+        "tex/a6d50aa80caa.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "m_feet_soccershoes",
+    "name": "Soccer Cleats",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-m_feet_soccershoes-female.glb",
+     "male": "parts/shoes-m_feet_soccershoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "m_feet_soccershoes",
+      "name": "Soccer Cleats",
+      "thumb": "thumbs/d3af4248b65c.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "moccasin",
+    "name": "Moccasins",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-moccasin-female.glb",
+     "male": "parts/shoes-moccasin-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "moccasin",
+      "name": "Moccasins",
+      "thumb": "thumbs/26f728c28328.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_m_sandals",
+    "name": "Sandals",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-f_m_sandals-female.glb",
+     "male": "parts/shoes-f_m_sandals-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarSkin_MAT",
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_m_sandals",
+      "name": "Sandals",
+      "thumb": "thumbs/9251c5b8774e.webp",
+      "tex": {
+       "female": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/7528e693956c.webp",
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sneakers",
+    "name": "Sneakers",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-sneakers-female.glb",
+     "male": "parts/shoes-sneakers-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sneakers",
+      "name": "Sneakers",
+      "thumb": "thumbs/56e8c65dbdbf.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sport_blue_shoes",
+    "name": "Sport Blue Shoes",
+    "hides": [
+     "Feet"
+    ],
+    "glb": {
+     "female": "parts/shoes-sport_blue_shoes-female.glb",
+     "male": "parts/shoes-sport_blue_shoes-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT",
+      "AvatarSkin_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "sport_blue_shoes",
+      "name": "Sport Blue Shoes",
+      "thumb": "thumbs/3212b6a51e41.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp",
+        "tex/7528e693956c.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "glasses": [
+   {
+    "id": "black_sun_glasses",
+    "name": "Black Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-black_sun_glasses-female.glb",
+     "male": "parts/glasses-black_sun_glasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "black_sun_glasses",
+      "name": "Black Sunglasses",
+      "thumb": "thumbs/22a5d854328f.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "cyclope",
+    "name": "Cyclope Glasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-cyclope-female.glb",
+     "male": "parts/glasses-cyclope-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "cyclope",
+      "name": "Cyclope Glasses",
+      "thumb": "thumbs/8cdb8ae5f7bd.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_glasses_cat_style",
+    "name": "Cat Style Glasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-f_glasses_cat_style-female.glb",
+     "male": "parts/glasses-f_glasses_cat_style-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_glasses_cat_style",
+      "name": "Cat Style Glasses",
+      "thumb": "thumbs/c0e26ab9aaf3.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_glasses_city",
+    "name": "City Style Glasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-f_glasses_city-female.glb",
+     "male": "parts/glasses-f_glasses_city-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_glasses_city",
+      "name": "City Style Glasses",
+      "thumb": "thumbs/7a917b4f4b2d.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_glasses_fashion",
+    "name": "High Fashion Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-f_glasses_fashion-female.glb",
+     "male": "parts/glasses-f_glasses_fashion-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_glasses_fashion",
+      "name": "High Fashion Sunglasses",
+      "thumb": "thumbs/4123020941bc.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_glasses",
+    "name": "Red Glasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-f_glasses-female.glb",
+     "male": "parts/glasses-f_glasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_glasses",
+      "name": "Red Glasses",
+      "thumb": "thumbs/22d5d4220e35.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "heart_glasses",
+    "name": "Heart Shaped Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-heart_glasses-female.glb",
+     "male": "parts/glasses-heart_glasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "heart_glasses",
+      "name": "Heart Shaped Sunglasses",
+      "thumb": "thumbs/a5f9b2ae3e5c.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "italian_director",
+    "name": "Italian Director Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-italian_director-female.glb",
+     "male": "parts/glasses-italian_director-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "italian_director",
+      "name": "Italian Director Sunglasses",
+      "thumb": "thumbs/8fb81c1e8707.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "aviatorstyle",
+    "name": "Aviator Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-aviatorstyle-female.glb",
+     "male": "parts/glasses-aviatorstyle-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "aviatorstyle",
+      "name": "Aviator Sunglasses",
+      "thumb": "thumbs/790d299c8a45.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "matrix_sunglasses",
+    "name": "Matrix Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-matrix_sunglasses-female.glb",
+     "male": "parts/glasses-matrix_sunglasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "matrix_sunglasses",
+      "name": "Matrix Sunglasses",
+      "thumb": "thumbs/aa8a42af18df.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "piratepatch",
+    "name": "Pirate Patch",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-piratepatch-female.glb",
+     "male": "parts/glasses-piratepatch-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "piratepatch",
+      "name": "Pirate Patch",
+      "thumb": "thumbs/dae4d3e7bcfc.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "retro_sunglasses",
+    "name": "Retro Sunglasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-retro_sunglasses-female.glb",
+     "male": "parts/glasses-retro_sunglasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "retro_sunglasses",
+      "name": "Retro Sunglasses",
+      "thumb": "thumbs/f33dcf284205.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "rounded_sun_glasses",
+    "name": "Rounded Sun Glasses",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-rounded_sun_glasses-female.glb",
+     "male": "parts/glasses-rounded_sun_glasses-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "rounded_sun_glasses",
+      "name": "Rounded Sun Glasses",
+      "thumb": "thumbs/b003631c6b0f.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "thug_life",
+    "name": "Thug Life",
+    "hides": [],
+    "glb": {
+     "female": "parts/glasses-thug_life-female.glb",
+     "male": "parts/glasses-thug_life-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "thug_life",
+      "name": "Thug Life",
+      "thumb": "thumbs/7066213274a0.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "hat": [
+   {
+    "id": "blue_bandana",
+    "name": "Blue Bandana",
+    "hides": [],
+    "glb": {
+     "female": "parts/hat-blue_bandana-female.glb",
+     "male": "parts/hat-blue_bandana-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "blue_bandana",
+      "name": "Blue Bandana",
+      "thumb": "thumbs/cc7eb12664cf.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "diamond_colored_tiara",
+    "name": "Diamond Colored Tiara",
+    "hides": [],
+    "glb": {
+     "female": "parts/hat-diamond_colored_tiara-female.glb",
+     "male": "parts/hat-diamond_colored_tiara-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "diamond_colored_tiara",
+      "name": "Diamond Colored Tiara",
+      "thumb": "thumbs/9d78fe90a530.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "green_stone_tiara",
+    "name": "Green Gemstone Tiara",
+    "hides": [],
+    "glb": {
+     "female": "parts/hat-green_stone_tiara-female.glb",
+     "male": "parts/hat-green_stone_tiara-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "green_stone_tiara",
+      "name": "Green Gemstone Tiara",
+      "thumb": "thumbs/f3ec247fd53d.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "laurel_wreath",
+    "name": "Laurel Wreath",
+    "hides": [],
+    "glb": {
+     "female": "parts/hat-laurel_wreath-female.glb",
+     "male": "parts/hat-laurel_wreath-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "laurel_wreath",
+      "name": "Laurel Wreath",
+      "thumb": "thumbs/ae08c498e864.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "red_bandana",
+    "name": "Red Bandana",
+    "hides": [],
+    "glb": {
+     "female": "parts/hat-red_bandana-female.glb",
+     "male": "parts/hat-red_bandana-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "red_bandana",
+      "name": "Red Bandana",
+      "thumb": "thumbs/098e4ca87148.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "earrings": [
+   {
+    "id": "blue_star_earring",
+    "name": "Blue Star Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-blue_star_earring-female.glb",
+     "male": "parts/earrings-blue_star_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT.001"
+     ],
+     "male": [
+      "AvatarWearable_MAT.001"
+     ]
+    },
+    "variants": [
+     {
+      "id": "blue_star_earring",
+      "name": "Blue Star Earring",
+      "thumb": "thumbs/03a037cc528b.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "green_feather_earring",
+    "name": "Green Feather Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-green_feather_earring-female.glb",
+     "male": "parts/earrings-green_feather_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "green_feather_earring",
+      "name": "Green Feather Earring",
+      "thumb": "thumbs/ed25734b8f0d.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "square_earring",
+    "name": "Square Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-square_earring-female.glb",
+     "male": "parts/earrings-square_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT.001"
+     ],
+     "male": [
+      "AvatarWearable_MAT.001"
+     ]
+    },
+    "variants": [
+     {
+      "id": "square_earring",
+      "name": "Square Earring",
+      "thumb": "thumbs/b0ce4ff6a2c7.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pink_gem_earring",
+    "name": "Pink Gem Earrings",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-pink_gem_earring-female.glb",
+     "male": "parts/earrings-pink_gem_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pink_gem_earring",
+      "name": "Pink Gem Earrings",
+      "thumb": "thumbs/58a14248008d.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_skull_earring",
+    "name": "Skull Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-f_skull_earring-female.glb",
+     "male": "parts/earrings-f_skull_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "f_skull_earring",
+      "name": "Skull Earring",
+      "thumb": "thumbs/fa974307295f.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "thunder_02_earring",
+    "name": "Thunder Earrings",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-thunder_02_earring-female.glb",
+     "male": "parts/earrings-thunder_02_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "thunder_02_earring",
+      "name": "Thunder Earrings",
+      "thumb": "thumbs/c60c30939e92.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "punk_piercing",
+    "name": "Punk Piercing",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-punk_piercing-female.glb",
+     "male": "parts/earrings-punk_piercing-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "punk_piercing",
+      "name": "Punk Piercing",
+      "thumb": "thumbs/a4bdc898f52b.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "golden_earring",
+    "name": "Golden Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-golden_earring-female.glb",
+     "male": "parts/earrings-golden_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "golden_earring",
+      "name": "Golden Earring",
+      "thumb": "thumbs/7e30a6642c0d.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "Thunder_earring",
+    "name": "Thunder Right Earring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-Thunder_earring-female.glb",
+     "male": "parts/earrings-Thunder_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "Thunder_earring",
+      "name": "Thunder Right Earring",
+      "thumb": "thumbs/526b93afec4f.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "toruspiercing",
+    "name": "Torus Piercing",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-toruspiercing-female.glb",
+     "male": "parts/earrings-toruspiercing-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "toruspiercing",
+      "name": "Torus Piercing",
+      "thumb": "thumbs/29cebcc73998.webp",
+      "tex": {
+       "female": [
+        "tex/249c32ef259d.webp"
+       ],
+       "male": [
+        "tex/249c32ef259d.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "triple_ring",
+    "name": "Triple Ring",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-triple_ring-female.glb",
+     "male": "parts/earrings-triple_ring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "triple_ring",
+      "name": "Triple Ring",
+      "thumb": "thumbs/caf29b095173.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pearls_earring",
+    "name": "Pearls Earrings",
+    "hides": [],
+    "glb": {
+     "female": "parts/earrings-pearls_earring-female.glb",
+     "male": "parts/earrings-pearls_earring-male.glb"
+    },
+    "materials": {
+     "female": [
+      "AvatarWearable_MAT"
+     ],
+     "male": [
+      "AvatarWearable_MAT"
+     ]
+    },
+    "variants": [
+     {
+      "id": "pearls_earring",
+      "name": "Pearls Earrings",
+      "thumb": "thumbs/6df5e1e0bc36.webp",
+      "tex": {
+       "female": [
+        "tex/733ed089a121.webp"
+       ],
+       "male": [
+        "tex/733ed089a121.webp"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "face": {
+  "eyes": [
+   {
+    "id": "eyes_12",
+    "name": "Eyes_12",
+    "tex": "tex/bc1c09756d6f.webp",
+    "thumb": "thumbs/59e695c18a17.webp"
+   },
+   {
+    "id": "eyes_13",
+    "name": "Eyes_13",
+    "tex": "tex/607fa4ace2ad.webp",
+    "thumb": "thumbs/9da8ab522e25.webp"
+   },
+   {
+    "id": "eyes_14",
+    "name": "Eyes_14",
+    "tex": "tex/a6d5d9af0451.webp",
+    "thumb": "thumbs/787af64f99d9.webp"
+   },
+   {
+    "id": "eyes_15",
+    "name": "Eyes_15",
+    "tex": "tex/8b37960d73a7.webp",
+    "thumb": "thumbs/5ec146a370a8.webp"
+   },
+   {
+    "id": "eyes_16",
+    "name": "Eyes_16",
+    "tex": "tex/1e5ce9a5719e.webp",
+    "thumb": "thumbs/4072b890f98b.webp"
+   },
+   {
+    "id": "eyes_17",
+    "name": "Eyes_17",
+    "tex": "tex/f704a26a5091.webp",
+    "thumb": "thumbs/09cd8b3829b6.webp"
+   },
+   {
+    "id": "eyes_18",
+    "name": "Eyes_18",
+    "tex": "tex/c5420ba6d12f.webp",
+    "thumb": "thumbs/ad8eabeeaf4f.webp"
+   },
+   {
+    "id": "eyes_19",
+    "name": "Eyes_19",
+    "tex": "tex/787660e04334.webp",
+    "thumb": "thumbs/c3236c2ced5a.webp"
+   },
+   {
+    "id": "eyes_20",
+    "name": "Eyes_20",
+    "tex": "tex/299b248be9fe.webp",
+    "thumb": "thumbs/5d54cae48995.webp"
+   },
+   {
+    "id": "eyes_21",
+    "name": "Eyes_21",
+    "tex": "tex/bf8d3d7e643f.webp",
+    "thumb": "thumbs/ddd1d17026b2.webp"
+   },
+   {
+    "id": "eyes_22",
+    "name": "Eyes_22",
+    "tex": "tex/62ed8601e244.webp",
+    "thumb": "thumbs/f2c135443430.webp"
+   },
+   {
+    "id": "f_eyes_00",
+    "name": "f_Eyes_00",
+    "tex": "tex/0005405ce685.webp",
+    "thumb": "thumbs/f8fd5c07e074.webp"
+   },
+   {
+    "id": "f_eyes_01",
+    "name": "f_Eyes_01",
+    "tex": "tex/a68e2551f4ec.webp",
+    "thumb": "thumbs/e71e8782ad0c.webp"
+   },
+   {
+    "id": "f_eyes_02",
+    "name": "f_Eyes_02",
+    "tex": "tex/adf635690ab9.webp",
+    "thumb": "thumbs/fad7eec37ed9.webp"
+   },
+   {
+    "id": "f_eyes_03",
+    "name": "f_Eyes_03",
+    "tex": "tex/d7ad9a5bb57b.webp",
+    "thumb": "thumbs/b36599c3997f.webp"
+   },
+   {
+    "id": "f_eyes_04",
+    "name": "f_Eyes_04",
+    "tex": "tex/be2a3b17415c.webp",
+    "thumb": "thumbs/820ba920f92d.webp"
+   },
+   {
+    "id": "f_eyes_05",
+    "name": "f_Eyes_05",
+    "tex": "tex/354f6e7cd650.webp",
+    "thumb": "thumbs/e697c1f5f66e.webp"
+   },
+   {
+    "id": "f_eyes_06",
+    "name": "f_Eyes_06",
+    "tex": "tex/c992e387bea6.webp",
+    "thumb": "thumbs/7dd5f7ecf245.webp"
+   },
+   {
+    "id": "f_eyes_07",
+    "name": "f_Eyes_07",
+    "tex": "tex/0b2bbebf7c63.webp",
+    "thumb": "thumbs/cee60e685902.webp"
+   },
+   {
+    "id": "f_eyes_08",
+    "name": "f_Eyes_08",
+    "tex": "tex/be345d00ab96.webp",
+    "thumb": "thumbs/67c5b065b9a5.webp"
+   },
+   {
+    "id": "f_eyes_09",
+    "name": "f_Eyes_09",
+    "tex": "tex/2a3fff3de9d1.webp",
+    "thumb": "thumbs/0efcad71a0fb.webp"
+   },
+   {
+    "id": "f_eyes_10",
+    "name": "f_Eyes_10",
+    "tex": "tex/3bc1354d2674.webp",
+    "thumb": "thumbs/ba53801e396b.webp"
+   },
+   {
+    "id": "f_eyes_11",
+    "name": "f_Eyes_11",
+    "tex": "tex/d3782d9c51a2.webp",
+    "thumb": "thumbs/ab7852f2bd70.webp"
+   },
+   {
+    "id": "eyes_00",
+    "name": "Eyes_00",
+    "tex": "tex/d5b59de204fc.webp",
+    "thumb": "thumbs/ded7163c9e41.webp"
+   },
+   {
+    "id": "eyes_01",
+    "name": "Eyes_01",
+    "tex": "tex/3752c0fc8adb.webp",
+    "thumb": "thumbs/d7b3916e2cfc.webp"
+   },
+   {
+    "id": "eyes_02",
+    "name": "Eyes_02",
+    "tex": "tex/ab979cefacfe.webp",
+    "thumb": "thumbs/5a0fad8dbf32.webp"
+   },
+   {
+    "id": "eyes_03",
+    "name": "Eyes_03",
+    "tex": "tex/845e9298831d.webp",
+    "thumb": "thumbs/4044060fbb70.webp"
+   },
+   {
+    "id": "eyes_04",
+    "name": "Eyes_04",
+    "tex": "tex/5bb8ecbfcf46.webp",
+    "thumb": "thumbs/2402fa52f2ee.webp"
+   },
+   {
+    "id": "eyes_05",
+    "name": "Eyes_05",
+    "tex": "tex/38e4344c486f.webp",
+    "thumb": "thumbs/6a7d8778f937.webp"
+   },
+   {
+    "id": "eyes_06",
+    "name": "Eyes_06",
+    "tex": "tex/48257a16fd66.webp",
+    "thumb": "thumbs/052f5e8ae20f.webp"
+   },
+   {
+    "id": "eyes_07",
+    "name": "Eyes_07",
+    "tex": "tex/6840b10a5290.webp",
+    "thumb": "thumbs/33deb92cacbd.webp"
+   },
+   {
+    "id": "eyes_08",
+    "name": "Eyes_08",
+    "tex": "tex/bdab2338086e.webp",
+    "thumb": "thumbs/c70cb4fd5a57.webp"
+   },
+   {
+    "id": "eyes_09",
+    "name": "Eyes_09",
+    "tex": "tex/265d6f249ca5.webp",
+    "thumb": "thumbs/9e1fff93e1cc.webp"
+   },
+   {
+    "id": "eyes_10",
+    "name": "Eyes_10",
+    "tex": "tex/5c2d9d9f28d2.webp",
+    "thumb": "thumbs/479bc442f573.webp"
+   },
+   {
+    "id": "eyes_11",
+    "name": "Eyes_11",
+    "tex": "tex/ebfb63204ae9.webp",
+    "thumb": "thumbs/1be5c1c72933.webp"
+   }
+  ],
+  "brows": [
+   {
+    "id": "eyebrows_8",
+    "name": "Eyebrows_8",
+    "tex": "tex/321bb4d39dd7.webp",
+    "thumb": "thumbs/46dc639775df.webp"
+   },
+   {
+    "id": "eyebrows_09",
+    "name": "Eyebrows_09",
+    "tex": "tex/8e4ab8aab1b5.webp",
+    "thumb": "thumbs/5c0203a07286.webp"
+   },
+   {
+    "id": "eyebrows_10",
+    "name": "Eyebrows_10",
+    "tex": "tex/5c5c76fef3f8.webp",
+    "thumb": "thumbs/947cde61efe1.webp"
+   },
+   {
+    "id": "eyebrows_11",
+    "name": "Eyebrows_11",
+    "tex": "tex/3c895cd22d6b.webp",
+    "thumb": "thumbs/f3ca6df8131c.webp"
+   },
+   {
+    "id": "eyebrows_12",
+    "name": "Eyebrows_12",
+    "tex": "tex/de0684d13b87.webp",
+    "thumb": "thumbs/d159f6324380.webp"
+   },
+   {
+    "id": "eyebrows_13",
+    "name": "Eyebrows_13",
+    "tex": "tex/b9690d705a54.webp",
+    "thumb": "thumbs/cb71838a8859.webp"
+   },
+   {
+    "id": "eyebrows_14",
+    "name": "Eyebrows_14",
+    "tex": "tex/b9008b6e3acc.webp",
+    "thumb": "thumbs/f6ba8cc9ab9f.webp"
+   },
+   {
+    "id": "eyebrows_15",
+    "name": "Eyebrows_15",
+    "tex": "tex/3ef1dc4f45f2.webp",
+    "thumb": "thumbs/0fb059a2e219.webp"
+   },
+   {
+    "id": "eyebrows_16",
+    "name": "Eyebrows_16",
+    "tex": "tex/044008a5406f.webp",
+    "thumb": "thumbs/5b86ba8dd7fa.webp"
+   },
+   {
+    "id": "eyebrows_17",
+    "name": "Eyebrows_17",
+    "tex": "tex/059cf97c5a42.webp",
+    "thumb": "thumbs/0631ef1ca357.webp"
+   },
+   {
+    "id": "f_eyebrows_00",
+    "name": "f_EyeBrows_00",
+    "tex": "tex/955da00101e0.webp",
+    "thumb": "thumbs/ebd1adaf8d15.webp"
+   },
+   {
+    "id": "f_eyebrows_01",
+    "name": "f_EyeBrows_01",
+    "tex": "tex/10d3c007bd66.webp",
+    "thumb": "thumbs/4f100ed4fd15.webp"
+   },
+   {
+    "id": "f_eyebrows_02",
+    "name": "f_EyeBrows_02",
+    "tex": "tex/8ee3b90b80aa.webp",
+    "thumb": "thumbs/33aea8fd47f8.webp"
+   },
+   {
+    "id": "f_eyebrows_03",
+    "name": "f_EyeBrows_03",
+    "tex": "tex/0cd9ff0f02fe.webp",
+    "thumb": "thumbs/8e39493f2ca6.webp"
+   },
+   {
+    "id": "f_eyebrows_04",
+    "name": "f_EyeBrows_04",
+    "tex": "tex/3b980f5a4f58.webp",
+    "thumb": "thumbs/7863f7feab83.webp"
+   },
+   {
+    "id": "f_eyebrows_05",
+    "name": "f_EyeBrows_05",
+    "tex": "tex/8904c73e2791.webp",
+    "thumb": "thumbs/1342cfe0ebce.webp"
+   },
+   {
+    "id": "f_eyebrows_06",
+    "name": "f_EyeBrows_06",
+    "tex": "tex/792283560701.webp",
+    "thumb": "thumbs/186d1dafb939.webp"
+   },
+   {
+    "id": "f_eyebrows_07",
+    "name": "f_EyeBrows_07",
+    "tex": "tex/dd106f134108.webp",
+    "thumb": "thumbs/966a10417eef.webp"
+   },
+   {
+    "id": "eyebrows_00",
+    "name": "EyeBrows_00",
+    "tex": "tex/18fbb5f6b653.webp",
+    "thumb": "thumbs/eaf3c42b6f6e.webp"
+   },
+   {
+    "id": "eyebrows_01",
+    "name": "EyeBrows_01",
+    "tex": "tex/47be988a26cb.webp",
+    "thumb": "thumbs/027bebd5b7c9.webp"
+   },
+   {
+    "id": "eyebrows_02",
+    "name": "EyeBrows_02",
+    "tex": "tex/05aeb2549f33.webp",
+    "thumb": "thumbs/aed961980f2c.webp"
+   },
+   {
+    "id": "eyebrows_03",
+    "name": "EyeBrows_03",
+    "tex": "tex/96ded638d0f7.webp",
+    "thumb": "thumbs/61b39a432f93.webp"
+   },
+   {
+    "id": "eyebrows_04",
+    "name": "EyeBrows_04",
+    "tex": "tex/cdda404172dc.webp",
+    "thumb": "thumbs/723e8f318d1d.webp"
+   },
+   {
+    "id": "eyebrows_05",
+    "name": "EyeBrows_05",
+    "tex": "tex/33ba1e1841b6.webp",
+    "thumb": "thumbs/9bfa421cede4.webp"
+   },
+   {
+    "id": "eyebrows_06",
+    "name": "EyeBrows_06",
+    "tex": "tex/37961175b050.webp",
+    "thumb": "thumbs/13f83a095204.webp"
+   },
+   {
+    "id": "eyebrows_07",
+    "name": "EyeBrows_07",
+    "tex": "tex/e446a03639bf.webp",
+    "thumb": "thumbs/85972daf7390.webp"
+   }
+  ],
+  "mouth": [
+   {
+    "id": "f_mouth_00",
+    "name": "f_Mouth_00",
+    "tex": "tex/f9c500aade3f.webp",
+    "thumb": "thumbs/ab002fe016c9.webp"
+   },
+   {
+    "id": "f_mouth_01",
+    "name": "f_Mouth_01",
+    "tex": "tex/030321cc7c43.webp",
+    "thumb": "thumbs/2622dbc986cf.webp"
+   },
+   {
+    "id": "f_mouth_02",
+    "name": "f_Mouth_02",
+    "tex": "tex/dfd0c2cb1905.webp",
+    "thumb": "thumbs/fb41b436ca3b.webp"
+   },
+   {
+    "id": "f_mouth_03",
+    "name": "f_Mouth_03",
+    "tex": "tex/c87f71f965d7.webp",
+    "thumb": "thumbs/809f927c5508.webp"
+   },
+   {
+    "id": "f_mouth_04",
+    "name": "f_Mouth_04",
+    "tex": "tex/93c5fa07d59e.webp",
+    "thumb": "thumbs/204735beb35e.webp"
+   },
+   {
+    "id": "f_mouth_05",
+    "name": "f_Mouth_05",
+    "tex": "tex/895a719dae25.webp",
+    "thumb": "thumbs/12ffac755247.webp"
+   },
+   {
+    "id": "f_mouth_06",
+    "name": "f_Mouth_06",
+    "tex": "tex/fbcf0a1f79cd.webp",
+    "thumb": "thumbs/2cb05d7e56b2.webp"
+   },
+   {
+    "id": "f_mouth_07",
+    "name": "f_Mouth_07",
+    "tex": "tex/5a88c2d274c8.webp",
+    "thumb": "thumbs/1de96487a932.webp"
+   },
+   {
+    "id": "f_mouth_08",
+    "name": "f_Mouth_08",
+    "tex": "tex/8592b351b15c.webp",
+    "thumb": "thumbs/f299aa74d7eb.webp"
+   },
+   {
+    "id": "mouth_00",
+    "name": "Mouth_00",
+    "tex": "tex/3e979977bbcd.webp",
+    "thumb": "thumbs/4fcb0eca1bcf.webp"
+   },
+   {
+    "id": "mouth_01",
+    "name": "Mouth_01",
+    "tex": "tex/0d31ac926205.webp",
+    "thumb": "thumbs/a99a7d6e45ff.webp"
+   },
+   {
+    "id": "mouth_02",
+    "name": "Mouth_02",
+    "tex": "tex/152b23802dbd.webp",
+    "thumb": "thumbs/cdeae60f0240.webp"
+   },
+   {
+    "id": "mouth_03",
+    "name": "Mouth_03",
+    "tex": "tex/ef550b773dec.webp",
+    "thumb": "thumbs/dd59e407de69.webp"
+   },
+   {
+    "id": "mouth_04",
+    "name": "Mouth_04",
+    "tex": "tex/b2d50dd16b79.webp",
+    "thumb": "thumbs/5369f5faf8e8.webp"
+   },
+   {
+    "id": "mouth_05",
+    "name": "Mouth_05",
+    "tex": "tex/5997d17054a8.webp",
+    "thumb": "thumbs/d714cf9f2792.webp"
+   },
+   {
+    "id": "mouth_06",
+    "name": "Mouth_06",
+    "tex": "tex/3c9370cdb8bd.webp",
+    "thumb": "thumbs/d2b384350056.webp"
+   },
+   {
+    "id": "mouth_07",
+    "name": "Mouth_07",
+    "tex": "tex/ece27e352b9b.webp",
+    "thumb": "thumbs/63ec30a8937b.webp"
+   },
+   {
+    "id": "mouth_09",
+    "name": "Mouth_09",
+    "tex": "tex/136698c7d0c3.webp",
+    "thumb": "thumbs/c28150b08a7b.webp"
+   },
+   {
+    "id": "mouth_10",
+    "name": "Mouth_10",
+    "tex": "tex/4e3daa674d58.webp",
+    "thumb": "thumbs/2f24d7073107.webp"
+   },
+   {
+    "id": "mouth_11",
+    "name": "Mouth_11",
+    "tex": "tex/86eb143b8f1c.webp",
+    "thumb": "thumbs/14f5d6e357d3.webp"
+   }
+  ]
+ },
+ "credits": "CREDITS.md"
+}

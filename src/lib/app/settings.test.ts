@@ -13,10 +13,15 @@ describe("settings", () => {
 
   it("keeps a Blender character and cleans a saved look", () => {
     const s = parseSettings(
-      JSON.stringify({ hubCharacter: "knight", avatar: { hair: "afro" }, pets: [] }),
+      JSON.stringify({
+        hubCharacter: "knight",
+        avatar: { outfit: { hair: "semi_afro" }, skin: "nope" },
+        pets: [],
+      }),
     );
     expect(s.hubCharacter).toBe("knight");
-    expect(s.avatar.hair).toBe("afro");
+    expect(s.avatar.outfit.hair).toBe("semi_afro");
+    expect(s.avatar.skin).toBe(DEFAULT_LOOK.skin);
     expect(s.pets).toEqual([]);
   });
 
