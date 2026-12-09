@@ -126,12 +126,15 @@
       Math.max(...ys),
     ];
     const pad = compact ? 16 : 48;
+    // The page's toolbar and legend sit over the top and bottom edges: keep clear of them.
+    const [top, bottom] = compact ? [pad, pad] : [72, 56];
     const k = Math.min(
       (width - pad * 2) / Math.max(maxX - minX, 1),
-      (height - pad * 2) / Math.max(maxY - minY, 1),
+      (height - top - bottom) / Math.max(maxY - minY, 1),
       compact ? 1.4 : 2,
     );
-    view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: height / 2 - ((minY + maxY) / 2) * k };
+    const middle = top + (height - top - bottom) / 2;
+    view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: middle - ((minY + maxY) / 2) * k };
     fitted = true;
     wake();
   }
