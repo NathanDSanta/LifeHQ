@@ -93,6 +93,15 @@ async fn stores_lists_returns_and_deletes_backups() {
     assert_eq!(listed[0]["name"], name);
     assert_eq!(listed[0]["size"], 300_000);
 
+    let vaults = app
+        .clone()
+        .oneshot(request("GET", "/v1/backups", Body::empty()))
+        .await
+        .unwrap();
+    let vaults: serde_json::Value = serde_json::from_slice(&bytes(vaults).await).unwrap();
+    assert_eq!(vaults[0]["vault"], "vault1");
+    assert_eq!(vaults[0]["count"], 1);
+
     let got = app
         .clone()
         .oneshot(request(
@@ -219,4 +228,32 @@ async fn relay_passes_messages_between_two_devices() {
         end,
         None | Some(Ok(Message::Close(_))) | Some(Err(_))
     ));
+}
+
+#[tokio::test]
+async fn relay_pairs_devices_that_arrive_at_the_same_moment() {
+    let dir = tempfile::tempdir().unwrap();
+    let (app, _) = app(&dir);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+    for round in 0..25 {
+        let open = || async move {
+            let mut req = format!("ws://{addr}/v1/groups/g1/relay/race{round}")
+                .into_client_request()
+                .unwrap();
+            req.headers_mut()
+                .insert("authorization", format!("Bearer {TOKEN}").parse().unwrap());
+            tokio_tungstenite::connect_async(req).await.unwrap().0
+        };
+        let (mut a, mut b) = tokio::join!(open(), open());
+        a.send(Message::Binary(b"ping".to_vec().into()))
+            .await
+            .unwrap();
+        let got = tokio::time::timeout(std::time::Duration::from_secs(5), b.next())
+            .await
+            .unwrap_or_else(|_| panic!("round {round}: the two devices never met"));
+        assert_eq!(got.unwrap().unwrap().into_data().as_ref(), b"ping");
+    }
 }

@@ -53,34 +53,42 @@ pub async fn connect(
         .on_upgrade(move |socket| meet(state, room, socket)))
 }
 
-async fn meet(state: Arc<AppState>, room: String, socket: WebSocket) {
-    let partner_waiting = state
-        .relay
-        .waiting
-        .lock()
-        .expect("relay rooms")
-        .remove(&room);
-    if let Some((_, waiting)) = partner_waiting {
-        // Hand our socket to the device that was waiting; its task does the passing.
-        if let Err(socket) = waiting.send(socket) {
-            // It gave up just now: wait in its place instead.
-            wait(state, room, socket).await;
+async fn meet(state: Arc<AppState>, room: String, mut socket: WebSocket) {
+    loop {
+        let (tx, rx) = oneshot::channel();
+        let ticket = state.relay.ticket();
+        // Look for a partner and, if there is none, wait in the room, under one lock:
+        // two devices arriving at the same moment must not both think they came first.
+        let partner = {
+            let mut rooms = state.relay.waiting.lock().expect("relay rooms");
+            match rooms.remove(&room) {
+                Some((_, waiting)) => Some(waiting),
+                None => {
+                    rooms.insert(room.clone(), (ticket, tx));
+                    None
+                }
+            }
+        };
+        match partner {
+            // Hand our socket to the device that was waiting; its task does the passing.
+            Some(waiting) => match waiting.send(socket) {
+                Ok(()) => return,
+                // It gave up just now: try again, so we wait in its place.
+                Err(returned) => socket = returned,
+            },
+            None => return wait(state, room, ticket, socket, rx).await,
         }
-        return;
     }
-    wait(state, room, socket).await;
 }
 
-async fn wait(state: Arc<AppState>, room: String, socket: WebSocket) {
-    let (tx, rx) = oneshot::channel();
-    let ticket = state.relay.ticket();
-    state
-        .relay
-        .waiting
-        .lock()
-        .expect("relay rooms")
-        .insert(room.clone(), (ticket, tx));
-    match tokio::time::timeout(WAIT, rx).await {
+async fn wait(
+    state: Arc<AppState>,
+    room: String,
+    ticket: u64,
+    socket: WebSocket,
+    partner: oneshot::Receiver<WebSocket>,
+) {
+    match tokio::time::timeout(WAIT, partner).await {
         Ok(Ok(partner)) => {
             tracing::debug!(room, "relay pair met");
             bridge(socket, partner).await;

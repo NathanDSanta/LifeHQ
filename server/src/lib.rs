@@ -49,6 +49,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub fn router(state: Arc<AppState>) -> Router {
     let api = Router::new()
         .route("/ping", get(|| async { Json(json!({ "ok": true })) }))
+        .route("/backups", get(backups::vaults))
         .route("/backups/{vault}", get(backups::list))
         .route(
             "/backups/{vault}/{name}",

@@ -27,6 +27,15 @@ pub struct BackupInfo {
     created: u64,
 }
 
+#[derive(Serialize)]
+pub struct VaultInfo {
+    vault: String,
+    count: usize,
+    /// Seconds since 1970 of the newest backup.
+    latest: u64,
+    bytes: u64,
+}
+
 type Failure = (StatusCode, &'static str);
 
 fn vault_dir(state: &AppState, vault: &str) -> Result<PathBuf, Failure> {
@@ -49,6 +58,31 @@ pub async fn list(
     Path(vault): Path<String>,
 ) -> Result<Json<Vec<BackupInfo>>, Failure> {
     Ok(Json(read_list(&vault_dir(&state, &vault)?).await))
+}
+
+/// Every vault with backups here, so a new computer can find its own (newest first).
+pub async fn vaults(State(state): State<Arc<AppState>>) -> Json<Vec<VaultInfo>> {
+    let mut out = Vec::new();
+    if let Ok(mut entries) = fs::read_dir(state.config.backups_dir()).await {
+        while let Ok(Some(entry)) = entries.next_entry().await {
+            let vault = entry.file_name().to_string_lossy().into_owned();
+            if !valid_id(&vault) {
+                continue;
+            }
+            let list = read_list(&entry.path()).await;
+            if list.is_empty() {
+                continue;
+            }
+            out.push(VaultInfo {
+                count: list.len(),
+                latest: list[0].created,
+                bytes: list.iter().map(|b| b.size).sum(),
+                vault,
+            });
+        }
+    }
+    out.sort_by_key(|v| std::cmp::Reverse(v.latest));
+    Json(out)
 }
 
 async fn read_list(dir: &std::path::Path) -> Vec<BackupInfo> {
