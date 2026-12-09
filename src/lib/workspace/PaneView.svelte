@@ -4,6 +4,7 @@
   import MusicView from "../views/MusicView.svelte";
   import SettingsView from "../views/SettingsView.svelte";
   import TasksView from "../views/TasksView.svelte";
+  import GraphView from "../views/GraphView.svelte";
   import type { Pane } from "./panes";
   import type { PageKind } from "./tabInfo";
   import { workspace } from "./workspace.svelte";
@@ -21,6 +22,7 @@
     tasks: TasksView,
     music: MusicView,
     settings: SettingsView,
+    graph: GraphView,
   };
 
   const tab = $derived(pane.tabs[pane.active]);

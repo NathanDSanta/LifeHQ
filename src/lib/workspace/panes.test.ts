@@ -68,3 +68,31 @@ describe("splits", () => {
     expect(fixed.columns[0][0].active).toBe(0);
   });
 });
+
+describe("renames and deletes", () => {
+  it("follows a renamed folder and closes the tabs of a deleted one", async () => {
+    const { closePath, renamePath, keepOnly, closeRightOf } = await import("./panes");
+    let l = openTab(emptyLayout(), note("Work/a.md"));
+    l = openTab(l, note("Work/b.md"));
+    l = openTab(l, note("c.md"));
+    l = renamePath(l, "Work", "Old/Work");
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual([
+      "dashboard",
+      "Old/Work/a.md",
+      "Old/Work/b.md",
+      "c.md",
+    ]);
+    l = closePath(l, "Old/Work");
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["dashboard", "c.md"]);
+    expect(activeTab(l)?.path).toBe("c.md");
+    expect(keepOnly(l, 0, 0, 1).columns[0][0].tabs).toHaveLength(1);
+    expect(closeRightOf(l, 0, 0, 0).columns[0][0].tabs).toHaveLength(1);
+  });
+
+  it("closes a pane whose every tab was deleted", async () => {
+    const { closePath } = await import("./panes");
+    let l = split(emptyLayout(), "vertical", note("gone.md"));
+    l = closePath(l, "gone.md");
+    expect(paneCount(l)).toBe(1);
+  });
+});

@@ -1,0 +1,48 @@
+/** One line of a right-click menu. */
+export interface MenuItem {
+  label: string;
+  /** A Lucide icon name (note or UI set). */
+  icon?: string;
+  /** Shortcut or short note shown on the right. */
+  hint?: string;
+  danger?: boolean;
+  run: () => unknown;
+}
+
+/** A menu is items with "-" for a divider. */
+export type MenuEntry = MenuItem | "-";
+
+interface OpenMenu {
+  x: number;
+  y: number;
+  entries: MenuEntry[];
+}
+
+/** The right-click menu: only actions for the thing under the pointer. */
+class ContextMenu {
+  current = $state<OpenMenu | null>(null);
+
+  show(event: MouseEvent, entries: MenuEntry[]) {
+    event.preventDefault();
+    event.stopPropagation();
+    const clean = tidy(entries);
+    this.current = clean.length ? { x: event.clientX, y: event.clientY, entries: clean } : null;
+  }
+
+  close() {
+    this.current = null;
+  }
+}
+
+/** Drops dividers at the ends and doubled dividers, left over when optional items are skipped. */
+export function tidy(entries: MenuEntry[]): MenuEntry[] {
+  const out: MenuEntry[] = [];
+  for (const entry of entries) {
+    if (entry === "-" && (out.length === 0 || out[out.length - 1] === "-")) continue;
+    out.push(entry);
+  }
+  while (out[out.length - 1] === "-") out.pop();
+  return out;
+}
+
+export const contextMenu = new ContextMenu();

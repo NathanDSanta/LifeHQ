@@ -93,6 +93,24 @@ class Workspace {
     this.apply(panes.renamePath(this.layout, from, to));
   }
 
+  /** Closes the tabs of a deleted note or folder. */
+  forget(path: string) {
+    this.apply(panes.closePath(this.layout, path));
+  }
+
+  closeOthers(col: number, row: number, index: number) {
+    this.apply(panes.keepOnly(this.layout, col, row, index));
+  }
+
+  closeRight(col: number, row: number, index: number) {
+    this.apply(panes.closeRightOf(this.layout, col, row, index));
+  }
+
+  /** Opens a tab in a new split next to (or below) the focused pane. */
+  openSplit(tab: Tab, kind: "vertical" | "horizontal" = "vertical") {
+    this.split(kind, tab);
+  }
+
   private apply(next: Layout) {
     this.layout = next;
     clearTimeout(this.saveTimer);

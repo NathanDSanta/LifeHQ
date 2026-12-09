@@ -18,6 +18,12 @@ export class TauriStore implements FileStore {
   exists(path: string): Promise<boolean> {
     return invoke("vault_exists", { path });
   }
+  rename(from: string, to: string): Promise<void> {
+    return invoke("vault_rename", { from, to });
+  }
+  mkdir(path: string): Promise<void> {
+    return invoke("vault_mkdir", { path });
+  }
   async readBytes(path: string): Promise<Uint8Array> {
     return new Uint8Array(await invoke<ArrayBuffer>("vault_read_bytes", { path }));
   }

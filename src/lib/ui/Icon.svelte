@@ -40,6 +40,8 @@
     external: "M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
     bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
     keyboard: "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10",
+    graph:
+      "M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 6.5l8 1.2M7 7.7l2.4 8.5M16.8 9.6l-5.6 7",
   };
 
   let { name, size = 18 }: { name: string; size?: number } = $props();
