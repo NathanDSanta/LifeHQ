@@ -1,15 +1,16 @@
-LifeHQ progress (Claude)
+LifeHQ round report: normal mode, sync and backups (Claude)
 
-Done:
+Done (3 pull requests, all checks green):
 
-- App skeleton, CI and release workflows
-- Normal mode: diary (Ctrl+T), notes with Index.md folder toggle, tasks, music, editable widget dashboard
-- 3D hub: 4 rooms, 4 skins, character + pet, keyboard/mouse/controller, roaming, seats, console pop-ups, Blender import
-- Desktop companion, logo, website, wiki guides, 4-page PDF
+- #24 Normal mode: graph view, [[ link suggestions, right-click menus, delete to trash with Undo, rename and move with link updates, vault name, folder gradient, Esc closes the cmdline, settings with categories and a Danger zone
+- #25 LifeHQ server: self-hosted with Docker (4 MB image), encrypted backups, device discovery and relay. Ships with every release from now on
+- #26 Sync and backups: peer to peer, end-to-end encrypted, pairing code, LAN / NetBird / server. Encrypted .lhqbackup files you can keep anywhere, on a schedule
 
-Now: building and testing on your Windows VM.
-Next: Windows screenshots, then release v0.1.0.
+Waiting for you: merge #24, then #25 and #26. My session wasn't allowed to merge.
 
-PRs: https://github.com/NathanDSanta/LifeHQ/pulls?q=is%3Apr
+PRs: https://github.com/NathanDSanta/LifeHQ/pulls
+Website: https://nathandsanta.github.io/LifeHQ/
+Releases: https://github.com/NathanDSanta/LifeHQ/releases
 Guides: https://github.com/NathanDSanta/LifeHQ/wiki
-Sent 15:04 UTC.
+
+Screenshots above, the 5-page PDF below.
