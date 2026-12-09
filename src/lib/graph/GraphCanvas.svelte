@@ -33,7 +33,8 @@
   let frame = 0;
   /** Zoom and pan: screen = graph * k + offset. */
   let view = { k: 1, x: 0, y: 0 };
-  let fitted = false;
+  /** Keep the whole graph in view while it settles, until you pan, zoom or drag. */
+  let follow = true;
   let hover = $state<GraphNode | null>(null);
   let drag: { point: Point | null; startX: number; startY: number; moved: boolean } | null = null;
   let colors = { text: "#ddd", muted: "#888", line: "#333", accent: "#a497ff", panel: "#18191d" };
@@ -48,7 +49,7 @@
       graph.links,
       layout ?? undefined,
     );
-    fitted = false;
+    follow = true;
     wake();
   });
 
@@ -105,7 +106,7 @@
     let moving = false;
     // A few steps per frame lets a big graph settle quickly without slowing the screen.
     for (let i = 0; i < 3; i++) moving = step(layout) || moving;
-    if (!fitted && (layout.alpha < 0.25 || !moving)) fit();
+    if (follow) fitNow();
     draw();
     if (moving || drag?.point) wake();
   }
@@ -114,8 +115,14 @@
     return (compact ? 2.5 : 3.5) + Math.sqrt(node.degree) * (compact ? 1.2 : 1.8);
   }
 
-  /** Zooms and centres so the whole graph is in view. */
+  /** Zooms and centres so the whole graph is in view, and keeps it so while it settles. */
   export function fit() {
+    follow = true;
+    fitNow();
+    wake();
+  }
+
+  function fitNow() {
     if (!layout?.points.length) return;
     const xs = layout.points.map((p) => p.x);
     const ys = layout.points.map((p) => p.y);
@@ -135,8 +142,6 @@
     );
     const middle = top + (height - top - bottom) / 2;
     view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: middle - ((minY + maxY) / 2) * k };
-    fitted = true;
-    wake();
   }
 
   /** Lays the graph out again from scratch-ish: a good shake. */
@@ -145,7 +150,7 @@
     for (const p of layout.points)
       ((p.vx = (Math.random() - 0.5) * 20), (p.vy = (Math.random() - 0.5) * 20));
     reheat(layout, 1);
-    fitted = false;
+    follow = true;
     wake();
   }
 
@@ -286,6 +291,7 @@
     const dy = event.clientY - drag.startY;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true;
+    follow = false;
     if (drag.point) {
       const { x, y } = toGraph(event);
       drag.point.x = x;
@@ -309,6 +315,7 @@
 
   function onWheel(event: WheelEvent) {
     event.preventDefault();
+    follow = false;
     const rect = canvas!.getBoundingClientRect();
     const mx = event.clientX - rect.left;
     const my = event.clientY - rect.top;
