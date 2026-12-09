@@ -6,7 +6,7 @@ use lifehq_core::{find_audio_files, AudioFile, Entry, Vault};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager, State};
 
-use crate::{settings, AppState};
+use crate::{settings, sync, AppState};
 
 type CmdResult<T> = Result<T, String>;
 
@@ -28,6 +28,7 @@ pub fn vault_set_root(app: AppHandle, state: State<AppState>, path: String) -> C
     let path = PathBuf::from(path);
     settings::save_vault_path(&app, path.clone()).map_err(|e| e.to_string())?;
     *state.vault.lock().map_err(|e| e.to_string())? = Vault::new(path);
+    sync::restart(&app); // sync settings belong to each vault folder
     Ok(())
 }
 
@@ -42,13 +43,22 @@ pub fn vault_read(state: State<AppState>, path: String) -> CmdResult<String> {
 }
 
 #[tauri::command]
-pub fn vault_write(state: State<AppState>, path: String, content: String) -> CmdResult<()> {
-    with_vault(&state, |v| v.write(&path, &content))
+pub fn vault_write(
+    app: AppHandle,
+    state: State<AppState>,
+    path: String,
+    content: String,
+) -> CmdResult<()> {
+    let done = with_vault(&state, |v| v.write(&path, &content));
+    sync::poke_for(&app, &path);
+    done
 }
 
 #[tauri::command]
-pub fn vault_remove(state: State<AppState>, path: String) -> CmdResult<()> {
-    with_vault(&state, |v| v.remove(&path))
+pub fn vault_remove(app: AppHandle, state: State<AppState>, path: String) -> CmdResult<()> {
+    let done = with_vault(&state, |v| v.remove(&path));
+    sync::poke(&app);
+    done
 }
 
 #[tauri::command]
@@ -57,8 +67,15 @@ pub fn vault_exists(state: State<AppState>, path: String) -> CmdResult<bool> {
 }
 
 #[tauri::command]
-pub fn vault_rename(state: State<AppState>, from: String, to: String) -> CmdResult<()> {
-    with_vault(&state, |v| v.rename(&from, &to))
+pub fn vault_rename(
+    app: AppHandle,
+    state: State<AppState>,
+    from: String,
+    to: String,
+) -> CmdResult<()> {
+    let done = with_vault(&state, |v| v.rename(&from, &to));
+    sync::poke(&app);
+    done
 }
 
 #[tauri::command]
@@ -85,6 +102,7 @@ pub fn vault_delete(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
     let fresh = settings::default_vault(&app);
     settings::save_vault_path(&app, fresh.clone()).map_err(|e| e.to_string())?;
     *state.vault.lock().map_err(|e| e.to_string())? = Vault::new(fresh);
+    sync::restart(&app);
     Ok(())
 }
 
@@ -94,7 +112,9 @@ pub fn vault_delete(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
 pub fn app_reset(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
     let root = with_vault(&state, |v| Ok(v.root().to_path_buf()))?;
     settings::forget_all(&app).map_err(|e| e.to_string())?;
-    settings::save_vault_path(&app, root).map_err(|e| e.to_string())
+    settings::save_vault_path(&app, root).map_err(|e| e.to_string())?;
+    sync::restart(&app); // its pairing and keys were part of what was forgotten
+    Ok(())
 }
 
 /// Sends a binary file back as raw bytes (an ArrayBuffer in the UI).
@@ -105,7 +125,11 @@ pub fn vault_read_bytes(state: State<AppState>, path: String) -> CmdResult<Respo
 
 /// Receives a binary file as the raw request body; its vault path is in a header.
 #[tauri::command]
-pub fn vault_write_bytes(state: State<AppState>, request: Request) -> CmdResult<()> {
+pub fn vault_write_bytes(
+    app: AppHandle,
+    state: State<AppState>,
+    request: Request,
+) -> CmdResult<()> {
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected raw bytes".into());
     };
@@ -115,7 +139,9 @@ pub fn vault_write_bytes(state: State<AppState>, request: Request) -> CmdResult<
         .and_then(|v| v.to_str().ok())
         .map(decode_path)
         .ok_or("missing x-vault-path header")?;
-    with_vault(&state, |v| v.write_bytes(&path, bytes))
+    let done = with_vault(&state, |v| v.write_bytes(&path, bytes));
+    sync::poke_for(&app, &path);
+    done
 }
 
 /// Undoes the UI's encodeURIComponent (headers must be ASCII).

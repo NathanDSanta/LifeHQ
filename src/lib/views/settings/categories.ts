@@ -6,6 +6,9 @@ import DesktopSettings from "./DesktopSettings.svelte";
 import EditorSettings from "./EditorSettings.svelte";
 import GeneralSettings from "./GeneralSettings.svelte";
 import KeymapSettings from "./KeymapSettings.svelte";
+import BackupSettings from "./BackupSettings.svelte";
+import ServerSettings from "./ServerSettings.svelte";
+import SyncSettings from "./SyncSettings.svelte";
 
 export interface Category {
   id: string;
@@ -48,6 +51,27 @@ export function categories(): Category[] {
       icon: "key",
       blurb: "Change any shortcut or leader key.",
       component: KeymapSettings,
+    },
+    {
+      id: "sync",
+      label: "Sync",
+      icon: "refresh-cw",
+      blurb: "Your devices, kept the same, encrypted end to end.",
+      component: SyncSettings,
+    },
+    {
+      id: "backups",
+      label: "Backups",
+      icon: "database-backup",
+      blurb: "Encrypted copies of the whole vault, to keep anywhere.",
+      component: BackupSettings,
+    },
+    {
+      id: "server",
+      label: "Server",
+      icon: "server",
+      blurb: "Your own LifeHQ server, for backups and syncing from afar.",
+      component: ServerSettings,
     },
   ];
   if (isTauri()) {

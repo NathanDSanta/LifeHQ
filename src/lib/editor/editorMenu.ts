@@ -1,8 +1,7 @@
 import type { EditorView } from "@codemirror/view";
-import { invoke } from "@tauri-apps/api/core";
+import { openExternal } from "../app/external";
 import { cmdline } from "../cmdline/cmdline.svelte";
 import { notify } from "../cmdline/notify.svelte";
-import { isTauri } from "../fs/tauriStore";
 import type { MenuEntry } from "../ui/menu.svelte";
 import { toggleCheckbox } from "./livePreview";
 
@@ -63,7 +62,7 @@ export function editorMenu(view: EditorView, pos: number, links: LinkOpeners): M
   if (spot.url) {
     const url = spot.url;
     entries.push(
-      { label: "Open web link", icon: "external-link", run: () => openWeb(url) },
+      { label: "Open web link", icon: "external-link", run: () => openExternal(url) },
       { label: "Copy web link", icon: "link", run: () => copy(url) },
       "-",
     );
@@ -125,10 +124,4 @@ function wrapLink(view: EditorView) {
     selection: { anchor: from + text.length + 4 },
   });
   view.focus();
-}
-
-function openWeb(url: string) {
-  // The opener plugin's own command; its default permission allows http(s) links.
-  if (isTauri()) void invoke("plugin:opener|open_url", { url });
-  else window.open(url, "_blank", "noopener");
 }

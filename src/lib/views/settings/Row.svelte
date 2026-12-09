@@ -54,7 +54,8 @@
     gap: 0.5rem;
   }
   .control :global(select),
-  .control :global(input[type="text"]) {
+  .control :global(input[type="text"]),
+  .control :global(input[type="password"]) {
     width: 14rem;
   }
   .control :global(input[type="checkbox"]) {

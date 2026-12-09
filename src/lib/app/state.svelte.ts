@@ -29,6 +29,13 @@ class AppState {
     await workspace.init(store);
   }
 
+  /** Reads settings again, e.g. after sync brought another device's changes. */
+  async reloadSettings() {
+    if (!this.store || !(await this.store.exists(SETTINGS_PATH))) return;
+    this.settings = parseSettings(await this.store.read(SETTINGS_PATH));
+    announceSettings(this.settings);
+  }
+
   async updateSettings(patch: Partial<Settings>) {
     this.settings = { ...this.settings, ...patch };
     await this.store?.write(SETTINGS_PATH, JSON.stringify(this.settings, null, 2));

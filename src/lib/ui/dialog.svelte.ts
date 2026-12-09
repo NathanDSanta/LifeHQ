@@ -9,6 +9,10 @@ interface Ask {
   /** Show a text field (a prompt) starting with this value. */
   input?: string;
   placeholder?: string;
+  /** Hide what is typed, for passphrases. */
+  secret?: boolean;
+  /** Something to read or copy exactly, like a pairing code, in a monospace box. */
+  code?: string;
   finish: (answer: string | null) => void;
 }
 

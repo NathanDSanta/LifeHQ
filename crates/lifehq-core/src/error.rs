@@ -6,6 +6,14 @@ pub enum Error {
     OutsideVault(String),
     #[error("something is already called {0}")]
     AlreadyExists(String),
+    #[error("{0}")]
+    Crypto(String),
+    #[error("{0}")]
+    Backup(String),
+    #[error("{0}")]
+    Sync(String),
+    #[error("server: {0}")]
+    Server(String),
     #[error(transparent)]
     Io(#[from] io::Error),
 }

@@ -48,11 +48,18 @@
   <div class="dialog card" role="dialog" aria-modal="true" aria-label={ask.title}>
     <h2>{ask.title}</h2>
     {#if ask.body}<p class="muted">{ask.body}</p>{/if}
+    {#if ask.code}<code class="code">{ask.code}</code>{/if}
     {#if ask.typeToConfirm !== undefined}
       <p class="muted">Type <strong>{ask.typeToConfirm}</strong> to confirm.</p>
     {/if}
     {#if needsText}
-      <input bind:this={field} bind:value={text} placeholder={ask.placeholder} spellcheck="false" />
+      <input
+        bind:this={field}
+        bind:value={text}
+        type={ask.secret ? "password" : "text"}
+        placeholder={ask.placeholder}
+        spellcheck="false"
+      />
     {/if}
     <div class="buttons">
       <button onclick={() => dialog.answer(null)}>Cancel</button>
@@ -101,6 +108,18 @@
   p {
     margin: 0;
     font-size: 0.9rem;
+    white-space: pre-line;
+  }
+  .code {
+    display: block;
+    padding: 0.6rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    word-break: break-all;
+    user-select: all;
   }
   .buttons {
     display: flex;
