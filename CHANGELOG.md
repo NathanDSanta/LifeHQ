@@ -8,6 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **LifeHQ server** (`server/`): a small self-hosted service for encrypted backups, finding your devices and relaying sync traffic between them. It never sees your notes. Runs with Docker compose (a 4 MB image, non-root, with a health check) or as a single Linux binary. Every release now ships the binary and a compose file that builds the image from that release's source.
+
 - Four small, cozy rooms for the 3D hub: Bedroom, Cabin, Witch tower and Space pod, each with a bit of the outside around it (garden, snowy forest, clouds, space).
 - Every room has eleven places (bed, sofa, desk, window, board, shelf, music, lamp, side table, plant, rug) with 4 to 7 pieces to pick for each, from the hub's **Room** button.
 - Pets are remade as animated models: a kitten, fox and owl in several coats, and twelve cube animals. They walk, run to catch up, sit, sleep and play.

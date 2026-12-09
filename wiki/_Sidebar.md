@@ -14,6 +14,10 @@
 - [Music](Music)
 - [Desktop companion](Desktop-companion)
 
+**Self-hosting**
+
+- [LifeHQ server](LifeHQ-server)
+
 **Help**
 
 - [Troubleshooting](Troubleshooting)
