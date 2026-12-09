@@ -98,7 +98,7 @@ All `/v1` routes need `Authorization: Bearer <LIFEHQ_TOKEN>`. Ids are 1–64 let
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `GET /health`                                 | `{"ok":true,"version":…}`, no token needed                                                            |
 | `GET /v1/ping`                                | Checks the token                                                                                      |
-| `GET /v1/backups`                             | Vaults with backups: `[{vault, count, latest, bytes}]`, newest first |
+| `GET /v1/backups`                             | Vaults with backups: `[{vault, count, latest, bytes}]`, newest first                                  |
 | `GET /v1/backups/{vault}`                     | List: `[{name, size, created}]`, newest first                                                         |
 | `PUT /v1/backups/{vault}/{name}.lhqbackup`    | Upload (raw bytes in the body)                                                                        |
 | `GET /v1/backups/{vault}/{name}.lhqbackup`    | Download                                                                                              |
