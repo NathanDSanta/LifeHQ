@@ -38,9 +38,12 @@ pub enum Quality {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum GameAction {
+    /// Stop drawing until the game ends.
     #[default]
     Pause,
-    Processor,
+    /// Keep drawing, at Processor's 20 fps on the Light preset (on the same renderer).
+    Light,
+    /// Change nothing.
     Keep,
 }
 
@@ -119,7 +122,7 @@ impl FromStr for GameAction {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "pause" => Ok(GameAction::Pause),
-            "processor" => Ok(GameAction::Processor),
+            "light" => Ok(GameAction::Light),
             "keep" => Ok(GameAction::Keep),
             _ => Err(UnknownName),
         }
@@ -190,12 +193,12 @@ mod tests {
         let g = HubGraphics {
             gpu: GpuMode::Off,
             quality: Quality::Balanced,
-            on_game: GameAction::Processor,
+            on_game: GameAction::Light,
         };
         let json = serde_json::to_string(&g).unwrap();
         assert_eq!(
             json,
-            r#"{"gpu":"off","quality":"balanced","onGame":"processor"}"#
+            r#"{"gpu":"off","quality":"balanced","onGame":"light"}"#
         );
         assert_eq!(parse(&json), g);
     }

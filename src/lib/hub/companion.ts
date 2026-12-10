@@ -42,6 +42,12 @@ export class CompanionScene {
     this.scheduler.invalidate();
   }
 
+  /** Stops drawing while held, e.g. while a game runs. */
+  hold(held: boolean) {
+    this.scheduler.held = held;
+    this.scheduler.invalidate();
+  }
+
   /** Something changed that must be drawn even though nothing moves (a new outfit). */
   invalidate() {
     this.scheduler.invalidate();

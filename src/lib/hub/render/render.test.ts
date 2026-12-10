@@ -69,7 +69,13 @@ describe("render scheduler", () => {
     s.visible = true;
     s.held = true;
     expect(s.state(0)).toBe("paused");
-    expect(run(s, 0, 1000).ticks).toBe(0);
+    // Held: only the change waiting to be seen is drawn, once, with time standing still.
+    expect(run(s, 0, 1000, true)).toEqual({ ticks: 1, draws: 1 });
+    expect(run(s, 1000, 1000, true)).toEqual({ ticks: 0, draws: 0 });
+    s.invalidate();
+    expect(s.frame(2000)).toEqual({ tick: true, dt: 0 });
+    expect(s.shouldDraw(2000, true)).toBe(true);
+    expect(run(s, 2001, 1000, true).draws).toBe(0);
     s.mode = "off";
     expect(s.state(0)).toBe("off");
   });

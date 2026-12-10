@@ -2,6 +2,7 @@
 
 mod commands;
 mod device;
+mod games;
 mod graphics;
 mod hub_child;
 mod hub_process;

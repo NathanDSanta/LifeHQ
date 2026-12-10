@@ -54,6 +54,14 @@ export class RenderScheduler {
     this.moved = true;
   }
 
+  /**
+   * Held for a game but on screen: a change (a new room, a resize) is still
+   * shown, as one still frame with time standing still.
+   */
+  private stillWanted() {
+    return this.held && this.visible && this.mode !== "off" && this.moved;
+  }
+
   state(now: number): RenderState {
     if (this.mode === "off") return "off";
     if (!this.visible || this.held) return "paused";
@@ -64,6 +72,7 @@ export class RenderScheduler {
   /** Called on every animation frame: should the hub advance its world now? */
   frame(now: number): Frame {
     const state = this.state(now);
+    if (state === "paused" && this.stillWanted()) return { tick: true, dt: 0 };
     if (state === "off" || state === "paused") return { tick: false, dt: 0 };
     const rates = RATES[this.mode as keyof typeof RATES];
     const fps = state === "active" ? rates.active : rates.ambient;
@@ -82,6 +91,10 @@ export class RenderScheduler {
    */
   shouldDraw(now: number, moving: boolean): boolean {
     const state = this.state(now);
+    if (state === "paused" && this.stillWanted()) {
+      this.moved = false;
+      return true;
+    }
     if (state === "off" || state === "paused") return false;
     const draw = state === "active" || moving || this.moved || now - this.lastDraw >= STILL_REDRAW;
     if (draw) {

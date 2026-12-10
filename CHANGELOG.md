@@ -50,6 +50,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The 3D hub opens in its own window, sharing the vault, settings and music with the app.
 - Hub graphics settings: **Full**, **Eco** (the default), **Processor** (the lightest, for gaming alongside) and **Off**, plus a quality preset (Auto, Light, Balanced, High). Open them from the hub's new graphics button, or switch the mode from the tray menu (**Hub graphics**). They are saved per computer, not in the vault.
 - The hub shows its frame rate on the graphics button, and with graphics Off it keeps a still picture of the room and frees the graphics card.
+- Game guard: while a game runs, the hub and the desktop companion pause (the default), draw lightly at 20 fps, or keep going, as you choose under **While a game runs** in the hub's graphics panel. Games are spotted through GameMode and Steam on Linux, and full-screen apps on Windows; the hub carries on 5 seconds after the game closes.
 - Furniture opens pop-ups where you choose what is shown: now playing on the speaker, a computer and papers on the desk, pictures on the board, clock and weather, consoles and app links.
 - A simple picture gallery (vault `Gallery` folder) with import; pin up to six pictures to the room's picture board.
 - Sofa poses: sit, lie down, read a book, play with your pet.
