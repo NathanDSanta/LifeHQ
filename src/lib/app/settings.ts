@@ -1,7 +1,8 @@
 import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
 import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
 import { normalizePanels, type PanelChoice } from "../hub/popups/panels";
-import { normalizeRoom, type RoomChoice } from "../hub/rooms";
+import { normalizeRoom } from "../hub/rooms/choice";
+import type { RoomChoice } from "../hub/rooms/types";
 import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 

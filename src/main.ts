@@ -1,10 +1,14 @@
 import { mount } from "svelte";
 import "./styles.css";
-import App from "./App.svelte";
-import Companion from "./Companion.svelte";
-import HubWindow from "./HubWindow.svelte";
 
 // The other windows open the same page with ?view=companion or ?view=hub.
+// Each root is its own chunk, so the 2D app never downloads or parses Three.js.
 const view = new URLSearchParams(location.search).get("view");
-const Root = view === "companion" ? Companion : view === "hub" ? HubWindow : App;
-mount(Root, { target: document.getElementById("app")! });
+const load =
+  view === "companion"
+    ? () => import("./Companion.svelte")
+    : view === "hub"
+      ? () => import("./HubWindow.svelte")
+      : () => import("./App.svelte");
+
+load().then(({ default: Root }) => mount(Root, { target: document.getElementById("app")! }));

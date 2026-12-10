@@ -48,6 +48,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Calmer look: neutral surfaces with one accent colour, SVG icons, notes in rounded panes that use the full width, and simpler banners.
 - The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
 - The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
+- The main window no longer loads the 3D engine: the hub, the companion and the 2D app each load only their own code, so the app starts lighter.
 
 ### Removed
 

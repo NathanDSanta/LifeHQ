@@ -12,7 +12,6 @@
   import Notifications from "./lib/cmdline/Notifications.svelte";
   import WhichKey from "./lib/keys/WhichKey.svelte";
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
-  import HubView from "./lib/hub/HubView.svelte";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
 
   let ready = $state(false);
@@ -42,7 +41,10 @@
     <p class="muted">Opening your vault…</p>
   </main>
 {:else if app.settings.mode === "hub"}
-  <div class="full" in:fade={{ duration: 240 }}><HubView /></div>
+  <!-- Loaded on demand: the 3D hub lives in its own chunk with Three.js. -->
+  {#await import("./lib/hub/HubView.svelte") then { default: HubView }}
+    <div class="full" in:fade={{ duration: 240 }}><HubView /></div>
+  {/await}
 {:else}
   <div class="shell" in:fade={{ duration: 240 }}>
     <TopBar />
