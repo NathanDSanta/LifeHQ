@@ -50,6 +50,18 @@ pub struct Known {
 pub const STATE_PATH: &str = ".lifehq/sync/state.json";
 /// Tombstones of deleted files are forgotten after this long.
 const TOMBSTONE_MS: i64 = 90 * 24 * 3600 * 1000;
+/// File times are coarse (a few ms on Linux, 2 s on FAT): a file written this recently
+/// could change again without its size or time changing, so it is hashed again next time.
+const RACY_MS: i64 = 2_000;
+
+/// The size and time remembered to skip hashing; a recent file is never skipped.
+fn disk_mark(size: u64, time: i64) -> (u64, i64) {
+    if now_ms() - time < RACY_MS {
+        (size, -1)
+    } else {
+        (size, time)
+    }
+}
 
 impl State {
     pub fn load(root: &Path) -> State {
@@ -116,7 +128,7 @@ pub fn scan(root: &Path, state: &mut State, now: i64) -> Result<bool> {
         let known = match old {
             // Touched but the same content: keep its version.
             Some(k) if !k.version.deleted && k.version.hash == hash => Known {
-                disk: (*size, *disk_time),
+                disk: disk_mark(*size, *disk_time),
                 ..k.clone()
             },
             _ => {
@@ -131,7 +143,7 @@ pub fn scan(root: &Path, state: &mut State, now: i64) -> Result<bool> {
                         deleted: false,
                     },
                     base: old.map(|k| k.base.clone()).unwrap_or_default(),
-                    disk: (*size, *disk_time),
+                    disk: disk_mark(*size, *disk_time),
                 }
             }
         };
