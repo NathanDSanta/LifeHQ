@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { app } from "../app/state.svelte";
-  import { ACTIONS } from "../keys/actions";
-  import { normalizeToken, parseSequence } from "../keys/keyname";
+  import { app } from "../../app/state.svelte";
+  import { ACTIONS } from "../../keys/actions";
+  import { normalizeToken, parseSequence } from "../../keys/keyname";
   import {
     DEFAULT_CTRL,
     DEFAULT_LEADER,
     DEFAULT_VIM_GLOBAL,
     mergeMaps,
     type KeyMap,
-  } from "../keys/keymap";
+  } from "../../keys/keymap";
 
   type Table = "leader" | "ctrl";
 
@@ -41,69 +41,44 @@
     }
     app.updateSettings({ keymaps: { ...app.settings.keymaps, [table]: overrides } });
   }
-
-  function reset() {
-    app.updateSettings({ keymaps: { leader: {}, ctrl: {} } });
-  }
 </script>
 
-<div class="card group">
-  <div class="head">
-    <h2>Keymaps</h2>
-    <button onclick={reset}>Reset to defaults</button>
-  </div>
-  <p class="muted">
-    Write keys the Neovim way: <code>&lt;leader&gt;ff</code>, <code>&lt;C-p&gt;</code>,
-    <code>&lt;C-S-p&gt;</code>. Separate several with commas; leave empty to unmap. The usual Vim
-    motions are not listed here: they work as in Vim.
-  </p>
-  <table>
-    <thead>
+<p class="muted">
+  Neovim style (<code>&lt;leader&gt;ff</code>, <code>&lt;C-p&gt;</code>), commas for several, empty
+  to unmap.
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>Action</th>
+      {#each tables as t (t)}<th>
+          {t === "leader" ? "Leader" : app.settings.vimMode ? "Global" : "Shortcut"}
+        </th>{/each}
+    </tr>
+  </thead>
+  <tbody>
+    {#each ACTIONS as action (action.id)}
       <tr>
-        <th>Action</th>
-        {#each tables as t (t)}<th>
-            {t === "leader" ? "Leader" : app.settings.vimMode ? "Global" : "Shortcut"}
-          </th>{/each}
+        <td title={action.id}>{action.desc}</td>
+        {#each tables as t (t)}
+          <td>
+            <input
+              value={keysFor(t, action.id)}
+              placeholder="—"
+              spellcheck="false"
+              onchange={(e) => rebind(t, action.id, e.currentTarget.value)}
+            />
+          </td>
+        {/each}
       </tr>
-    </thead>
-    <tbody>
-      {#each ACTIONS as action (action.id)}
-        <tr>
-          <td title={action.id}>{action.desc}</td>
-          {#each tables as t (t)}
-            <td>
-              <input
-                value={keysFor(t, action.id)}
-                placeholder="—"
-                spellcheck="false"
-                onchange={(e) => rebind(t, action.id, e.currentTarget.value)}
-              />
-            </td>
-          {/each}
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-</div>
+    {/each}
+  </tbody>
+</table>
 
 <style>
-  .group {
-    padding: 1rem 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  h2 {
-    margin: 0;
-    font-size: 1.05rem;
-  }
   p {
-    margin: 0;
+    margin: 0 0 0.6rem;
+    font-size: 0.85rem;
   }
   table {
     width: 100%;

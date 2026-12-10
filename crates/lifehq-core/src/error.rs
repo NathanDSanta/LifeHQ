@@ -4,6 +4,8 @@ use std::io;
 pub enum Error {
     #[error("path is outside the vault: {0}")]
     OutsideVault(String),
+    #[error("something is already called {0}")]
+    AlreadyExists(String),
     #[error(transparent)]
     Io(#[from] io::Error),
 }

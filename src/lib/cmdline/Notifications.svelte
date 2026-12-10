@@ -6,13 +6,15 @@
 <!-- noice.nvim-style messages, top right. <C-k> dismisses them all. -->
 <div class="stack" aria-live="polite">
   {#each notify.messages as message (message.id)}
-    <button
-      class="message {message.level}"
-      transition:fly={{ x: 24, duration: 160 }}
-      onclick={() => notify.dismiss(message.id)}
-    >
-      {message.text}
-    </button>
+    <div class="message {message.level}" transition:fly={{ x: 24, duration: 160 }}>
+      <button class="ghost text" onclick={() => notify.dismiss(message.id)}>{message.text}</button>
+      {#if message.action}
+        {@const action = message.action}
+        <button class="ghost act" onclick={() => (notify.dismiss(message.id), void action.run())}>
+          {action.label}
+        </button>
+      {/if}
+    </div>
   {/each}
 </div>
 
@@ -30,14 +32,26 @@
   }
   .message {
     pointer-events: auto;
+    display: flex;
+    align-items: center;
     max-width: 26rem;
-    text-align: left;
     font-size: 0.85rem;
-    padding: 0.5rem 0.8rem;
     background: var(--panel);
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow);
+  }
+  .text {
+    text-align: left;
+    padding: 0.5rem 0.8rem;
+    border: none;
+  }
+  .act {
+    color: var(--accent);
+    font-weight: 600;
+    padding: 0.5rem 0.8rem 0.5rem 0.2rem;
+    border: none;
   }
   .message.warn {
     border-left-color: var(--muted);

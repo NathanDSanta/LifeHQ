@@ -14,6 +14,8 @@
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
   import HubView from "./lib/hub/HubView.svelte";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
+  import ContextMenu from "./lib/ui/ContextMenu.svelte";
+  import Dialog from "./lib/ui/Dialog.svelte";
 
   let ready = $state(false);
 
@@ -26,6 +28,10 @@
 
   $effect(() => {
     document.documentElement.dataset.theme = app.settings.theme;
+  });
+
+  $effect(() => {
+    if (ready) document.title = `${app.vaultName} · LifeHQ`;
   });
 
   // Anything that writes to the vault bumps the revision; keep search, links and widgets in step.
@@ -55,6 +61,8 @@
   <WhichKey />
   <KeyHelp />
   <Notifications />
+  <ContextMenu />
+  <Dialog />
 {/if}
 
 <style>

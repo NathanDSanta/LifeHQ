@@ -56,6 +56,47 @@ pub fn vault_exists(state: State<AppState>, path: String) -> CmdResult<bool> {
     with_vault(&state, |v| v.exists(&path))
 }
 
+#[tauri::command]
+pub fn vault_rename(state: State<AppState>, from: String, to: String) -> CmdResult<()> {
+    with_vault(&state, |v| v.rename(&from, &to))
+}
+
+#[tauri::command]
+pub fn vault_mkdir(state: State<AppState>, path: String) -> CmdResult<()> {
+    with_vault(&state, |v| v.create_dir(&path))
+}
+
+/// Shows a note or folder in the system file manager.
+#[tauri::command]
+pub fn vault_reveal(app: AppHandle, state: State<AppState>, path: String) -> CmdResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let full = with_vault(&state, |v| v.resolve(&path))?;
+    app.opener()
+        .reveal_item_in_dir(full)
+        .map_err(|e| e.to_string())
+}
+
+/// Danger zone: moves the whole vault folder to the system trash and opens a fresh one.
+#[tauri::command]
+pub fn vault_delete(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
+    let root = with_vault(&state, |v| Ok(v.root().to_path_buf()))?;
+    settings::check_deletable(&app, &root)?;
+    trash::delete(&root).map_err(|e| format!("could not move the vault to the trash: {e}"))?;
+    let fresh = settings::default_vault(&app);
+    settings::save_vault_path(&app, fresh.clone()).map_err(|e| e.to_string())?;
+    *state.vault.lock().map_err(|e| e.to_string())? = Vault::new(fresh);
+    Ok(())
+}
+
+/// Danger zone: forgets everything this computer saved for LifeHQ, except which
+/// folder is the vault. The notes are never touched.
+#[tauri::command]
+pub fn app_reset(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
+    let root = with_vault(&state, |v| Ok(v.root().to_path_buf()))?;
+    settings::forget_all(&app).map_err(|e| e.to_string())?;
+    settings::save_vault_path(&app, root).map_err(|e| e.to_string())
+}
+
 /// Sends a binary file back as raw bytes (an ArrayBuffer in the UI).
 #[tauri::command]
 pub fn vault_read_bytes(state: State<AppState>, path: String) -> CmdResult<Response> {

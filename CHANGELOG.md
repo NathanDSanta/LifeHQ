@@ -8,6 +8,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Graph view** (`:Graph`, Space a g, Ctrl+Shift+G): every note as a dot coloured like its folder, every link as a line. Drag, zoom, hover to light up links, search, a local graph around one note (Space a l), missing notes as rings. Also as a dashboard widget.
+- **Link suggestions**: typing `[[` lists the notes and files you can link to, `[[Note#` lists its headings, and a new note is offered when nothing fits.
+- **Right-click menus** for notes, folders, the sidebar, tabs, text in a note (links, web links, tasks, selections) and graph dots, each with only the actions for that thing.
+- **Delete** notes and folders (right-click or `:Delete`): they go to the vault's `.trash`, with an Undo button.
+- **Rename and move** notes and folders (right-click, drag and drop, `:Rename`, `:Move`); every `[[link]]` to them is updated.
+- New folders from the sidebar or `:mkdir`; duplicate a note; show a note in the file manager.
+- The vault has a name, shown in the sidebar and the window title.
+- Folder colours: one gradient across your folders (Aurora, Sunset, Ocean, Spectrum, accent only or none), shared with the graph.
+- Settings has categories (General, Appearance, Editor, Keymaps, Desktop) with one-line hints, and a **Danger zone**: empty the trash, reset keymaps, the dashboard or the whole app, delete the vault.
+
 - Four small, cozy rooms for the 3D hub: Bedroom, Cabin, Witch tower and Space pod, each with a bit of the outside around it (garden, snowy forest, clouds, space).
 - Every room has eleven places (bed, sofa, desk, window, board, shelf, music, lamp, side table, plant, rug) with 4 to 7 pieces to pick for each, from the hub's **Room** button.
 - Pets are remade as animated models: a kitten, fox and owl in several coats, and twelve cube animals. They walk, run to catch up, sit, sleep and play.
@@ -34,6 +44,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The room has a window; the sky and the lighting follow the time of day and the weather for your city or shared location.
 
 ### Changed
+
+- **Esc** closes the command line at once (it no longer has its own normal mode).
+- Sidebar icons have no tile behind them, so the names stay the focus.
+- Scrolloff (9 lines) now scrolls the note's page, which also keeps popups visible near the end of a note.
 
 - Softer hub lighting: gentler sun, brighter fill light and blurred shadows.
 - Sitting and lying look relaxed (bent knee, hand on the belly, breathing) instead of a stiff frame.
