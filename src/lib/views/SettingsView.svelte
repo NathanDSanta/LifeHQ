@@ -23,11 +23,13 @@
     {/each}
   </nav>
   <div class="content">
-    <header>
-      <h2 class:danger={current.danger}>{current.label}</h2>
-      <p class="muted">{current.blurb}</p>
-    </header>
-    {#key current.id}<current.component />{/key}
+    <div class="inner">
+      <header>
+        <h2 class:danger={current.danger}>{current.label}</h2>
+        <p class="muted">{current.blurb}</p>
+      </header>
+      {#key current.id}<current.component />{/key}
+    </div>
   </div>
 </section>
 
@@ -79,7 +81,10 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
-    padding: 1.4rem max(1.5rem, calc((100% - 44rem) / 2));
+    padding: 1.4rem 2rem 2rem;
+  }
+  .inner {
+    max-width: 46rem;
   }
   header {
     margin-bottom: 0.6rem;

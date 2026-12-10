@@ -8,6 +8,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Sync** between your computers, peer to peer and end-to-end encrypted: pair with a code, find each other on the local network, by address (NetBird) or through your own server, which relays when a direct connection is impossible. Newer changes win; when both sides edited a note, both versions are kept.
+- **Encrypted backups**: the whole vault in one `.lhqbackup` file (Argon2id + XChaCha20-Poly1305) to keep anywhere, saved to a folder, a file you choose, or your server; daily or weekly, keeping the newest N; restore into an empty folder on any computer.
+- Settings: **Sync**, **Backups** and **Server** categories; the danger zone can leave the sync group and delete server backups.
+
 - **Graph view** (`:Graph`, Space a g, Ctrl+Shift+G): every note as a dot coloured like its folder, every link as a line. Drag, zoom, hover to light up links, search, a local graph around one note (Space a l), missing notes as rings. Also as a dashboard widget.
 - **Link suggestions**: typing `[[` lists the notes and files you can link to, `[[Note#` lists its headings, and a new note is offered when nothing fits.
 - **Right-click menus** for notes, folders, the sidebar, tabs, text in a note (links, web links, tasks, selections) and graph dots, each with only the actions for that thing.

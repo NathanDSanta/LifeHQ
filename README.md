@@ -22,6 +22,7 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
 - **3D hub.** A cozy isometric room with your character and pets. Walk to the desk to write, to the speaker to play music, to the sofa to sit. Four rooms to decorate piece by piece.
 - **Desktop companion.** Your character and pet can live on your desktop.
 - **Music.** Local files and YouTube Music (your own account, so Premium works).
+- **Sync and backups.** Your computers sync with each other directly, end-to-end encrypted. Backups are single encrypted files you can keep anywhere.
 
 Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows.
 

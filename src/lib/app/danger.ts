@@ -7,6 +7,8 @@ import { dialog } from "../ui/dialog.svelte";
 import { WORKSPACE_PATH } from "../workspace/workspace.svelte";
 import { SETTINGS_PATH } from "./settings";
 import { app } from "./state.svelte";
+import { syncApi } from "../sync/api";
+import { sync } from "../sync/sync.svelte";
 
 /** The danger zone's actions. Each one asks first; the worst ones want the vault's name typed. */
 
@@ -82,4 +84,36 @@ export async function deleteVault() {
     }
   }
   location.reload();
+}
+
+/** This computer leaves the sync group. Its notes stay; it just stops syncing. */
+export async function leaveSync() {
+  const sure = await dialog.confirm({
+    title: "Leave the sync group?",
+    body: "This computer stops syncing and forgets the pairing code. Your notes stay here and on your other devices.",
+    confirm: "Leave",
+    danger: true,
+  });
+  if (!sure) return;
+  await syncApi.forget();
+  await sync.refresh();
+  notify.show("This computer left the sync group");
+}
+
+/** Removes every backup of this vault from the server. Local backup files stay. */
+export async function deleteServerBackups() {
+  const sure = await dialog.confirm({
+    title: "Delete this vault's backups on the server?",
+    body: "Backup files on this computer are not touched.",
+    confirm: "Delete server backups",
+    danger: true,
+    typeToConfirm: "delete",
+  });
+  if (!sure) return;
+  try {
+    const count = await syncApi.deleteServerBackups();
+    notify.show(`Deleted ${count} backups from the server`);
+  } catch (error) {
+    notify.show(String(error), "error");
+  }
 }

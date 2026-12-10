@@ -1,7 +1,9 @@
 //! The LifeHQ desktop shell: windows, tray and the commands the UI calls.
 
 mod commands;
+mod device;
 mod settings;
+mod sync;
 mod tray;
 mod windows;
 
@@ -24,6 +26,9 @@ pub fn run() {
             app.manage(AppState {
                 vault: Mutex::new(Vault::new(vault_path)),
             });
+            app.manage(sync::Hub::default());
+            sync::restart(app.handle());
+            sync::start_scheduler(app.handle().clone());
             tray::create(app.handle())?;
             Ok(())
         })
@@ -41,6 +46,25 @@ pub fn run() {
             commands::vault_reveal,
             commands::vault_delete,
             commands::app_reset,
+            sync::sync_overview,
+            sync::device_rename,
+            sync::server_save,
+            sync::server_check,
+            sync::server_vaults,
+            sync::server_backups,
+            sync::sync_pair_new,
+            sync::sync_pair_join,
+            sync::sync_code,
+            sync::sync_forget,
+            sync::sync_options,
+            sync::sync_now,
+            sync::sync_status,
+            sync::backup_passphrase,
+            sync::backup_options,
+            sync::backup_run,
+            sync::backup_list,
+            sync::backup_restore,
+            sync::backup_delete_server,
             commands::vault_read_bytes,
             commands::vault_write_bytes,
             commands::music_scan,

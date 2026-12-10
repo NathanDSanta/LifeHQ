@@ -16,6 +16,7 @@
   import { noteIcons } from "./lib/sidebar/icons.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
   import Dialog from "./lib/ui/Dialog.svelte";
+  import { sync } from "./lib/sync/sync.svelte";
 
   let ready = $state(false);
 
@@ -23,6 +24,7 @@
     await app.init(await createStore());
     await noteIndex.reload();
     await noteIcons.load();
+    void sync.watch();
     ready = true;
   });
 
