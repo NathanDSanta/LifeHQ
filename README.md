@@ -23,6 +23,7 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
 - **Desktop companion.** Your character and pet can live on your desktop.
 - **Music.** Local files and YouTube Music (your own account, so Premium works).
 - **Your own server, if you want one.** [`server/`](server/README.md) is a tiny self-hosted service (Docker or a single binary) that keeps encrypted backups and helps your devices sync. It can't read your notes.
+- **Sync and backups.** Your computers sync with each other directly, end-to-end encrypted. Backups are single encrypted files you can keep anywhere.
 
 Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows.
 

@@ -24,6 +24,7 @@ LifeHQ can be used entirely from the keyboard. It follows Neovim: if you use Vim
 | Search in the note    | `/`               | Ctrl+F              |
 | Toggle the sidebar    | Space e           | Ctrl+B              |
 | Tasks / Dashboard     | Space a t / a d   | Ctrl+Shift+T / D    |
+| Graph / local graph   | Space a g / a l   | Ctrl+Shift+G        |
 | Dismiss messages      | Ctrl+K            | Ctrl+K              |
 
 Every other Vim motion (`hjkl`, `w`, `ciw`, `dd`, `.`, macros…) works inside notes as usual.
@@ -45,13 +46,18 @@ Press `:` to open it. As you type, it suggests commands; **Tab** completes. Usef
 | `:Tasks`, `:Dashboard`, `:Hub` | Open a place in the app                    |
 | `:set novim`, `:set rnu`       | Change settings                            |
 | `:Banner https://…`            | Give the note a banner picture             |
+| `:Rename New name`             | Rename the note; links to it follow        |
+| `:Move Folder`                 | Move the note into a folder                |
+| `:Delete`, `:Delete!`          | Delete the note (`!` does not ask)         |
+| `:mkdir Folder`                | Make a folder                              |
+| `:Graph`                       | Open the graph of your notes               |
 | `:map <leader>x view.tasks`    | Make your own shortcut                     |
 
 Anything else (`:%s/old/new/g`, `:12`, `:sort`) goes to Vim in the open note.
 
 **Search:** if you type without `:` first, the same box searches your notes. Each result shows its folder and its first lines. **Enter** opens it, **Ctrl+Enter** opens it in a split. If nothing matches, **Enter** creates the note.
 
-Press **Esc** in the box to get Vim's normal mode there (`w`, `b`, `0`, `$`, `x`, `D`, `i`, `A`…). In that mode, **Space** swaps between the command line and search.
+Press **Esc** to close the box straight away.
 
 ## Change the keys
 

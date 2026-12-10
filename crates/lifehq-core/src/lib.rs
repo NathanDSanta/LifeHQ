@@ -3,8 +3,12 @@
 //! The vault is a plain folder of Markdown files. Every path the UI sends is
 //! relative to that folder, and [`Vault`] makes sure it can never escape it.
 
+pub mod backup;
+pub mod crypto;
 mod error;
 mod music;
+pub mod server;
+pub mod sync;
 mod vault;
 
 pub use error::{Error, Result};
