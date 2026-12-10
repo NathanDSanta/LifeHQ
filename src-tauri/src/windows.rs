@@ -1,13 +1,26 @@
 //! Extra windows: the 3D hub, the desktop companion and the YouTube Music player.
+//! The hub and the companion live in the hub process (see `hub_process`); asked
+//! for in the app, these commands pass the request on to it.
 
+use lifehq_core::hub::relay::{HubWindow, Message};
 use tauri::{
     AppHandle, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Window,
     WindowEvent,
 };
 
+use crate::{hub_child, hub_process};
+
 const COMPANION: &str = "companion";
 const HUB: &str = "hub";
 const YOUTUBE: &str = "youtube";
+
+pub fn label(window: HubWindow) -> &'static str {
+    match window {
+        HubWindow::Hub => HUB,
+        HubWindow::Companion => COMPANION,
+        HubWindow::Youtube => YOUTUBE,
+    }
+}
 const YOUTUBE_URL: &str = "https://music.youtube.com";
 const YOUTUBE_BRIDGE: &str = include_str!("scripts/youtube_bridge.js");
 
@@ -31,18 +44,28 @@ pub fn show_main(app: &AppHandle) {
 /// The 3D hub in its own window, so it can sit on another screen next to the app.
 #[tauri::command]
 pub async fn hub_open(app: AppHandle) -> Result<(), String> {
+    match hub_process::get(&app) {
+        Some(hub) => hub.open(&app, HubWindow::Hub),
+        None => show_hub(&app),
+    }
+}
+
+/// In the hub process: opens the hub window, or brings it to the front.
+pub fn show_hub(app: &AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(HUB) {
         window.show().map_err(|e| e.to_string())?;
         return window.set_focus().map_err(|e| e.to_string());
     }
     let url = WebviewUrl::App("index.html?view=hub".into());
-    WebviewWindowBuilder::new(&app, HUB, url)
+    let builder = WebviewWindowBuilder::new(app, HUB, url)
         .title("LifeHQ hub")
         .inner_size(1280.0, 800.0)
-        .min_inner_size(640.0, 420.0)
+        .min_inner_size(640.0, 420.0);
+    hub_child::prepare(builder, app)
         .build()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    hub_child::report_windows(app, None);
+    Ok(())
 }
 
 /// A transparent, always-on-top window showing your whole room as a little diorama,
@@ -50,11 +73,19 @@ pub async fn hub_open(app: AppHandle) -> Result<(), String> {
 /// Commands that create windows must be async: a sync one deadlocks on Windows.
 #[tauri::command]
 pub async fn companion_open(app: AppHandle) -> Result<(), String> {
+    match hub_process::get(&app) {
+        Some(hub) => hub.open(&app, HubWindow::Companion),
+        None => show_companion(&app),
+    }
+}
+
+/// In the hub process: opens the companion.
+pub fn show_companion(app: &AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(COMPANION) {
         return window.show().map_err(|e| e.to_string());
     }
     let url = WebviewUrl::App("index.html?view=companion".into());
-    let window = WebviewWindowBuilder::new(&app, COMPANION, url)
+    let builder = WebviewWindowBuilder::new(app, COMPANION, url)
         .title("LifeHQ companion")
         .inner_size(520.0, 460.0)
         .transparent(true)
@@ -62,15 +93,20 @@ pub async fn companion_open(app: AppHandle) -> Result<(), String> {
         .always_on_top(true)
         .skip_taskbar(true)
         .shadow(false)
-        .resizable(false)
+        .resizable(false);
+    let window = hub_child::prepare(builder, app)
         .build()
         .map_err(|e| e.to_string())?;
     move_to_bottom_right(&window);
+    hub_child::report_windows(app, None);
     Ok(())
 }
 
 #[tauri::command]
 pub fn companion_close(app: AppHandle) -> Result<(), String> {
+    if let Some(hub) = hub_process::get(&app) {
+        return hub.close(HubWindow::Companion);
+    }
     match app.get_webview_window(COMPANION) {
         Some(window) => window.close().map_err(|e| e.to_string()),
         None => Ok(()),
@@ -93,6 +129,13 @@ fn move_to_bottom_right(window: &WebviewWindow) {
 /// Google account, so YouTube Premium (no ads, background play) works as usual.
 #[tauri::command]
 pub async fn youtube_open(app: AppHandle) -> Result<(), String> {
+    // The player lives in the app; the companion's music button asks it.
+    if let Some(relay) = hub_child::get(&app) {
+        relay.send(&Message::Open {
+            window: HubWindow::Youtube,
+        });
+        return Ok(());
+    }
     if let Some(window) = app.get_webview_window(YOUTUBE) {
         window.show().map_err(|e| e.to_string())?;
         return window.set_focus().map_err(|e| e.to_string());

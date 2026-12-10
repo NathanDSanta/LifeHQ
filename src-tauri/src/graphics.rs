@@ -6,10 +6,11 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+use lifehq_core::hub::relay::{self, Message};
 use lifehq_core::hub::{GpuMode, HubGraphics};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-use crate::tray;
+use crate::{hub_child, hub_process, tray};
 
 /// Every window listens for this and applies the new settings at once.
 pub const EVENT: &str = "lifehq://hub-graphics";
@@ -49,15 +50,27 @@ pub fn current(app: &AppHandle) -> HubGraphics {
         .unwrap_or_default()
 }
 
-/// Saves new settings, ticks the tray menu and tells every window.
+/// Saves new settings, ticks the tray menu and tells every window. The software
+/// renderer is chosen when the hub process starts, so switching to or from
+/// Processor starts it again.
 pub fn apply(app: &AppHandle, next: HubGraphics) -> Result<(), String> {
-    *app.state::<GraphicsState>()
-        .0
-        .lock()
-        .map_err(|e| e.to_string())? = next;
+    let before = std::mem::replace(
+        &mut *app
+            .state::<GraphicsState>()
+            .0
+            .lock()
+            .map_err(|e| e.to_string())?,
+        next,
+    );
     save(app, &next).map_err(|e| e.to_string())?;
     tray::show_gpu(app, next.gpu);
-    app.emit(EVENT, next).map_err(|e| e.to_string())
+    app.emit(EVENT, next).map_err(|e| e.to_string())?;
+    if relay::software(before.gpu) != relay::software(next.gpu) {
+        if let Some(hub) = hub_process::get(app) {
+            hub.restart();
+        }
+    }
+    Ok(())
 }
 
 /// The tray's "Hub graphics" menu changes only the GPU mode.
@@ -78,5 +91,10 @@ pub fn hub_graphics_get(state: State<GraphicsState>) -> Result<HubGraphics, Stri
 
 #[tauri::command]
 pub fn hub_graphics_set(app: AppHandle, graphics: HubGraphics) -> Result<(), String> {
+    // In the hub process, the app saves them (it alone writes the file).
+    if let Some(relay) = hub_child::get(&app) {
+        relay.send(&Message::Graphics { graphics });
+        return Ok(());
+    }
     apply(&app, graphics)
 }

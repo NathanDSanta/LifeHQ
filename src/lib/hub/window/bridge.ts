@@ -5,6 +5,8 @@ import { isTauri } from "../../fs/tauriStore";
  * The hub runs in its own window. These events connect it to the main app
  * window: opening notes and views there, sharing what music plays (the player
  * lives in the main window), and telling it when the hub changed the vault.
+ * The hub window lives in a second process; the app passes these events across
+ * (the lists are `TO_HUB` and `TO_APP` in lifehq-core's hub/relay.rs).
  */
 export const EVENTS = {
   open: "lifehq://hub/open",
@@ -12,6 +14,8 @@ export const EVENTS = {
   musicState: "lifehq://hub/music-state",
   musicControl: "lifehq://hub/music-control",
   musicAsk: "lifehq://hub/music-ask",
+  /** From the app itself: the hub process stopped (payload: whether it was started again). */
+  stopped: "lifehq://hub/stopped",
 } as const;
 
 export interface MusicState {

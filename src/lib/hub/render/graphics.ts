@@ -24,7 +24,7 @@ export const GAME_ACTIONS: GameAction[] = ["pause", "processor", "keep"];
 
 export const DEFAULT_GRAPHICS: HubGraphics = { gpu: "eco", quality: "auto", onGame: "pause" };
 
-const EVENT = "lifehq://hub-graphics";
+export const EVENT = "lifehq://hub-graphics";
 const LOCAL_KEY = "lifehq.hubGraphics";
 
 function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
