@@ -25,6 +25,10 @@
   import { relativeLines } from "./relativeLines";
   import { runAction } from "../keys/actions";
   import { runEx } from "../cmdline/commands";
+  import { linkCompletion } from "./linkComplete";
+  import { scrollOff } from "./scrollOff";
+  import { editorMenu } from "./editorMenu";
+  import { contextMenu } from "../ui/menu.svelte";
 
   let { path, focused = false }: { path: string; focused?: boolean } = $props();
 
@@ -72,6 +76,8 @@
 
   function extensions(): Extension[] {
     return [
+      // Before Vim, so the [[ popup gets its keys first.
+      linkCompletion(() => ({ notes: noteIndex.notes, files: noteIndex.files }), noteIndex.resolve),
       vimSlot.of(app.settings.vimMode ? vim({ status: false }) : []),
       numberSlot.of(numberGutter(app.settings.lineNumbers)),
       history(),
@@ -83,8 +89,7 @@
       syntaxHighlighting(highlight),
       livePreview(openLink),
       flashField,
-      // scrolloff = 9, as in settings.lua
-      EditorView.scrollMargins.of(() => ({ top: 9 * 28, bottom: 9 * 28 })),
+      scrollOff(9), // as in settings.lua
       keymap.of([
         { key: "Mod-t", run: () => (runAction("diary.stamp"), true) },
         indentWithTab,
@@ -92,7 +97,10 @@
         ...historyKeymap,
       ]),
       EditorView.updateListener.of((u) => u.docChanged && scheduleSave()),
-      EditorView.domEventHandlers({ focus: (_e, v) => (markFocused(v), false) }),
+      EditorView.domEventHandlers({
+        focus: (_e, v) => (markFocused(v), false),
+        contextmenu: (event, v) => (showMenu(event, v), true),
+      }),
     ];
   }
 
@@ -119,6 +127,25 @@
     const found = noteIndex.resolve(target);
     if (found) app.open(found);
     else void runEx(`edit ${target}`);
+  }
+
+  /** Right-click: moves the cursor there (unless inside the selection) and shows the menu. */
+  function showMenu(event: MouseEvent, v: EditorView) {
+    const pos = v.posAtCoords({ x: event.clientX, y: event.clientY });
+    if (pos === null) return;
+    const { from, to } = v.state.selection.main;
+    if (pos < from || pos > to || from === to) v.dispatch({ selection: { anchor: pos } });
+    contextMenu.show(
+      event,
+      editorMenu(v, pos, {
+        open: openLink,
+        openRight: (target) => {
+          const found = noteIndex.resolve(target);
+          if (found) workspace.openSplit({ kind: "note", path: found });
+        },
+        exists: (target) => noteIndex.resolve(target) !== null,
+      }),
+    );
   }
 
   /** Saves half a second after you stop typing. */
