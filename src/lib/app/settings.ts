@@ -5,8 +5,19 @@ import { normalizeRoom } from "../hub/rooms/choice";
 import type { RoomChoice } from "../hub/rooms/types";
 import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
+import { isPalette, type FolderPalette } from "../sidebar/folderColors";
 
 export type CalendarView = "month" | "week" | "workweek" | "day";
+
+/** What the graph page shows. */
+export interface GraphPrefs {
+  /** Links to notes that do not exist yet. */
+  missing: boolean;
+  /** Notes with no links at all. */
+  orphans: boolean;
+  /** How many links out a local graph reaches. */
+  depth: number;
+}
 
 /** Your local profile. Multiplayer rooms will use it later; for now it lives in settings. */
 export interface Profile {
@@ -17,7 +28,11 @@ export interface Profile {
 
 /** Settings saved in the vault at .lifehq/settings.json, so they follow the vault between machines. */
 export interface Settings {
+  /** What you call this vault. Empty: the folder's name. */
+  vaultName: string;
   theme: "dark" | "light";
+  /** The gradient folders are coloured with in the sidebar and the graph. */
+  folderColors: FolderPalette;
   mode: "normal" | "hub";
   musicFolder: string;
   /** The hub room: its theme and the furniture picked for each place. */
@@ -36,13 +51,16 @@ export interface Settings {
   keymaps: KeymapOverrides;
   calendarView: CalendarView;
   sidebarOpen: boolean;
+  graph: GraphPrefs;
   profile: Profile;
 }
 
 export const SETTINGS_PATH = ".lifehq/settings.json";
 
 export const DEFAULT_SETTINGS: Settings = {
+  vaultName: "",
   theme: "dark",
+  folderColors: "aurora",
   mode: "normal",
   musicFolder: "",
   room: { theme: "bedroom", picks: {} },
@@ -57,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keymaps: { leader: {}, ctrl: {} },
   calendarView: "week",
   sidebarOpen: true,
+  graph: { missing: false, orphans: true, depth: 2 },
   profile: { id: "", name: "", color: "#8b7bff" },
 };
 
@@ -70,6 +89,7 @@ export function parseSettings(json: string | null): Settings {
       ...saved,
       keymaps: { leader: {}, ctrl: {}, ...saved.keymaps },
       profile: { ...DEFAULT_SETTINGS.profile, ...saved.profile },
+      graph: { ...DEFAULT_SETTINGS.graph, ...saved.graph },
     };
     merged.avatar = normalizeLook(saved.avatar);
     merged.pets = saved.pets === undefined ? DEFAULT_PETS : normalizePets(saved.pets);
@@ -79,6 +99,8 @@ export function parseSettings(json: string | null): Settings {
       : [];
     merged.place = normalizePlace(saved.place);
     merged.room = normalizeRoom(saved.room);
+    if (!isPalette(merged.folderColors)) merged.folderColors = DEFAULT_SETTINGS.folderColors;
+    if (typeof merged.vaultName !== "string") merged.vaultName = "";
     return withProfileId(merged);
   } catch {
     return withProfileId({ ...DEFAULT_SETTINGS });

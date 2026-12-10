@@ -9,8 +9,6 @@ class Cmdline {
   open = $state(false);
   kind = $state<CmdlineKind>("search");
   text = $state("");
-  /** Vim normal mode inside the cmdline itself (after <Esc>, when vim mode is on). */
-  normal = $state(false);
 
   openEx(initial = "") {
     this.show("ex", initial);
@@ -20,21 +18,14 @@ class Cmdline {
     this.show("search", initial);
   }
 
-  /** <leader> in the cmdline's normal mode swaps between commands and search. */
-  swap() {
-    this.show(this.kind === "ex" ? "search" : "ex", "");
-  }
-
   close() {
     this.open = false;
     this.text = "";
-    this.normal = false;
   }
 
   private show(kind: CmdlineKind, text: string) {
     this.kind = kind;
     this.text = text;
-    this.normal = false;
     this.open = true;
   }
 }

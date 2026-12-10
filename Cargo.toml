@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = ["crates/lifehq-core", "src-tauri"]
+# The self-hosted server is its own workspace, so Docker can build it alone.
+exclude = ["server"]
 
 [workspace.package]
 version = "0.1.0"

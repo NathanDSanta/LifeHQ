@@ -13,6 +13,11 @@
 - [3D hub](3D-Hub)
 - [Music](Music)
 - [Desktop companion](Desktop-companion)
+- [Sync and backups](Sync-and-backups)
+
+**Self-hosting**
+
+- [LifeHQ server](LifeHQ-server)
 
 **Help**
 
