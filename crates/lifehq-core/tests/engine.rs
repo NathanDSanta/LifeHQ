@@ -71,7 +71,16 @@ async fn engines_sync_by_address() {
 
     assert!(wait_for(&b.path().join("from-a.md"), "hello from a").await);
     assert!(wait_for(&a.path().join("from-b.md"), "hello from b").await);
-    assert!(changed.lock().unwrap().contains(&"from-b.md".to_string()));
+    // The file is written a moment before the change event is reported: wait for both.
+    let mut reported = false;
+    for _ in 0..50 {
+        reported = changed.lock().unwrap().contains(&"from-b.md".to_string());
+        if reported {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(reported, "a reports the change");
 
     // A later edit on b reaches a when b syncs.
     fs::write(b.path().join("from-b.md"), "edited on b").unwrap();
