@@ -4,6 +4,29 @@ The hub is the same app as a little game: an isometric room where each piece of 
 
 Both windows share the same vault, settings and music: what you write in the hub shows up in the app, and the speaker shows the song playing in the app.
 
+The hub and the [desktop companion](Desktop-companion) run in a process of their own, a little below normal priority, so the app stays quick and your games come first. If that process ever stops, LifeHQ opens the hub again once and tells you in the main window; if it stops twice within a minute it stays closed until you open it.
+
+## Graphics and games
+
+The graphics button at the top right shows the mode and how many frames a second the hub draws. Click it to choose how much the hub may use your graphics card. The choice is saved **on this computer only**, since each computer has its own card. The tray menu's **Hub graphics** switches the mode too, handy just before you start a game.
+
+| Mode              | What it does                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Full**          | The best look at 60 frames a second, on your most powerful graphics card.                                                                         |
+| **Eco** (default) | Almost as good at 30 frames a second, on the power-saving card. In the background it draws 15 frames a second, and only when something moves.     |
+| **Processor**     | Draws on the processor (the software renderer) at 20 frames a second and leaves the graphics card alone. Switching to or from it reopens the hub. |
+| **Off**           | Draws nothing: the room stays as a still picture and the companion closes. **Turn on (Eco)** brings it back.                                      |
+
+**Quality** sets how pretty each frame is: **Light** (fewer pixels, soft shadows under feet), **Balanced** and **High** (sharper edges, live shadows). **Auto** picks High on Full and Balanced on Eco; Processor always uses Light. Whatever the mode, the hub draws nothing while its window is minimized or hidden.
+
+**While a game runs** decides what the hub and the companion do when you play:
+
+- **Pause** (default): they stop drawing, and carry on 5 seconds after the game closes.
+- **Draw lightly**: they keep going at 20 frames a second on Light.
+- **Keep going**: nothing changes.
+
+LifeHQ spots games through [GameMode](https://github.com/FeralInteractive/gamemode) and Steam on Linux (any game Steam starts, and any game started with `gamemoderun`), and through full-screen apps on Windows.
+
 ## Controls
 
 |                            | Keyboard and mouse                                         | Controller |

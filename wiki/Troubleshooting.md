@@ -12,7 +12,15 @@ If that fixes it, put the variable in your `.desktop` file's `Exec=` line, or in
 
 ## The 3D hub is slow
 
-LifeHQ draws the hub on your GPU with WebGL. On Linux, check that hardware acceleration works (`glxinfo -B` should not say `llvmpipe`). On laptops with two GPUs, start LifeHQ on the dedicated one (for NVIDIA: `prime-run ./LifeHQ_*.AppImage`).
+LifeHQ draws the hub on your GPU with WebGL. First check the hub's graphics button: **Processor** draws on the processor on purpose, so it is slower; pick **Eco** or **Full** (see [Graphics and games](3D-Hub#graphics-and-games)). On Linux, check that hardware acceleration works (`glxinfo -B` should not say `llvmpipe`). On laptops with two GPUs, **Full** asks for the dedicated card; if it still uses the other one, start LifeHQ on it (for NVIDIA: `prime-run ./LifeHQ_*.AppImage`).
+
+## "The 3D hub stopped"
+
+The hub runs in its own process. If that process crashes, LifeHQ opens the hub again and shows **The 3D hub stopped and was opened again.** If it crashes twice within a minute you see **The 3D hub stopped twice in a minute, so it stays closed.** Open it again when you like. If it keeps happening, try **Processor** mode (it avoids the graphics driver) and [open an issue](https://github.com/NathanDSanta/LifeHQ/issues/new). Start LifeHQ from a terminal first: the hub's messages show there, starting with `[hub]`.
+
+## The hub keeps pausing (or doesn't pause) during games
+
+The hub pauses while GameMode or Steam runs a game on Linux, or while a full-screen app has the screen on Windows (a full-screen video counts too). To change that, open the hub's graphics button and pick **Draw lightly** or **Keep going** under **While a game runs**. Games outside Steam pause the hub on Linux only when started with `gamemoderun`.
 
 ## Google sign-in blocked on Linux
 
@@ -30,6 +38,7 @@ Your compositor did not give the window transparency. On niri this works out of 
 ## Where are my settings?
 
 - Vault location: in the app's config folder (`~/.config/io.github.nathandsanta.lifehq/settings.json` on Linux, `%APPDATA%\io.github.nathandsanta.lifehq\settings.json` on Windows).
+- Hub graphics: `hub-graphics.json` in the same folder, because each computer has its own graphics card.
 - Everything else (theme, hub, dashboard): inside your vault, in `.lifehq/`.
 
 ## Something else
