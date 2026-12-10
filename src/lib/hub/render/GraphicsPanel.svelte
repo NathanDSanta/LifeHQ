@@ -1,17 +1,28 @@
 <script lang="ts">
-  import { GPU_MODES, QUALITIES, type GpuMode, type HubGraphics, type Quality } from "./graphics";
+  import {
+    GAME_ACTIONS,
+    GPU_MODES,
+    QUALITIES,
+    type GameAction,
+    type GpuMode,
+    type HubGraphics,
+    type Quality,
+  } from "./graphics";
   import { presetFor } from "./quality";
 
   /** The hub's graphics panel: how much the hub may use the graphics card on this computer. */
   let {
     graphics,
     fps,
+    game = false,
     onChange,
     onClose,
   }: {
     graphics: HubGraphics;
     /** Frames drawn in the last second. */
     fps: number;
+    /** A game is running now. */
+    game?: boolean;
     onChange: (graphics: HubGraphics) => void;
     onClose: () => void;
   } = $props();
@@ -33,7 +44,19 @@
     high: "High",
   };
 
-  const preset = $derived(presetFor(graphics.gpu, graphics.quality));
+  const GAME: Record<GameAction, { name: string; hint: string }> = {
+    pause: {
+      name: "Pause",
+      hint: "Stop drawing, and carry on 5 seconds after the game closes.",
+    },
+    light: { name: "Draw lightly", hint: "Keep drawing at 20 fps on Light." },
+    keep: { name: "Keep going", hint: "Change nothing while you play." },
+  };
+
+  /** Drawing lightly for a game uses Processor's preset. */
+  const preset = $derived(
+    presetFor(game && graphics.onGame === "light" ? "processor" : graphics.gpu, graphics.quality),
+  );
 </script>
 
 <aside class="graphics" aria-label="Graphics">
@@ -82,11 +105,34 @@
       {/if}
     </p>
 
+    <h3>While a game runs</h3>
+    <div class="chips" role="radiogroup" aria-label="While a game runs">
+      {#each GAME_ACTIONS as action (action)}
+        <button
+          role="radio"
+          aria-checked={graphics.onGame === action}
+          class:on={graphics.onGame === action}
+          disabled={graphics.gpu === "off"}
+          onclick={() => onChange({ ...graphics, onGame: action })}
+        >
+          {GAME[action].name}
+        </button>
+      {/each}
+    </div>
+    <p class="muted small">
+      {GAME[graphics.onGame].hint} Games are spotted through GameMode and Steam on Linux, and full-screen
+      apps on Windows.
+    </p>
+
     <p class="now">
       {#if graphics.gpu === "off"}
         Not drawing.
+      {:else if game && graphics.onGame === "pause"}
+        A game is running, so the hub is paused.
       {:else}
-        Drawing <b>{fps}</b> frames a second on <b>{QUALITY_NAMES[preset]}</b>.
+        Drawing <b>{fps}</b> frames a second on <b>{QUALITY_NAMES[preset]}</b>{game
+          ? " while a game runs"
+          : ""}.
       {/if}
     </p>
     <p class="muted small">Saved on this computer only. The tray menu switches the mode too.</p>

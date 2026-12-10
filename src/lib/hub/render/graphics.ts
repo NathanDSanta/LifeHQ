@@ -9,8 +9,8 @@ import { isTauri } from "../../fs/tauriStore";
 export type GpuMode = "full" | "eco" | "processor" | "off";
 /** How pretty each frame is. Auto follows the GPU mode. */
 export type Quality = "auto" | "light" | "balanced" | "high";
-/** What the hub does while a game runs. */
-export type GameAction = "pause" | "processor" | "keep";
+/** What the hub does while a game runs: stop drawing, draw like Processor (20 fps, Light), or nothing. */
+export type GameAction = "pause" | "light" | "keep";
 
 export interface HubGraphics {
   gpu: GpuMode;
@@ -20,7 +20,7 @@ export interface HubGraphics {
 
 export const GPU_MODES: GpuMode[] = ["full", "eco", "processor", "off"];
 export const QUALITIES: Quality[] = ["auto", "light", "balanced", "high"];
-export const GAME_ACTIONS: GameAction[] = ["pause", "processor", "keep"];
+export const GAME_ACTIONS: GameAction[] = ["pause", "light", "keep"];
 
 export const DEFAULT_GRAPHICS: HubGraphics = { gpu: "eco", quality: "auto", onGame: "pause" };
 

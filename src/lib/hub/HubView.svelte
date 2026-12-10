@@ -30,6 +30,7 @@
     saveGraphics,
     type HubGraphics,
   } from "./render/graphics";
+  import { duringGame, loadGame, onGameChanged } from "./render/game";
 
   /** True in the hub's own window: the app (and the music player) live in the main window. */
   let { standalone = false }: { standalone?: boolean } = $props();
@@ -42,6 +43,10 @@
   // Raw state: the effects below re-run (rebuild the room, dress everyone) when the engine is remade.
   let engine = $state.raw<HubEngine | null>(null);
   let graphics = $state<HubGraphics>({ ...DEFAULT_GRAPHICS });
+  /** A game is running (the desktop app watches for one). */
+  let game = $state(false);
+  /** What the hub draws with now, after the game guard. */
+  const drawing = $derived(duringGame(graphics, game));
   let tuning = $state(false);
   let fps = $state(0);
   /** The last picture, shown while hub graphics are off. */
@@ -88,7 +93,7 @@
         onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
         musicLevel: () => player.level,
       },
-      graphics,
+      drawing.graphics,
     );
     if (light) engine.setDaylight(light);
   }
@@ -105,17 +110,25 @@
     graphics = next;
     if (next.gpu === "off") stopEngine();
     else if (!engine) startEngine();
-    else engine.setGraphics(next);
   }
+
+  // New settings, or a game starting or ending: draw accordingly.
+  $effect(() => {
+    if (!engine) return;
+    engine.setGraphics(drawing.graphics);
+    engine.hold(drawing.hold);
+  });
 
   onMount(() => {
     let stopListening = () => {};
+    let stopGame = () => {};
     let gone = false;
     (async () => {
-      graphics = await loadGraphics();
+      [graphics, game] = await Promise.all([loadGraphics(), loadGame()]);
       if (gone) return;
       if (graphics.gpu !== "off") startEngine();
       stopListening = await onGraphicsChanged(applyGraphics);
+      stopGame = await onGameChanged((running) => (game = running));
     })();
     // The frame rate shown on the graphics button.
     const timer = setInterval(() => (fps = engine?.fps ?? 0), 1000);
@@ -123,6 +136,7 @@
       gone = true;
       clearInterval(timer);
       stopListening();
+      stopGame();
       engine?.dispose();
     };
   });
@@ -290,7 +304,9 @@
       title="Graphics"
     >
       <Icon name="monitor" size={16} />
-      {GPU_LABEL[graphics.gpu]}{#if graphics.gpu !== "off"}<span class="fps">· {fps} fps</span>{/if}
+      {GPU_LABEL[graphics.gpu]}{#if drawing.hold}<span class="fps">
+          · paused for a game
+        </span>{:else if graphics.gpu !== "off"}<span class="fps">· {fps} fps</span>{/if}
     </button>
     <button
       class:on={decorating}
@@ -326,7 +342,13 @@
   {/if}
 
   {#if tuning && !dressing && !using}
-    <GraphicsPanel {graphics} {fps} onChange={setGraphics} onClose={() => (tuning = false)} />
+    <GraphicsPanel
+      {graphics}
+      {fps}
+      {game}
+      onChange={setGraphics}
+      onClose={() => (tuning = false)}
+    />
   {/if}
 
   {#if decorating && !dressing && !using && !tuning}

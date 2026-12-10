@@ -14,7 +14,7 @@ use tauri::{
     AppHandle, Emitter, Listener, Manager, Runtime, WebviewWindowBuilder, Window, WindowEvent, Wry,
 };
 
-use crate::{commands, graphics, settings, windows, AppState};
+use crate::{commands, games, graphics, settings, windows, AppState};
 
 /// True when this copy of LifeHQ was started as the hub process.
 pub fn wanted() -> bool {
@@ -66,6 +66,7 @@ pub fn run(mut context: tauri::Context<Wry>) {
                 gpu: current.gpu,
             });
             relay_events(handle);
+            games::watch(handle);
             let reader = handle.clone();
             thread::spawn(move || read(&reader));
             Ok(())
@@ -97,6 +98,7 @@ fn commands() -> impl Fn(tauri::ipc::Invoke<Wry>) -> bool + Send + Sync + 'stati
         windows::youtube_open,
         graphics::hub_graphics_get,
         graphics::hub_graphics_set,
+        games::hub_game_get,
     ]
 }
 

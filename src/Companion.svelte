@@ -10,6 +10,7 @@
   import { dressCharacter, dressPets } from "./lib/hub/dress";
   import { themeById } from "./lib/hub/rooms";
   import { loadGraphics, onGraphicsChanged, type HubGraphics } from "./lib/hub/render/graphics";
+  import { duringGame, loadGame, onGameChanged } from "./lib/hub/render/game";
 
   let container = $state<HTMLElement>();
 
@@ -18,20 +19,35 @@
     let scene: CompanionScene | null = null;
     let stopListening = () => {};
     let stopGraphics = () => {};
+    let stopGame = () => {};
+    let graphics: HubGraphics;
+    let game = false;
+    /** New settings, or a game starting or ending. */
+    const draw = () => {
+      const plan = duringGame(graphics, game);
+      scene?.setGraphics(plan.graphics);
+      scene?.hold(plan.hold);
+    };
     const start = async () => {
-      const graphics = await loadGraphics();
+      [graphics, game] = await Promise.all([loadGraphics(), loadGame()]);
       // With hub graphics off, the companion steps away too.
       if (graphics.gpu === "off") return close();
       await app.init(await createStore());
-      scene = new CompanionScene(container!, graphics);
+      scene = new CompanionScene(container!, duringGame(graphics, game).graphics);
+      draw();
       await apply(scene, app.settings, null);
       stopListening = await onSettingsChanged((next) => {
         if (scene) apply(scene, next, app.settings);
         app.settings = next;
       });
       stopGraphics = await onGraphicsChanged((next: HubGraphics) => {
+        graphics = next;
         if (next.gpu === "off") close();
-        else scene?.setGraphics(next);
+        else draw();
+      });
+      stopGame = await onGameChanged((running) => {
+        game = running;
+        draw();
       });
     };
     start();
@@ -40,6 +56,7 @@
     return () => {
       stopListening();
       stopGraphics();
+      stopGame();
       window.removeEventListener("resize", onResize);
       scene?.dispose();
     };

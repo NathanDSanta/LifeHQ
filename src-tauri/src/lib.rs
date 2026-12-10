@@ -1,6 +1,7 @@
 //! The LifeHQ desktop shell: windows, tray and the commands the UI calls.
 
 mod commands;
+mod games;
 mod graphics;
 mod hub_child;
 mod hub_process;
