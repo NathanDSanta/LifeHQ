@@ -4,6 +4,7 @@
 //! relative to that folder, and [`Vault`] makes sure it can never escape it.
 
 mod error;
+pub mod hub;
 mod music;
 mod vault;
 

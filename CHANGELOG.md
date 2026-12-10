@@ -28,6 +28,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Character creator (hub → **Character**): a turnable live preview on a podium with poses, options shown as pictures, presets, random, undo, and save or cancel. Female or male; sliders for height, build, head size, jaw, cheeks, eyes, nose and lips; face shapes, eye shapes, make-up, 17 hairstyles, facial hair, glasses, headwear, earrings, marks, tops, bottoms and shoes, each in any colour.
 - Procedural animations: breathing, blinking, looking around, walking with arm swing, sitting, sleeping on beds, waving (click your character), stretching and dancing to music.
 - The 3D hub opens in its own window, sharing the vault, settings and music with the app.
+- Hub graphics settings: **Full**, **Eco** (the default), **Processor** (the lightest, for gaming alongside) and **Off**, plus a quality preset (Auto, Light, Balanced, High). Open them from the hub's new graphics button, or switch the mode from the tray menu (**Hub graphics**). They are saved per computer, not in the vault.
+- The hub shows its frame rate on the graphics button, and with graphics Off it keeps a still picture of the room and frees the graphics card.
 - Furniture opens pop-ups where you choose what is shown: now playing on the speaker, a computer and papers on the desk, pictures on the board, clock and weather, consoles and app links.
 - A simple picture gallery (vault `Gallery` folder) with import; pin up to six pictures to the room's picture board.
 - Sofa poses: sit, lie down, read a book, play with your pet.
@@ -49,6 +51,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The desktop companion shows your whole room as a floating diorama with no background, and follows changes made in the hub.
 - The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
 - The main window no longer loads the 3D engine: the hub, the companion and the 2D app each load only their own code, so the app starts lighter.
+- The hub and the desktop companion draw only as often as needed: in Eco 30 frames a second while you use the hub, 15 in the background and then only when something moves, and nothing while hidden or minimized.
 
 ### Removed
 

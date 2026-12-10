@@ -44,6 +44,11 @@ export class Character {
     return this.target !== null;
   }
 
+  /** Doing something you can see: walking, a move like a wave, or dancing (not just breathing). */
+  get busy() {
+    return this.walking || this.emote !== null || this.activity === "dance";
+  }
+
   walkTo(target: Vec2) {
     this.stand();
     this.target = target;

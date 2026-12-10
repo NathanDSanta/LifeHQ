@@ -1,21 +1,40 @@
 import {
   Box3,
   DirectionalLight,
+  HalfFloatType,
   HemisphereLight,
+  Mesh,
   NeutralToneMapping,
   OrthographicCamera,
   PCFSoftShadowMap,
   SRGBColorSpace,
   Scene,
   Vector3,
+  WebGLRenderTarget,
   WebGLRenderer,
+  type Material,
   type Object3D,
 } from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { mix, type Daylight } from "./sky/daylight";
+import { PRESETS, type Preset, type PresetSettings } from "./render/quality";
 
 /** The camera looks at its focus point from this direction (isometric). */
 const VIEW_OFFSET = new Vector3(12, 12, 12);
 const HOME = new Vector3(0, 0.6, 0);
+
+export interface StageOptions {
+  /** Which graphics card to ask for on machines with two (a hint the browser may ignore). */
+  powerPreference?: "high-performance" | "low-power";
+  /**
+   * Anti-alias with post-processing (SMAA or MSAA, per quality preset). The
+   * desktop companion keeps the browser's own anti-aliasing and no post-processing.
+   */
+  post?: boolean;
+}
 
 /**
  * The renderer, scene, lights and isometric camera. Rendering runs on the GPU
@@ -33,12 +52,19 @@ export class Stage {
   private focusGoal = HOME.clone();
   private zoomGoal: number | null = null;
   private zoomBefore = 1;
+  private preset: PresetSettings = PRESETS.balanced;
+  private composer: EffectComposer | null = null;
+  private post: boolean;
 
-  constructor(private container: HTMLElement) {
+  constructor(
+    private container: HTMLElement,
+    options: StageOptions = {},
+  ) {
+    this.post = options.post ?? false;
     this.renderer = new WebGLRenderer({
-      antialias: true,
+      antialias: !this.post,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: options.powerPreference ?? "high-performance",
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -105,6 +131,56 @@ export class Stage {
     });
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    this.composer?.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer?.setSize(w, h);
+  }
+
+  /** Applies a quality preset: resolution, anti-aliasing and shadows. */
+  applyPreset(name: Preset) {
+    const p = PRESETS[name];
+    const shadowsChange = p.shadowMap > 0 !== this.renderer.shadowMap.enabled;
+    this.preset = p;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, p.maxPixelRatio) * p.scale);
+    this.renderer.shadowMap.enabled = p.shadowMap > 0;
+    this.renderer.shadowMap.autoUpdate = p.liveShadows;
+    this.renderer.shadowMap.needsUpdate = true;
+    if (p.shadowMap && this.sun.shadow.mapSize.x !== p.shadowMap) {
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+      this.sun.shadow.mapSize.set(p.shadowMap, p.shadowMap);
+    }
+    // Materials are compiled with or without shadows; turning them on or off recompiles them.
+    if (shadowsChange) this.scene.traverse(recompile);
+    this.buildComposer();
+    this.resize();
+  }
+
+  /** Shadows that are not live are redrawn only when this is called (something moved). */
+  refreshShadows() {
+    if (!this.preset.liveShadows) this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  /** True while the camera is still gliding to a new focus or zoom. */
+  get gliding() {
+    const zooming = this.zoomGoal !== null && Math.abs(this.zoomGoal - this.camera.zoom) > 0.002;
+    return zooming || this.focus.distanceToSquared(this.focusGoal) > 1e-6;
+  }
+
+  private buildComposer() {
+    this.composer?.dispose();
+    this.composer = null;
+    if (!this.post || this.preset.antialias === "none") return;
+    const { clientWidth: w, clientHeight: h } = this.container;
+    // MSAA happens in the render target; SMAA is a cheap pass over the finished picture.
+    const target = new WebGLRenderTarget(w || 1, h || 1, {
+      type: HalfFloatType,
+      samples: this.preset.antialias === "msaa" ? 4 : 0,
+    });
+    const composer = new EffectComposer(this.renderer, target);
+    composer.addPass(new RenderPass(this.scene, this.camera));
+    if (this.preset.antialias === "smaa") composer.addPass(new SMAAPass());
+    composer.addPass(new OutputPass());
+    this.composer = composer;
   }
 
   zoom(delta: number) {
@@ -163,11 +239,28 @@ export class Stage {
 
   render() {
     this.glide();
-    this.renderer.render(this.scene, this.camera);
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 
+  /** Draws one frame and returns it as a picture, e.g. to keep on screen while drawing is off. */
+  snapshot(): string {
+    this.render();
+    // PNG keeps the transparent background, so the backdrop shows through as before.
+    return this.renderer.domElement.toDataURL("image/png");
+  }
+
+  /** Frees the GPU: the WebGL context is released, not just left idle. */
   dispose() {
+    this.composer?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
   }
+}
+
+function recompile(object: Object3D) {
+  const material = (object as Mesh).material as Material | Material[] | undefined;
+  if (!material) return;
+  for (const m of Array.isArray(material) ? material : [material]) m.needsUpdate = true;
 }

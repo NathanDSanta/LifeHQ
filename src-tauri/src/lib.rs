@@ -1,6 +1,7 @@
 //! The LifeHQ desktop shell: windows, tray and the commands the UI calls.
 
 mod commands;
+mod graphics;
 mod settings;
 mod tray;
 mod windows;
@@ -24,6 +25,8 @@ pub fn run() {
             app.manage(AppState {
                 vault: Mutex::new(Vault::new(vault_path)),
             });
+            let hub_graphics = graphics::load(app.handle());
+            app.manage(graphics::GraphicsState(Mutex::new(hub_graphics)));
             tray::create(app.handle())?;
             Ok(())
         })
@@ -44,6 +47,8 @@ pub fn run() {
             windows::companion_close,
             windows::youtube_open,
             windows::youtube_control,
+            graphics::hub_graphics_get,
+            graphics::hub_graphics_set,
         ])
         .run(tauri::generate_context!())
         .expect("error while running LifeHQ");
