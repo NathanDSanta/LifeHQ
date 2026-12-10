@@ -1,5 +1,7 @@
 <script lang="ts">
   import Icon from "../ui/Icon.svelte";
+  import { contextMenu } from "../ui/menu.svelte";
+  import { tabMenu } from "../app/menus";
   import { tabIcon, tabLabel } from "./tabInfo";
   import { workspace } from "./workspace.svelte";
 
@@ -16,7 +18,13 @@
 
 <div class="tabs" role="tablist" data-tauri-drag-region>
   {#each pane?.tabs ?? [] as t, i (t.kind + (t.path ?? ""))}
-    <div class="tab" class:active={i === pane.active} title={t.path ?? tabLabel(t)}>
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="tab"
+      class:active={i === pane.active}
+      title={t.path ?? tabLabel(t)}
+      oncontextmenu={(e) => contextMenu.show(e, tabMenu(col, row, i, t))}
+    >
       <button
         class="ghost name"
         role="tab"

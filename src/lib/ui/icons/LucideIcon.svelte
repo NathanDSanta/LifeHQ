@@ -1,10 +1,11 @@
 <script lang="ts">
   import { NOTE_ICONS } from "./catalog";
+  import { UI_ICONS } from "./uiIcons";
 
-  /** One icon from the folder and note set (see catalog.ts). */
+  /** One Lucide icon: from the note and folder set (catalog.ts) or the app's own (uiIcons.ts). */
   let { name, size = 16 }: { name: string; size?: number } = $props();
 
-  const node = $derived(NOTE_ICONS[name] ?? NOTE_ICONS["file-text"]);
+  const node = $derived(NOTE_ICONS[name] ?? UI_ICONS[name] ?? NOTE_ICONS["file-text"]);
 </script>
 
 <svg

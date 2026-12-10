@@ -5,7 +5,7 @@ Your whole room can float on your desktop as a little diorama: the room you chos
 - The character wanders around the room and visits furniture on its own; pets follow it.
 - Changes you make in the hub (room, furniture, outfit, pets) show up in the companion straight away.
 
-- Turn it on in **Settings → Desktop companion → Show companion**, or from the tray menu (**Desktop companion**).
+- Turn it on in **Settings → Desktop → Show**, or from the tray menu (**Desktop companion**).
 - Drag it anywhere with the mouse.
 - Hover it to see its buttons: ♫ opens YouTube Music, × hides it.
 

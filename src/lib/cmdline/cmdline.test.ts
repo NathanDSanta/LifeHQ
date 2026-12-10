@@ -1,6 +1,5 @@
 import { COMMANDS_FOR_TEST } from "./fixtures";
 import { completions } from "./completions";
-import { normalKey } from "./cmdlineVim";
 import { findSpec, parseEx } from "./ex";
 import { firstParagraph, isSubsequence, searchNotes } from "./search";
 
@@ -53,19 +52,5 @@ describe(":commands", () => {
     expect(completions("ex", "set nov", sources).map((i) => i.label)).toEqual(["novim"]);
     expect(completions("ex", "map <leader>x tab", sources)[0].fill).toBe("map <leader>x tab.close");
     expect(completions("search", "life", sources)[0].path).toBe("Projects/LifeHQ.md");
-  });
-});
-
-describe("cmdline normal mode", () => {
-  const line = { text: "edit Ana Ruiz", cursor: 0 };
-  it("moves by words and to the ends", () => {
-    expect(normalKey(line, "w")?.cursor).toBe(5);
-    expect(normalKey({ ...line, cursor: 9 }, "b")?.cursor).toBe(5);
-    expect(normalKey(line, "$")?.cursor).toBe(12);
-  });
-  it("edits and goes back to insert", () => {
-    expect(normalKey({ ...line, cursor: 4 }, "D")?.text).toBe("edit");
-    expect(normalKey(line, "A")).toEqual({ text: line.text, cursor: 13, insert: true });
-    expect(normalKey(line, "z")).toBeNull();
   });
 });

@@ -4,12 +4,17 @@
  * a horizontal split adds a row below, inside the current column.
  */
 
-export type TabKind = "note" | "dashboard" | "tasks" | "music" | "settings";
+export type TabKind = "note" | "dashboard" | "tasks" | "music" | "graph";
+
+/** Every kind of tab; saved tabs of any other kind (like the old Settings tab) are dropped. */
+const TAB_KINDS: readonly string[] = ["note", "dashboard", "tasks", "music", "graph"];
 
 export interface Tab {
   kind: TabKind;
   /** Vault path, for notes. */
   path?: string;
+  /** Which dashboard design, for dashboard tabs (none: the first one). */
+  board?: string;
 }
 
 export interface Pane {
@@ -32,7 +37,14 @@ export function emptyLayout(): Layout {
 }
 
 export function sameTab(a: Tab, b: Tab): boolean {
-  return a.kind === b.kind && (a.path ?? "") === (b.path ?? "");
+  return (
+    a.kind === b.kind && (a.path ?? "") === (b.path ?? "") && (a.board ?? "") === (b.board ?? "")
+  );
+}
+
+/** A saved tab that still makes sense: a known kind, and notes with a path. */
+function validTab(tab: Tab): boolean {
+  return TAB_KINDS.includes(tab?.kind) && (tab.kind !== "note" || !!tab.path);
 }
 
 export function focusedPane(layout: Layout): Pane {
@@ -55,8 +67,10 @@ function withFocusedPane(layout: Layout, change: (pane: Pane) => Pane): Layout {
 
 /** Shows a tab in the focused pane: switches to it if open there, else opens it after the current one. */
 export function openTab(layout: Layout, tab: Tab): Layout {
+  // "The dashboard" with no board named goes to the dashboard tab already open, any board.
+  const anyBoard = (t: Tab) => tab.kind === "dashboard" && !tab.board && t.kind === "dashboard";
   return withFocusedPane(layout, (pane) => {
-    const index = pane.tabs.findIndex((t) => sameTab(t, tab));
+    const index = pane.tabs.findIndex((t) => sameTab(t, tab) || anyBoard(t));
     if (index !== -1) return { ...pane, active: index };
     const at = pane.tabs.length ? pane.active + 1 : 0;
     const tabs = [...pane.tabs.slice(0, at), tab, ...pane.tabs.slice(at)];
@@ -149,11 +163,66 @@ export function focusPane(layout: Layout, col: number, row: number): Layout {
   return { ...layout, focus: { col: c, row: clampIndex(row, layout.columns[c].length) } };
 }
 
-/** Points every tab of a renamed note at its new path. */
+/** True when path is the note itself, or inside the folder. */
+export function isUnder(path: string | undefined, target: string): boolean {
+  return path === target || (!!path && path.startsWith(target + "/"));
+}
+
+/** Points every tab of a renamed note (or of the notes in a renamed folder) at its new path. */
 export function renamePath(layout: Layout, from: string, to: string): Layout {
-  const rename = (tab: Tab): Tab => (tab.path === from ? { ...tab, path: to } : tab);
+  const rename = (tab: Tab): Tab =>
+    isUnder(tab.path, from) ? { ...tab, path: to + tab.path!.slice(from.length) } : tab;
   const columns = layout.columns.map((column) =>
     column.map((pane) => ({ ...pane, tabs: pane.tabs.map(rename) })),
+  );
+  return { ...layout, columns };
+}
+
+/** Closes every tab of a deleted note, or of the notes in a deleted folder. */
+export function closePath(layout: Layout, path: string): Layout {
+  const columns = layout.columns
+    .map((column) =>
+      column
+        .map((pane) => {
+          const active = pane.tabs[pane.active];
+          const tabs = pane.tabs.filter((t) => !isUnder(t.path, path));
+          const kept = tabs.indexOf(active);
+          return { tabs, active: kept === -1 ? Math.max(0, pane.active - 1) : kept };
+        })
+        .filter((pane) => pane.tabs.length > 0),
+    )
+    .filter((column) => column.length > 0);
+  if (!columns.length) return emptyLayout();
+  const fixed = columns.map((c) =>
+    c.map((p) => ({ ...p, active: clampIndex(p.active, p.tabs.length) })),
+  );
+  return focusPane({ columns: fixed, focus: layout.focus }, layout.focus.col, layout.focus.row);
+}
+
+/** Swaps one tab for another in place, e.g. a dashboard tab showing another board. */
+export function swapTab(layout: Layout, col: number, row: number, index: number, tab: Tab): Layout {
+  return mapPane(layout, col, row, (pane) => ({
+    ...pane,
+    tabs: pane.tabs.map((t, i) => (i === index ? tab : t)),
+  }));
+}
+
+/** Closes every tab in a pane except one, like "Close others". */
+export function keepOnly(layout: Layout, col: number, row: number, index: number): Layout {
+  return mapPane(layout, col, row, (pane) => ({ tabs: [pane.tabs[index]], active: 0 }));
+}
+
+/** Closes the tabs to the right of one, like a browser's "Close tabs to the right". */
+export function closeRightOf(layout: Layout, col: number, row: number, index: number): Layout {
+  return mapPane(layout, col, row, (pane) => ({
+    tabs: pane.tabs.slice(0, index + 1),
+    active: Math.min(pane.active, index),
+  }));
+}
+
+function mapPane(layout: Layout, col: number, row: number, change: (p: Pane) => Pane): Layout {
+  const columns = layout.columns.map((column, c) =>
+    c === col ? column.map((pane, r) => (r === row ? change(pane) : pane)) : column,
   );
   return { ...layout, columns };
 }
@@ -163,7 +232,13 @@ export function repairLayout(saved: unknown): Layout {
   const layout = saved as Layout;
   if (!layout?.columns?.length) return emptyLayout();
   const columns = layout.columns
-    .map((column) => (Array.isArray(column) ? column.filter((p) => p?.tabs?.length) : []))
+    .map((column) =>
+      Array.isArray(column)
+        ? column
+            .map((p) => ({ ...p, tabs: (p?.tabs ?? []).filter(validTab) }))
+            .filter((p) => p.tabs.length)
+        : [],
+    )
     .filter((column) => column.length > 0)
     .map((column) =>
       column.map((p) => ({ tabs: p.tabs, active: clampIndex(p.active ?? 0, p.tabs.length) })),

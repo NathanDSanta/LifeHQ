@@ -42,6 +42,8 @@ export const DEFAULT_LEADER: KeyMap = {
   "<leader>am": "view.music",
   "<leader>as": "view.settings",
   "<leader>ah": "view.hub",
+  "<leader>ag": "view.graph",
+  "<leader>al": "graph.local",
   "<leader>au": "profile.open",
   "<leader>sf": "sidebar.files",
   "<leader>tt": "view.tasks",
@@ -106,6 +108,7 @@ export const DEFAULT_CTRL: KeyMap = {
   "<C-S-t>": "view.tasks",
   "<C-S-m>": "view.music",
   "<C-S-h>": "view.hub",
+  "<C-S-g>": "view.graph",
   "<C-k>": "notify.dismiss",
 };
 
