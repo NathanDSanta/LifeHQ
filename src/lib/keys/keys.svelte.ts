@@ -61,7 +61,7 @@ class Keys {
     if (app.settings.mode !== "normal" || isModifierOnly(event)) return;
     if (flash.key(event)) return stop(event);
     // Open menus, dialogs and the cmdline handle their own keys.
-    if (cmdline.open || contextMenu.current || dialog.current) return;
+    if (cmdline.open || contextMenu.current || dialog.current || ui.settingsOpen) return;
     if (this.pending) return this.leaderKey(event);
     const action = this.ctrlMap[keyToken(event)];
     if (action) {

@@ -16,7 +16,11 @@
   import { noteIcons } from "./lib/sidebar/icons.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
   import Dialog from "./lib/ui/Dialog.svelte";
+  import SettingsModal from "./lib/views/SettingsModal.svelte";
+  import { boards } from "./lib/dashboard/boardStore.svelte";
+  import { listenForNavigation } from "./lib/dashboard/remote";
   import { sync } from "./lib/sync/sync.svelte";
+  import { onOtherWindowWrote } from "./lib/app/windowWrites";
 
   let ready = $state(false);
 
@@ -24,7 +28,11 @@
     await app.init(await createStore());
     await noteIndex.reload();
     await noteIcons.load();
+    await boards.load();
+    void boards.watch();
+    void listenForNavigation();
     void sync.watch();
+    void onOtherWindowWrote(() => app.changed());
     ready = true;
   });
 
@@ -62,6 +70,7 @@
   <Cmdline />
   <WhichKey />
   <KeyHelp />
+  <SettingsModal />
   <Notifications />
   <ContextMenu />
   <Dialog />

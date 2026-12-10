@@ -81,7 +81,7 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
-    padding: 1.4rem 2rem 2rem;
+    padding: 1.4rem 3.5rem 2rem 2rem;
   }
   .inner {
     max-width: 46rem;

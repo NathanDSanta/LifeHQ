@@ -25,7 +25,7 @@
   <Row label="Reset keymaps" hint="Drop your own key changes.">
     <button class="danger" onclick={resetKeymaps}>Reset</button>
   </Row>
-  <Row label="Reset the dashboard" hint="Widgets go back to the starting layout.">
+  <Row label="Reset the dashboards" hint="Back to the one starting dashboard.">
     <button class="danger" onclick={resetDashboard}>Reset</button>
   </Row>
   {#if sync.overview?.paired}

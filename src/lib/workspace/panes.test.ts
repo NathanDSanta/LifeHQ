@@ -95,4 +95,18 @@ describe("renames and deletes", () => {
     l = closePath(l, "gone.md");
     expect(paneCount(l)).toBe(1);
   });
+
+  it("keeps one tab per dashboard, and drops old settings tabs", async () => {
+    const { swapTab } = await import("./panes");
+    // The first tab shows the first board; switching boards keeps the one tab.
+    let l = swapTab(emptyLayout(), 0, 0, 0, { kind: "dashboard", board: "kitchen" });
+    l = openTab(openTab(l, note("a.md")), { kind: "dashboard" });
+    expect(l.columns[0][0].tabs.map((t) => t.board ?? t.path)).toEqual(["kitchen", "a.md"]);
+    expect(activeTab(l)?.board).toBe("kitchen");
+    l = openTab(l, { kind: "dashboard", board: "home" });
+    expect(l.columns[0][0].tabs).toHaveLength(3);
+    const saved = JSON.parse(JSON.stringify(l));
+    saved.columns[0][0].tabs.push({ kind: "settings" });
+    expect(repairLayout(saved).columns[0][0].tabs).toHaveLength(3);
+  });
 });

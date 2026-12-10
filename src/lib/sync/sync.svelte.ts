@@ -4,6 +4,7 @@ import { noteIndex } from "../app/noteIndex.svelte";
 import { notify } from "../cmdline/notify.svelte";
 import { isTauri } from "../fs/tauriStore";
 import { noteIcons } from "../sidebar/icons.svelte";
+import { boards, BOARDS_PATH } from "../dashboard/boardStore.svelte";
 import { EMPTY_STATUS, syncApi, type Overview, type SyncStatus } from "./api";
 
 /** Sync's live state for the settings page and the top bar. */
@@ -35,6 +36,7 @@ class SyncState {
 async function reloadAfterSync(paths: string[]) {
   if (paths.includes(".lifehq/settings.json")) await app.reloadSettings();
   if (paths.includes(".lifehq/icons.json")) await noteIcons.load();
+  if (paths.includes(BOARDS_PATH)) await boards.load();
   await noteIndex.reload();
   app.changed();
   const conflicts = paths.filter((p) => p.includes(" (conflict "));

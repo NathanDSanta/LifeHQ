@@ -8,6 +8,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Several dashboards**: click a dashboard's name to switch, or to make, duplicate, rename, reorder and delete dashboards. They sync with your vault (`.lifehq/dashboards.json`); the old dashboard becomes **Home**.
+- **Pop-out dashboards**: open any dashboard in its own window to keep fullscreen on another screen (F11, a screen picker on Windows, macOS and X11, window rules on Wayland). The controls hide when the mouse rests; edits show in every window; notes open in the main window. Each window's size, place and fullscreen state is remembered on that computer, and open ones come back at the next start.
+- Notes changed in one LifeHQ window (a task ticked on a pop-out dashboard) show at once in the others.
+
 - **Sync** between your computers, peer to peer and end-to-end encrypted: pair with a code, find each other on the local network, by address (NetBird) or through your own server, which relays when a direct connection is impossible. Newer changes win; when both sides edited a note, both versions are kept.
 - **Encrypted backups**: the whole vault in one `.lhqbackup` file (Argon2id + XChaCha20-Poly1305) to keep anywhere, saved to a folder, a file you choose, or your server; daily or weekly, keeping the newest N; restore into an empty folder on any computer.
 - Settings: **Sync**, **Backups** and **Server** categories; the danger zone can leave the sync group and delete server backups.
@@ -49,6 +53,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Settings** opens over the app like Obsidian's, instead of as a tab: Esc, × or a click outside closes it. Old settings tabs are dropped from saved layouts.
 - **Esc** closes the command line at once (it no longer has its own normal mode).
 - Sidebar icons have no tile behind them, so the names stay the focus.
 - Scrolloff (9 lines) now scrolls the note's page, which also keeps popups visible near the end of a note.

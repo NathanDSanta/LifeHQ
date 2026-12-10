@@ -21,7 +21,7 @@
 <style>
   .stack {
     position: fixed;
-    z-index: 50;
+    z-index: 55; /* above the settings overlay */
     top: 3.3rem;
     right: 0.8rem;
     display: flex;

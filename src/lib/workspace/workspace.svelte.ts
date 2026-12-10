@@ -98,6 +98,10 @@ class Workspace {
     this.apply(panes.closePath(this.layout, path));
   }
 
+  swapTab(col: number, row: number, index: number, tab: Tab) {
+    this.apply(panes.swapTab(this.layout, col, row, index, tab));
+  }
+
   closeOthers(col: number, row: number, index: number) {
     this.apply(panes.keepOnly(this.layout, col, row, index));
   }
