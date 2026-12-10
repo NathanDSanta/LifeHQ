@@ -1,0 +1,19 @@
+# LifeHQ server: encrypted backups, and helps your devices sync with each other.
+# 1. cp .env.example .env and set LIFEHQ_TOKEN (openssl rand -hex 32)
+# 2. docker compose up -d
+services:
+  lifehq-server:
+    # Built from source on your machine. (The compose file attached to each GitHub
+    # release points this at that release's code, so you don't need a clone.)
+    build: .
+    container_name: lifehq-server
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8787:8787"
+    volumes:
+      - lifehq-data:/data
+
+volumes:
+  # Only encrypted backups live here; the server cannot read them.
+  lifehq-data:

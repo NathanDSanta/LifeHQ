@@ -1,115 +1,103 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { invoke } from "@tauri-apps/api/core";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import { app } from "../app/state.svelte";
-  import { isTauri } from "../fs/tauriStore";
-  import EditorSettings from "./EditorSettings.svelte";
-  import KeymapSettings from "./KeymapSettings.svelte";
+  import { ui } from "../app/ui.svelte";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { categories } from "./settings/categories";
 
-  let vaultPath = $state("");
-
-  onMount(async () => {
-    if (isTauri()) vaultPath = await invoke<string>("vault_root");
-  });
-
-  async function chooseVault() {
-    const folder = await open({ directory: true, title: "Choose your vault folder" });
-    if (typeof folder !== "string") return;
-    await invoke("vault_set_root", { path: folder });
-    location.reload(); // simplest way to reload every view from the new vault
-  }
-
-  const companion = (action: "open" | "close") => invoke(`companion_${action}`);
+  const list = categories();
+  const current = $derived(list.find((c) => c.id === ui.settingsCategory) ?? list[0]);
 </script>
 
 <section class="settings">
-  <h1>Settings</h1>
-
-  <div class="card group">
-    <h2>Vault</h2>
-    {#if isTauri()}
-      <p>Your notes live in <code>{vaultPath}</code>.</p>
-      <button onclick={chooseVault}>Choose another folder…</button>
-    {:else}
-      <p class="muted">
-        This is the browser preview with a demo vault. Install the desktop app to use your own
-        folder.
-      </p>
-    {/if}
-  </div>
-
-  <div class="card group">
-    <h2>Appearance</h2>
-    <label>
-      Theme
-      <select
-        value={app.settings.theme}
-        onchange={(e) => app.updateSettings({ theme: e.currentTarget.value as "dark" | "light" })}
+  <nav aria-label="Settings categories">
+    <h1>Settings</h1>
+    {#each list as category (category.id)}
+      <button
+        class="ghost item"
+        class:on={category.id === current.id}
+        class:danger={category.danger}
+        onclick={() => (ui.settingsCategory = category.id)}
       >
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-      </select>
-    </label>
-  </div>
-
-  <EditorSettings />
-  <KeymapSettings />
-
-  {#if isTauri()}
-    <div class="card group">
-      <h2>Desktop companion</h2>
-      <p class="muted">
-        Your room floats on your desktop as a little diorama, with your character and pets living in
-        it while you work. Drag it anywhere. Pick the room and its furniture in the 3D hub.
-      </p>
-      <div class="row">
-        <button class="primary" onclick={() => companion("open")}>Show companion</button>
-        <button onclick={() => companion("close")}>Hide</button>
-      </div>
+        <LucideIcon name={category.icon} size={16} />
+        {category.label}
+      </button>
+    {/each}
+  </nav>
+  <div class="content">
+    <div class="inner">
+      <header>
+        <h2 class:danger={current.danger}>{current.label}</h2>
+        <p class="muted">{current.blurb}</p>
+      </header>
+      {#key current.id}<current.component />{/key}
     </div>
-  {/if}
+  </div>
 </section>
 
 <style>
-  /* Full width so the scrollbar sits at the window edge; the padding centres a 44rem column. */
   .settings {
-    padding: 1.5rem max(2rem, calc((100% - 44rem) / 2));
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+  nav {
+    flex: 0 0 12.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    height: 100%;
+    gap: 0.1rem;
+    padding: 1.4rem 0.8rem;
+    border-right: 1px solid var(--line);
     overflow: auto;
   }
-  .group {
-    padding: 1rem 1.2rem;
+  h1 {
+    margin: 0 0 0.8rem 0.6rem;
+    font-size: 1.15rem;
+  }
+  .item {
     display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border: none;
+    text-align: left;
+    color: var(--muted);
+  }
+  .item:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .item.on {
+    color: var(--text);
+    background: var(--panel-2);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .item.danger {
+    margin-top: auto;
+    color: var(--danger);
+  }
+  .item.danger.on {
+    box-shadow: inset 3px 0 0 var(--danger);
+  }
+  .content {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    padding: 1.4rem 3.5rem 2rem 2rem;
+  }
+  .inner {
+    max-width: 46rem;
+  }
+  header {
+    margin-bottom: 0.6rem;
   }
   h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
-  p {
-    margin: 0;
+  h2.danger {
+    color: var(--danger);
   }
-  label {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  label select {
-    min-width: 14rem;
-  }
-  .row {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  code {
-    background: var(--panel-2);
-    padding: 0.1rem 0.4rem;
-    border-radius: 6px;
+  header p {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
   }
 </style>

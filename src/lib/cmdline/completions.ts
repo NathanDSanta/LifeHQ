@@ -1,4 +1,5 @@
 import { completeCommand, findSpec, parseEx, type ExSpec } from "./ex";
+import { parentOf } from "../fs/path";
 import { searchNotes, type SearchNote } from "./search";
 
 /** One line in the menu under the cmdline. */
@@ -54,6 +55,13 @@ export function completions(kind: "ex" | "search", text: string, sources: Source
       detail: "",
       fill: head + o,
     }));
+  if (spec?.complete === "folder") {
+    const typed = args.toLowerCase();
+    return foldersOf(sources.notes)
+      .filter((f) => f.toLowerCase().includes(typed))
+      .slice(0, 12)
+      .map((f) => ({ label: f, detail: "folder", fill: head + f }));
+  }
   if (spec?.complete === "action") {
     const [lhs, typed = ""] = args.split(/\s+/);
     return sources.actions
@@ -71,4 +79,13 @@ function noteItems(notes: SearchNote[], query: string, fill: (path: string) => s
     fill: fill(r.path),
     path: r.path,
   }));
+}
+
+/** Every folder that holds a note, parents included, sorted. */
+export function foldersOf(notes: SearchNote[]): string[] {
+  const folders = new Set<string>();
+  for (const note of notes) {
+    for (let f = parentOf(note.path); f; f = parentOf(f)) folders.add(f);
+  }
+  return [...folders].sort();
 }

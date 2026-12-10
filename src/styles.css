@@ -10,6 +10,9 @@
   --muted: #8b8d96;
   --accent: #a497ff;
   --danger: #f2727f;
+  /* Lightness and chroma of the folder gradient (see folderColors.ts). */
+  --folder-l: 0.78;
+  --folder-c: 0.12;
   --radius: 16px;
   --radius-sm: 10px;
   --shadow: 0 12px 32px rgb(0 0 0 / 0.4);
@@ -32,6 +35,8 @@
   --muted: #696b73;
   --accent: #6656e0;
   --danger: #d6404f;
+  --folder-l: 0.56;
+  --folder-c: 0.15;
   --shadow: 0 12px 32px rgb(0 0 0 / 0.08);
 }
 
