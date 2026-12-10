@@ -9,6 +9,7 @@
   import { onSettingsChanged } from "./lib/app/settingsSync";
   import { dressCharacter, dressPets } from "./lib/hub/dress";
   import { themeById } from "./lib/hub/rooms";
+  import { loadGraphics, onGraphicsChanged, type HubGraphics } from "./lib/hub/render/graphics";
 
   let container = $state<HTMLElement>();
 
@@ -16,13 +17,21 @@
     document.body.classList.add("transparent");
     let scene: CompanionScene | null = null;
     let stopListening = () => {};
+    let stopGraphics = () => {};
     const start = async () => {
+      const graphics = await loadGraphics();
+      // With hub graphics off, the companion steps away too.
+      if (graphics.gpu === "off") return close();
       await app.init(await createStore());
-      scene = new CompanionScene(container!);
+      scene = new CompanionScene(container!, graphics);
       await apply(scene, app.settings, null);
       stopListening = await onSettingsChanged((next) => {
         if (scene) apply(scene, next, app.settings);
         app.settings = next;
+      });
+      stopGraphics = await onGraphicsChanged((next: HubGraphics) => {
+        if (next.gpu === "off") close();
+        else scene?.setGraphics(next);
       });
     };
     start();
@@ -30,6 +39,7 @@
     window.addEventListener("resize", onResize);
     return () => {
       stopListening();
+      stopGraphics();
       window.removeEventListener("resize", onResize);
       scene?.dispose();
     };
@@ -43,6 +53,11 @@
     if (!before || !same(before.avatar, s.avatar)) dressCharacter(scene.crew, s);
     if (!before || !same(before.pets, s.pets)) dressPets(scene.crew, s);
     scene.stage.setTint(themeById(s.room.theme).light);
+    scene.invalidate();
+  }
+
+  function close() {
+    invoke("companion_close").catch(() => {});
   }
 
   /** Drag the companion anywhere on the desktop. */

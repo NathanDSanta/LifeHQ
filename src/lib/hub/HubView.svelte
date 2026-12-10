@@ -17,11 +17,19 @@
   import type { SeatPose } from "./character";
   import type { ControlMode } from "./controlMode";
   import type { Interactable } from "./tags";
-  import { daylight, guessElevation, sunElevation } from "./sky/daylight";
+  import { daylight, guessElevation, sunElevation, type Daylight } from "./sky/daylight";
   import { fetchWeather, type Place, type Weather } from "./sky/weather";
   import { remoteMusic } from "./window/remote.svelte";
   import { EVENTS, send } from "./window/bridge";
   import Icon from "../ui/Icon.svelte";
+  import GraphicsPanel from "./render/GraphicsPanel.svelte";
+  import {
+    DEFAULT_GRAPHICS,
+    loadGraphics,
+    onGraphicsChanged,
+    saveGraphics,
+    type HubGraphics,
+  } from "./render/graphics";
 
   /** True in the hub's own window: the app (and the music player) live in the main window. */
   let { standalone = false }: { standalone?: boolean } = $props();
@@ -31,7 +39,14 @@
   const player = standalone ? remoteMusic : music;
 
   let container = $state<HTMLElement>();
-  let engine: HubEngine | null = null;
+  // Raw state: the effects below re-run (rebuild the room, dress everyone) when the engine is remade.
+  let engine = $state.raw<HubEngine | null>(null);
+  let graphics = $state<HubGraphics>({ ...DEFAULT_GRAPHICS });
+  let tuning = $state(false);
+  let fps = $state(0);
+  /** The last picture, shown while hub graphics are off. */
+  let still = $state<string | null>(null);
+  let light: Daylight | null = null;
   let mode = $state<ControlMode>("player");
   let hover = $state<string | null>(null);
   let using = $state<Interactable | null>(null);
@@ -60,32 +75,75 @@
     else app.updateSettings({ mode: "normal" });
   }
 
+  function startEngine() {
+    still = null;
+    dressedAs = petsAs = "";
+    engine = new HubEngine(
+      container!,
+      {
+        onInteract: (item) => (using = item),
+        onModeChange: (m) => (mode = m),
+        onHover: (label) => (hover = label),
+        onFrame: (t) => player.tick(t),
+        onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
+        musicLevel: () => player.level,
+      },
+      graphics,
+    );
+    if (light) engine.setDaylight(light);
+  }
+
+  /** Graphics off: keep the last picture on screen and give the GPU back. */
+  function stopEngine() {
+    if (!engine) return;
+    still = engine.snapshot();
+    engine.dispose();
+    engine = null;
+  }
+
+  function applyGraphics(next: HubGraphics) {
+    graphics = next;
+    if (next.gpu === "off") stopEngine();
+    else if (!engine) startEngine();
+    else engine.setGraphics(next);
+  }
+
   onMount(() => {
-    engine = new HubEngine(container!, {
-      onInteract: (item) => (using = item),
-      onModeChange: (m) => (mode = m),
-      onHover: (label) => (hover = label),
-      onFrame: (t) => player.tick(t),
-      onBack: () => (using ? close() : dressing ? (dressing = false) : engine?.standUp()),
-      musicLevel: () => player.level,
-    });
-    return () => engine?.dispose();
+    let stopListening = () => {};
+    let gone = false;
+    (async () => {
+      graphics = await loadGraphics();
+      if (gone) return;
+      if (graphics.gpu !== "off") startEngine();
+      stopListening = await onGraphicsChanged(applyGraphics);
+    })();
+    // The frame rate shown on the graphics button.
+    const timer = setInterval(() => (fps = engine?.fps ?? 0), 1000);
+    return () => {
+      gone = true;
+      clearInterval(timer);
+      stopListening();
+      engine?.dispose();
+    };
   });
 
   // Rebuild the room when its theme or furniture changes; the newest build wins.
   let building = 0;
   $effect(() => {
+    const target = engine;
     const choice = $state.snapshot(app.settings.room);
+    if (!target) return;
     const ticket = ++building;
     buildRoom(choice).then((room) => {
-      if (ticket !== building) return;
-      engine?.setRoom(room);
+      if (ticket !== building || target !== engine) return;
+      target.setRoom(room);
       hover = null;
     });
   });
 
   $effect(() => {
     engine?.stage.setTint(theme.light);
+    engine?.invalidate();
   });
 
   function saveRoom(room: RoomChoice) {
@@ -99,6 +157,7 @@
     if (!engine || key === dressedAs) return;
     dressedAs = key;
     dressCharacter(engine.crew, $state.snapshot(app.settings));
+    engine.invalidate();
   });
 
   let petsAs = "";
@@ -107,6 +166,7 @@
     if (!engine || key === petsAs) return;
     petsAs = key;
     dressPets(engine.crew, $state.snapshot(app.settings));
+    engine.invalidate();
   });
 
   $effect(() => {
@@ -156,7 +216,7 @@
     const now = new Date();
     weather = place ? await fetchWeather(place) : null;
     const elevation = place ? sunElevation(now, place.lat, place.lon) : guessElevation(now);
-    const light = daylight(elevation, weather?.sky ?? "clear");
+    light = daylight(elevation, weather?.sky ?? "clear");
     night = 1 - light.day;
     engine?.setDaylight(light);
   }
@@ -182,6 +242,18 @@
     { id: "play", label: "Play with your pet" },
   ];
 
+  const GPU_LABEL: Record<HubGraphics["gpu"], string> = {
+    full: "Full",
+    eco: "Eco",
+    processor: "Processor",
+    off: "Off",
+  };
+
+  function setGraphics(next: HubGraphics) {
+    saveGraphics(next).catch(() => {});
+    // The desktop app tells every window; the browser preview tells this page.
+  }
+
   const MODE_LABEL: Record<ControlMode, string> = {
     player: "You're in control",
     roaming: "Roaming on its own",
@@ -191,6 +263,7 @@
 
 <div class="hub" style:--hl={theme.accent} style:--backdrop={theme.backdrop} style:--night={night}>
   <div class="canvas" bind:this={container}></div>
+  {#if still}<img class="still" src={still} alt="" />{/if}
 
   <div class="hud top-left">
     <span class="pill {mode}"><i></i>{MODE_LABEL[mode]}</span>
@@ -212,8 +285,16 @@
 
   <div class="hud top-right">
     <button
+      class:on={tuning}
+      onclick={() => ((tuning = !tuning), (decorating = false))}
+      title="Graphics"
+    >
+      <Icon name="monitor" size={16} />
+      {GPU_LABEL[graphics.gpu]}{#if graphics.gpu !== "off"}<span class="fps">· {fps} fps</span>{/if}
+    </button>
+    <button
       class:on={decorating}
-      onclick={() => (decorating = !decorating)}
+      onclick={() => ((decorating = !decorating), (tuning = false))}
       title="Room and furniture"
     >
       <Icon name="hub" size={16} /> Room
@@ -234,7 +315,21 @@
     · scroll to zoom
   </div>
 
-  {#if decorating && !dressing && !using}
+  {#if graphics.gpu === "off"}
+    <div class="off-card">
+      <strong>Hub graphics are off</strong>
+      <span class="muted">The graphics card is free. The room is a still picture.</span>
+      <div>
+        <button onclick={() => setGraphics({ ...graphics, gpu: "eco" })}>Turn on (Eco)</button>
+      </div>
+    </div>
+  {/if}
+
+  {#if tuning && !dressing && !using}
+    <GraphicsPanel {graphics} {fps} onChange={setGraphics} onClose={() => (tuning = false)} />
+  {/if}
+
+  {#if decorating && !dressing && !using && !tuning}
     <Decorate room={app.settings.room} onChange={saveRoom} onClose={() => (decorating = false)} />
   {/if}
 
@@ -285,10 +380,35 @@
     position: absolute;
     inset: 0;
   }
-  .canvas :global(canvas) {
+  .canvas :global(canvas),
+  .still {
     width: 100%;
     height: 100%;
     display: block;
+  }
+  .still {
+    position: absolute;
+    inset: 0;
+    filter: saturate(0.6) brightness(0.85);
+  }
+  .fps {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  .off-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem 1.2rem;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgb(14 16 34 / 0.88);
+    backdrop-filter: blur(12px);
+    text-align: center;
   }
   .hud {
     position: absolute;

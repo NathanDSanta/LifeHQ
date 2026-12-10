@@ -40,7 +40,8 @@ export class Pet {
   private body: PetBody | null = null;
   private restFor = 0;
 
-  private get moving() {
+  /** Walking or running (a sitting or sleeping pet only breathes). */
+  get moving() {
     return this.mood === "walk" || this.mood === "run";
   }
 

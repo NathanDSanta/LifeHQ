@@ -11,6 +11,9 @@ import type { BuiltRoom } from "./rooms";
 import { pinPictures } from "./board";
 import type { SeatPose } from "./character";
 import type { Daylight } from "./sky/daylight";
+import type { HubGraphics } from "./render/graphics";
+import { PRESETS, presetFor } from "./render/quality";
+import { RenderScheduler } from "./render/scheduler";
 
 const REACH = 0.9; // how close you must be to use furniture, in metres
 
@@ -30,33 +33,80 @@ export interface HubCallbacks {
 export class HubEngine {
   readonly stage: Stage;
   readonly crew = new Crew();
+  /** Decides when to advance and draw, from the GPU mode and the window's state. */
+  readonly scheduler = new RenderScheduler();
   mode: ControlMode = "player";
   /** While a console is open, the hub ignores movement keys. */
   paused = false;
-  /** Skips drawing the room, e.g. while the character creator covers it. */
-  hidden = false;
+  /** Frames drawn in the last second, for the graphics button. */
+  fps = 0;
+  private hide = false;
   private room: Room | null = null;
   private input = new Input();
   private roamer = new Roamer();
   private raycaster = new Raycaster();
   private pending: Interactable | null = null;
   private frame = 0;
-  private last = performance.now();
+  private drawn: number[] = [];
 
   constructor(
     container: HTMLElement,
     private cb: HubCallbacks,
+    graphics: HubGraphics,
   ) {
-    this.stage = new Stage(container);
+    // The adapter is picked when the WebGL context is made, so it follows the mode the hub opened with.
+    const power = graphics.gpu === "full" ? "high-performance" : "low-power";
+    this.stage = new Stage(container, { powerPreference: power, post: true });
     this.stage.scene.add(this.crew.group);
+    this.setGraphics(graphics);
     this.input.attach();
     const canvas = this.stage.renderer.domElement;
     canvas.addEventListener("pointermove", this.onPointerMove);
     canvas.addEventListener("click", this.onClick);
     canvas.addEventListener("wheel", this.onWheel, { passive: true });
     window.addEventListener("blur", this.onBlur);
+    window.addEventListener("focus", this.onFocus);
     window.addEventListener("resize", this.onResize);
+    window.addEventListener("keydown", this.onInput, true);
+    window.addEventListener("pointerdown", this.onInput, true);
+    document.addEventListener("visibilitychange", this.onVisibility);
+    this.scheduler.focused = document.hasFocus();
+    this.scheduler.visible = !document.hidden;
     this.frame = requestAnimationFrame(this.loop);
+  }
+
+  /** A new GPU mode or quality preset: applies at once (the adapter only on the next start). */
+  setGraphics(graphics: HubGraphics) {
+    const preset = presetFor(graphics.gpu, graphics.quality);
+    this.scheduler.mode = graphics.gpu;
+    this.stage.applyPreset(preset);
+    this.crew.setBlobShadows(PRESETS[preset].shadowMap === 0);
+    this.scheduler.invalidate();
+  }
+
+  /** Stops drawing while held, e.g. while a game runs. */
+  hold(held: boolean) {
+    this.scheduler.held = held;
+    this.scheduler.invalidate();
+  }
+
+  /** Skips drawing the room, e.g. while the character creator covers it. */
+  get hidden() {
+    return this.hide;
+  }
+  set hidden(value: boolean) {
+    this.hide = value;
+    this.scheduler.invalidate();
+  }
+
+  /** Something changed that must be drawn even though nothing moves (a new outfit). */
+  invalidate() {
+    this.scheduler.invalidate();
+  }
+
+  /** The current picture, then frees the GPU (used when graphics are turned off). */
+  snapshot(): string {
+    return this.stage.snapshot();
   }
 
   setRoom(built: BuiltRoom) {
@@ -67,6 +117,7 @@ export class HubEngine {
     this.setMode(this.mode === "seated" ? "player" : this.mode);
     pinPictures(this.room, this.pictures);
     if (this.daylight) this.setDaylight(this.daylight);
+    this.scheduler.invalidate();
   }
 
   private pictures: string[] = [];
@@ -76,6 +127,7 @@ export class HubEngine {
   setPictures(urls: string[]) {
     this.pictures = urls;
     if (this.room) pinPictures(this.room, urls);
+    this.scheduler.invalidate();
   }
 
   /** Lights the room and paints its windows for the time of day and the weather. */
@@ -83,11 +135,15 @@ export class HubEngine {
     this.daylight = light;
     this.stage.setDaylight(light);
     for (const sky of this.room?.built.skies ?? []) sky.setDaylight(light);
+    this.stage.refreshShadows();
+    this.scheduler.invalidate();
   }
 
   /** Sit, lie down, read or play with the pet, while seated. */
   setSeatPose(pose: SeatPose) {
     this.character.setSeatPose(pose);
+    this.stage.refreshShadows();
+    this.scheduler.invalidate();
   }
 
   get character() {
@@ -114,19 +170,38 @@ export class HubEngine {
     cancelAnimationFrame(this.frame);
     this.input.detach();
     window.removeEventListener("blur", this.onBlur);
+    window.removeEventListener("focus", this.onFocus);
     window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("keydown", this.onInput, true);
+    window.removeEventListener("pointerdown", this.onInput, true);
+    document.removeEventListener("visibilitychange", this.onVisibility);
     this.stage.dispose();
   }
 
   private loop = (now: number) => {
     this.frame = requestAnimationFrame(this.loop);
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
+    const { tick, dt } = this.scheduler.frame(now);
+    if (!tick) return;
     this.cb.onFrame?.(now);
     if (this.room && !this.hidden) this.tick(dt, now, this.room);
     else if (this.input.back()) this.cb.onBack?.();
-    if (!this.hidden) this.stage.render();
+    if (this.hidden) return;
+    const moving = this.moving();
+    if (moving) this.stage.refreshShadows();
+    if (this.scheduler.shouldDraw(now, moving)) this.draw(now);
   };
+
+  /** Anything you would see change: people moving, the camera gliding, music pulsing the lights. */
+  private moving() {
+    return this.crew.moving || this.stage.gliding || this.cb.musicLevel() > 0.02;
+  }
+
+  private draw(now: number) {
+    this.stage.render();
+    this.drawn.push(now);
+    while (this.drawn[0] < now - 1000) this.drawn.shift();
+    this.fps = this.drawn.length;
+  }
 
   private tick(dt: number, now: number, room: Room) {
     this.readInput(room);
@@ -190,6 +265,7 @@ export class HubEngine {
   }
 
   private event(e: ControlEvent) {
+    if (e === "input") this.scheduler.input(performance.now());
     this.setMode(nextMode(this.mode, e));
   }
 
@@ -225,6 +301,7 @@ export class HubEngine {
   }
 
   private onPointerMove = (event: PointerEvent) => {
+    this.scheduler.input(performance.now());
     const item = this.paused ? null : this.hit(event);
     const you = !item && !this.paused && this.hitCharacter(event);
     this.stage.renderer.domElement.style.cursor = item || you ? "pointer" : "default";
@@ -247,7 +324,25 @@ export class HubEngine {
     this.character.walkTo({ x: point.x, z: point.z });
   };
 
-  private onWheel = (event: WheelEvent) => this.stage.zoom(event.deltaY);
-  private onBlur = () => this.event("blur");
-  private onResize = () => this.stage.resize();
+  private onWheel = (event: WheelEvent) => {
+    this.scheduler.input(performance.now());
+    this.stage.zoom(event.deltaY);
+    this.scheduler.invalidate();
+  };
+  private onBlur = () => {
+    this.scheduler.focused = false;
+    this.event("blur");
+  };
+  private onFocus = () => {
+    this.scheduler.focused = true;
+  };
+  private onInput = () => this.scheduler.input(performance.now());
+  private onVisibility = () => {
+    this.scheduler.visible = !document.hidden;
+    this.scheduler.invalidate();
+  };
+  private onResize = () => {
+    this.stage.resize();
+    this.scheduler.invalidate();
+  };
 }

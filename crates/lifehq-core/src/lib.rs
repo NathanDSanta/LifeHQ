@@ -6,6 +6,7 @@
 pub mod backup;
 pub mod crypto;
 mod error;
+pub mod hub;
 mod music;
 pub mod server;
 pub mod sync;

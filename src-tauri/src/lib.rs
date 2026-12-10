@@ -2,6 +2,7 @@
 
 mod commands;
 mod device;
+mod graphics;
 mod popouts;
 mod settings;
 mod sync;
@@ -27,6 +28,8 @@ pub fn run() {
             app.manage(AppState {
                 vault: Mutex::new(Vault::new(vault_path)),
             });
+            let hub_graphics = graphics::load(app.handle());
+            app.manage(graphics::GraphicsState(Mutex::new(hub_graphics)));
             app.manage(sync::Hub::default());
             app.manage(popouts::Popouts::load(app.handle()));
             popouts::restore(app.handle());
@@ -85,6 +88,8 @@ pub fn run() {
             windows::companion_close,
             windows::youtube_open,
             windows::youtube_control,
+            graphics::hub_graphics_get,
+            graphics::hub_graphics_set,
         ])
         .run(tauri::generate_context!())
         .expect("error while running LifeHQ");
