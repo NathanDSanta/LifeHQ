@@ -1,8 +1,8 @@
 //! The LifeHQ desktop shell: windows, tray and the commands the UI calls.
 
 mod commands;
-mod graphics;
 mod device;
+mod graphics;
 mod popouts;
 mod settings;
 mod sync;
