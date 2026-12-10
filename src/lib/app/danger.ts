@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { notify } from "../cmdline/notify.svelte";
 import { LAYOUT_PATH } from "../dashboard/layoutStore";
+import { BOARDS_PATH } from "../dashboard/boardStore.svelte";
 import { isTauri } from "../fs/tauriStore";
 import { ICONS_PATH } from "../sidebar/noteIcons";
 import { dialog } from "../ui/dialog.svelte";
@@ -36,12 +37,13 @@ export async function resetKeymaps() {
 
 export async function resetDashboard() {
   const sure = await dialog.confirm({
-    title: "Reset the dashboard?",
-    body: "Widgets go back to the starting layout.",
-    confirm: "Reset dashboard",
+    title: "Reset the dashboards?",
+    body: "Every dashboard design is removed; you get the starting one back.",
+    confirm: "Reset dashboards",
     danger: true,
   });
   if (!sure) return;
+  await app.fileStore?.remove(BOARDS_PATH);
   await app.fileStore?.remove(LAYOUT_PATH);
   location.reload();
 }
@@ -56,7 +58,7 @@ export async function resetApp() {
     typeToConfirm: "reset",
   });
   if (!sure) return;
-  for (const path of [SETTINGS_PATH, WORKSPACE_PATH, ICONS_PATH, LAYOUT_PATH]) {
+  for (const path of [SETTINGS_PATH, WORKSPACE_PATH, ICONS_PATH, LAYOUT_PATH, BOARDS_PATH]) {
     await app.fileStore?.remove(path);
   }
   if (isTauri()) await invoke("app_reset");

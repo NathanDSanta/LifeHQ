@@ -1,10 +1,16 @@
 import { mount } from "svelte";
 import "./styles.css";
-import App from "./App.svelte";
-import Companion from "./Companion.svelte";
-import HubWindow from "./HubWindow.svelte";
 
-// The other windows open the same page with ?view=companion or ?view=hub.
+// The other windows open the same page with ?view=companion, ?view=hub or ?view=dashboard.
+// Each root is its own chunk, so a window only downloads and parses what it shows.
 const view = new URLSearchParams(location.search).get("view");
-const Root = view === "companion" ? Companion : view === "hub" ? HubWindow : App;
-mount(Root, { target: document.getElementById("app")! });
+const load =
+  view === "companion"
+    ? () => import("./Companion.svelte")
+    : view === "hub"
+      ? () => import("./HubWindow.svelte")
+      : view === "dashboard"
+        ? () => import("./DashboardWindow.svelte")
+        : () => import("./App.svelte");
+
+load().then(({ default: Root }) => mount(Root, { target: document.getElementById("app")! }));

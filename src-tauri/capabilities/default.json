@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "What the LifeHQ windows may do.",
-  "windows": ["main", "hub", "companion"],
+  "windows": ["main", "hub", "companion", "dashboard-*"],
   "permissions": [
     "core:default",
     "core:window:allow-set-ignore-cursor-events",
@@ -11,6 +11,7 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-is-maximized",
     "core:window:allow-close",
+    "core:window:allow-set-title",
     "dialog:allow-open",
     "dialog:allow-save",
     "opener:default",

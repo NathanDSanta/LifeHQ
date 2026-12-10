@@ -29,6 +29,13 @@ class ContextMenu {
     this.current = clean.length ? { x: event.clientX, y: event.clientY, entries: clean } : null;
   }
 
+  /** Opens under a button, like a dropdown, rather than at the pointer. */
+  showBelow(anchor: Element, entries: MenuEntry[]) {
+    const rect = anchor.getBoundingClientRect();
+    const clean = tidy(entries);
+    this.current = clean.length ? { x: rect.left, y: rect.bottom + 4, entries: clean } : null;
+  }
+
   close() {
     this.current = null;
   }

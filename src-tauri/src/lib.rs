@@ -2,6 +2,7 @@
 
 mod commands;
 mod device;
+mod popouts;
 mod settings;
 mod sync;
 mod tray;
@@ -27,12 +28,17 @@ pub fn run() {
                 vault: Mutex::new(Vault::new(vault_path)),
             });
             app.manage(sync::Hub::default());
+            app.manage(popouts::Popouts::load(app.handle()));
+            popouts::restore(app.handle());
             sync::restart(app.handle());
             sync::start_scheduler(app.handle().clone());
             tray::create(app.handle())?;
             Ok(())
         })
-        .on_window_event(windows::hide_main_on_close)
+        .on_window_event(|window, event| {
+            windows::hide_main_on_close(window, event);
+            popouts::track(window, event);
+        })
         .invoke_handler(tauri::generate_handler![
             commands::vault_root,
             commands::vault_set_root,
@@ -69,6 +75,12 @@ pub fn run() {
             commands::vault_write_bytes,
             commands::music_scan,
             windows::hub_open,
+            popouts::dashboard_window_open,
+            popouts::dashboard_window_close,
+            popouts::dashboard_window_fullscreen,
+            popouts::dashboard_window_screens,
+            popouts::dashboard_window_place,
+            popouts::main_focus,
             windows::companion_open,
             windows::companion_close,
             windows::youtube_open,

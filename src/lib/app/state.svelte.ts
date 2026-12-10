@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { ui } from "./ui.svelte";
 import { baseName } from "../fs/path";
 import { isTauri } from "../fs/tauriStore";
 import type { FileStore } from "../fs/types";
@@ -18,6 +19,15 @@ class AppState {
   revision = $state(0);
   /** Where the vault lives on disk ("" in the browser preview). */
   rootPath = $state("");
+  /**
+   * Set in a popped-out dashboard window: it has no tabs, so opening a note or a page
+   * is handed to the main window (see dashboard/remote.ts).
+   */
+  forward:
+    | ((
+        request: { kind: "note"; path: string; line?: number } | { kind: "view"; view: ViewId },
+      ) => void)
+    | null = null;
   private store: FileStore | null = null;
 
   async init(store: FileStore) {
@@ -54,13 +64,16 @@ class AppState {
 
   /** Opens a note in a tab (used by links, search and the hub). */
   open(path: string, line?: number) {
+    if (this.forward) return this.forward({ kind: "note", path, line });
     workspace.openNote(path, line);
     this.settings.mode = "normal";
   }
 
-  /** Opens one of the app's places as a tab. */
+  /** Opens one of the app's places: most as a tab; settings over everything. */
   go(view: ViewId) {
-    if (view === "diary") void this.openDay(new Date());
+    if (this.forward && view !== "diary") return this.forward({ kind: "view", view });
+    if (view === "settings") ui.openSettings();
+    else if (view === "diary") void this.openDay(new Date());
     else if (view === "notes") this.updateSettings({ sidebarOpen: true });
     else workspace.open({ kind: view });
   }
