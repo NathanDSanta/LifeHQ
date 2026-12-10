@@ -8,6 +8,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **LifeHQ server** (`server/`): a small self-hosted service for encrypted backups, finding your devices and relaying sync traffic between them. It never sees your notes. Runs with Docker compose (a 4 MB image, non-root, with a health check) or as a single Linux binary. Every release now ships the binary and a compose file that builds the image from that release's source.
+
 - **Several dashboards**: click a dashboard's name to switch, or to make, duplicate, rename, reorder and delete dashboards. They sync with your vault (`.lifehq/dashboards.json`); the old dashboard becomes **Home**.
 - **Pop-out dashboards**: open any dashboard in its own window to keep fullscreen on another screen (F11, a screen picker on Windows, macOS and X11, window rules on Wayland). The controls hide when the mouse rests; edits show in every window; notes open in the main window. Each window's size, place and fullscreen state is remembered on that computer, and open ones come back at the next start.
 - Notes changed in one LifeHQ window (a task ticked on a pop-out dashboard) show at once in the others.
