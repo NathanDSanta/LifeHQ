@@ -20,7 +20,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let mut items = Vec::new();
     for mode in GpuMode::ALL {
         let id = format!("gpu:{mode}");
-        let item = CheckMenuItem::with_id(app, id, mode.label(), true, mode == current, None::<&str>)?;
+        let item =
+            CheckMenuItem::with_id(app, id, mode.label(), true, mode == current, None::<&str>)?;
         items.push((mode, item));
     }
     let refs: Vec<&dyn tauri::menu::IsMenuItem<Wry>> = items
