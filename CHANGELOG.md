@@ -52,10 +52,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The capsule character and blob pet are replaced by the built-in character and pets (old settings carry over).
 - The main window no longer loads the 3D engine: the hub, the companion and the 2D app each load only their own code, so the app starts lighter.
 - The hub and the desktop companion draw only as often as needed: in Eco 30 frames a second while you use the hub, 15 in the background and then only when something moves, and nothing while hidden or minimized.
+- The 3D hub and the desktop companion run in a process of their own, a little below normal priority, so a graphics problem there cannot take your notes down and games come first. If it stops, it opens again once; a second stop within a minute leaves it closed, with a message in the app.
+- **Processor** graphics really draw on the processor (the software renderer), leaving the graphics card to your games. Switching to or from it reopens the hub.
 
 ### Removed
 
 - Hub colour schemes (skins), and Blender-made rooms, characters and pets. Saved pets become the closest new animal.
+
+### Fixed
+
+- The hub's **Open LifeHQ** button brings back the main window when it was closed to the tray.
 
 ## [0.1.0] - 2026-12-03
 

@@ -1960,6 +1960,7 @@ dependencies = [
 name = "lifehq"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "lifehq-core",
  "serde",
  "serde_json",

@@ -2,6 +2,8 @@
 
 mod commands;
 mod graphics;
+mod hub_child;
+mod hub_process;
 mod settings;
 mod tray;
 mod windows;
@@ -17,6 +19,10 @@ pub struct AppState {
 }
 
 pub fn run() {
+    let context = tauri::generate_context!();
+    if hub_child::wanted() {
+        return hub_child::run(context);
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -27,6 +33,8 @@ pub fn run() {
             });
             let hub_graphics = graphics::load(app.handle());
             app.manage(graphics::GraphicsState(Mutex::new(hub_graphics)));
+            app.manage(hub_process::HubProcess::default());
+            hub_process::relay_events(app.handle());
             tray::create(app.handle())?;
             Ok(())
         })
@@ -50,6 +58,6 @@ pub fn run() {
             graphics::hub_graphics_get,
             graphics::hub_graphics_set,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running LifeHQ");
 }

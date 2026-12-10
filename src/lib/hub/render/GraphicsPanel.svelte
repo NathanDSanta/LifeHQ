@@ -21,7 +21,7 @@
     eco: { name: "Eco", hint: "Almost as good at 30 fps, and draws only when something moves." },
     processor: {
       name: "Processor",
-      hint: "Lightest drawing at 20 fps, for playing games alongside.",
+      hint: "Draws on the processor at 20 fps and leaves the graphics card to your games. Switching to or from it reopens the hub.",
     },
     off: { name: "Off", hint: "Draws nothing. The hub keeps its last picture." },
   };

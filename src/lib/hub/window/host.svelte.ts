@@ -5,6 +5,7 @@ import { noteIndex } from "../../app/noteIndex.svelte";
 import { isTauri } from "../../fs/tauriStore";
 import { music } from "../../music/player.svelte";
 import { onSettingsChanged } from "../../app/settingsSync";
+import { notify } from "../../cmdline/notify.svelte";
 import { EVENTS, receive, send, type MusicAction, type MusicState } from "./bridge";
 
 const VIEWS: ViewId[] = ["dashboard", "diary", "notes", "tasks", "music", "settings"];
@@ -34,6 +35,7 @@ function serveHub() {
   });
   receive<MusicAction>(EVENTS.musicControl, controlMusic);
   receive(EVENTS.musicAsk, shareMusic);
+  receive<boolean>(EVENTS.stopped, hubStopped);
   // The hub window saves settings too (your character, pets, room); keep ours in step.
   onSettingsChanged((next) => (app.settings = { ...next, mode: app.settings.mode }));
   $effect.root(() => {
@@ -49,6 +51,12 @@ function openFromHub(target: string) {
     .show()
     .then(() => main.setFocus())
     .catch(() => {});
+}
+
+/** The hub process ended without being asked to: it is started again once. */
+function hubStopped(restarted: boolean) {
+  if (restarted) notify.show("The 3D hub stopped and was opened again.", "warn", 5000);
+  else notify.show("The 3D hub stopped twice in a minute, so it stays closed.", "error", 6000);
 }
 
 function controlMusic(action: MusicAction) {
