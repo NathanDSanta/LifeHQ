@@ -10,7 +10,6 @@
   import { cmdline } from "./cmdline.svelte";
   import { COMMANDS, runEx } from "./commands";
   import { completions, type Item } from "./completions";
-  import { normalKey } from "./cmdlineVim";
 
   let input = $state<HTMLInputElement>();
   let selected = $state(0);
@@ -74,12 +73,11 @@
 
   function onKey(event: KeyboardEvent) {
     event.stopPropagation();
-    if (cmdline.normal) return normalMode(event);
     const { key, ctrlKey, shiftKey } = event;
+    // Esc closes at once: the cmdline is a quick prompt, not a note with modes.
     if (key === "Escape") {
       event.preventDefault();
-      if (app.settings.vimMode) cmdline.normal = true;
-      else cmdline.close();
+      cmdline.close();
     } else if (key === "Enter") {
       event.preventDefault();
       void submit(ctrlKey || shiftKey);
@@ -99,36 +97,16 @@
     }
   }
 
-  /** The cmdline's own normal mode. <Space> (leader) swaps between commands and search. */
-  function normalMode(event: KeyboardEvent) {
-    event.preventDefault();
-    const { key } = event;
-    if (key === "Escape" || key === "q") return cmdline.close();
-    if (key === " ") return cmdline.swap();
-    if (key === "Enter") return void submit();
-    if (key === "j") return move(1);
-    if (key === "k") return move(-1);
-    if (key === ":" && cmdline.kind === "search") return cmdline.openEx();
-    if (key === "/" && cmdline.kind === "ex") return cmdline.openSearch();
-    const state = { text: cmdline.text, cursor: input?.selectionStart ?? cmdline.text.length };
-    const result = normalKey(state, key);
-    if (!result) return;
-    cmdline.text = result.text;
-    cmdline.normal = !result.insert;
-    tick().then(() => input?.setSelectionRange(result.cursor, result.cursor));
-  }
-
   const label = $derived(cmdline.kind === "ex" ? "Cmdline" : "Search notes");
 </script>
 
 {#if cmdline.open}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="backdrop" onclick={() => cmdline.close()}></div>
-  <div class="cmdline" class:normal={cmdline.normal} role="dialog" aria-label={label}>
+  <div class="cmdline" role="dialog" aria-label={label}>
     <div class="title">
       <Icon name={cmdline.kind === "ex" ? "keyboard" : "search"} size={13} />
       {label}
-      {#if cmdline.normal}<span class="badge">NORMAL · Space swaps</span>{/if}
     </div>
     <div class="line">
       <span class="prompt">{cmdline.kind === "ex" ? ":" : ""}</span>
@@ -192,9 +170,6 @@
     box-shadow: var(--shadow);
     animation: pop var(--quick) ease-out;
   }
-  .cmdline.normal {
-    border-color: var(--muted);
-  }
   @keyframes pop {
     from {
       opacity: 0;
@@ -213,10 +188,6 @@
     color: var(--accent);
     font-size: 0.75rem;
     font-weight: 600;
-  }
-  .badge {
-    color: var(--muted);
-    font-family: var(--mono);
   }
   .line {
     display: flex;
@@ -240,9 +211,6 @@
   }
   input:focus {
     outline: none;
-  }
-  .normal input {
-    caret-color: var(--text);
   }
   .menu {
     list-style: none;

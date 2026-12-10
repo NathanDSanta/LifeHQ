@@ -3,6 +3,8 @@ import { ui } from "../app/ui.svelte";
 import { notify } from "../cmdline/notify.svelte";
 import { cmdline } from "../cmdline/cmdline.svelte";
 import { flash } from "../editor/flash.svelte";
+import { contextMenu } from "../ui/menu.svelte";
+import { dialog } from "../ui/dialog.svelte";
 import { describe, runAction } from "./actions";
 import { isModifierOnly, keyToken } from "./keyname";
 import {
@@ -58,7 +60,8 @@ class Keys {
   handle = (event: KeyboardEvent) => {
     if (app.settings.mode !== "normal" || isModifierOnly(event)) return;
     if (flash.key(event)) return stop(event);
-    if (cmdline.open) return;
+    // Open menus, dialogs and the cmdline handle their own keys.
+    if (cmdline.open || contextMenu.current || dialog.current || ui.settingsOpen) return;
     if (this.pending) return this.leaderKey(event);
     const action = this.ctrlMap[keyToken(event)];
     if (action) {

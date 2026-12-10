@@ -68,3 +68,45 @@ describe("splits", () => {
     expect(fixed.columns[0][0].active).toBe(0);
   });
 });
+
+describe("renames and deletes", () => {
+  it("follows a renamed folder and closes the tabs of a deleted one", async () => {
+    const { closePath, renamePath, keepOnly, closeRightOf } = await import("./panes");
+    let l = openTab(emptyLayout(), note("Work/a.md"));
+    l = openTab(l, note("Work/b.md"));
+    l = openTab(l, note("c.md"));
+    l = renamePath(l, "Work", "Old/Work");
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual([
+      "dashboard",
+      "Old/Work/a.md",
+      "Old/Work/b.md",
+      "c.md",
+    ]);
+    l = closePath(l, "Old/Work");
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["dashboard", "c.md"]);
+    expect(activeTab(l)?.path).toBe("c.md");
+    expect(keepOnly(l, 0, 0, 1).columns[0][0].tabs).toHaveLength(1);
+    expect(closeRightOf(l, 0, 0, 0).columns[0][0].tabs).toHaveLength(1);
+  });
+
+  it("closes a pane whose every tab was deleted", async () => {
+    const { closePath } = await import("./panes");
+    let l = split(emptyLayout(), "vertical", note("gone.md"));
+    l = closePath(l, "gone.md");
+    expect(paneCount(l)).toBe(1);
+  });
+
+  it("keeps one tab per dashboard, and drops old settings tabs", async () => {
+    const { swapTab } = await import("./panes");
+    // The first tab shows the first board; switching boards keeps the one tab.
+    let l = swapTab(emptyLayout(), 0, 0, 0, { kind: "dashboard", board: "kitchen" });
+    l = openTab(openTab(l, note("a.md")), { kind: "dashboard" });
+    expect(l.columns[0][0].tabs.map((t) => t.board ?? t.path)).toEqual(["kitchen", "a.md"]);
+    expect(activeTab(l)?.board).toBe("kitchen");
+    l = openTab(l, { kind: "dashboard", board: "home" });
+    expect(l.columns[0][0].tabs).toHaveLength(3);
+    const saved = JSON.parse(JSON.stringify(l));
+    saved.columns[0][0].tabs.push({ kind: "settings" });
+    expect(repairLayout(saved).columns[0][0].tabs).toHaveLength(3);
+  });
+});

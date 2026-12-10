@@ -1,199 +1,137 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { flip } from "svelte/animate";
-  import { app } from "../app/state.svelte";
-  import { WIDGETS, widgetType } from "../dashboard/widgets";
-  import {
-    addWidget,
-    cellAt,
-    clamp,
-    fits,
-    place,
-    removeWidget,
-    resizeGrid,
-    type Layout,
-    type Placement,
-  } from "../dashboard/grid";
-  import { loadLayout, saveLayout } from "../dashboard/layoutStore";
+  import { invoke } from "@tauri-apps/api/core";
+  import { isTauri } from "../fs/tauriStore";
+  import { boards } from "../dashboard/boardStore.svelte";
+  import DashboardBoard from "../dashboard/DashboardBoard.svelte";
+  import { popOut } from "../dashboard/popout";
+  import { EMPTY_LAYOUT } from "../dashboard/boards";
+  import type { Layout } from "../dashboard/grid";
+  import { dialog } from "../ui/dialog.svelte";
+  import { contextMenu, type MenuEntry } from "../ui/menu.svelte";
   import Icon from "../ui/Icon.svelte";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import type { Tab } from "../workspace/panes";
+  import { workspace } from "../workspace/workspace.svelte";
 
-  let layout = $state<Layout | null>(null);
+  /** A dashboard tab: shows one of your dashboard designs, chosen with the name button. */
+  let { tab, col, row, index }: { tab: Tab; col: number; row: number; index: number } = $props();
+
   let editing = $state(false);
-  let picking = $state(false);
-  let gridEl = $state<HTMLElement>();
+  const board = $derived(boards.list.length ? boards.get(tab.board) : null);
 
-  /** The widget being dragged or resized, and where it would land. */
-  let drag = $state<{
-    id: string;
-    mode: "move" | "resize";
-    grabX: number;
-    grabY: number;
-    preview: Placement;
-  } | null>(null);
-
-  onMount(async () => {
-    layout = await loadLayout(app.fileStore);
+  onMount(() => {
+    if (!boards.list.length) void boards.load();
   });
 
-  function commit(next: Layout) {
-    layout = next;
-    saveLayout(app.fileStore, next);
+  function show(id: string) {
+    editing = false;
+    workspace.swapTab(col, row, index, { kind: "dashboard", board: id });
   }
 
-  function setGrid(cols: number, rows: number) {
-    if (layout) commit(resizeGrid(layout, cols, rows));
+  async function create(copy: boolean) {
+    const name = await dialog.prompt({
+      title: copy ? "Duplicate dashboard" : "New dashboard",
+      body: copy ? undefined : "It starts empty: add widgets with Edit.",
+      confirm: "Create",
+      value: copy && board ? `${board.name} copy` : "",
+      placeholder: "Kitchen screen",
+    });
+    if (!name?.trim()) return;
+    const id = await boards.create(name, copy ? board?.layout : EMPTY_LAYOUT);
+    show(id);
+    if (!copy) editing = true;
   }
 
-  function add(kind: string) {
-    const type = widgetType(kind);
-    if (layout && type) commit(addWidget(layout, kind, ...type.size));
-    picking = false;
+  async function rename() {
+    if (!board) return;
+    const name = await dialog.prompt({
+      title: "Rename dashboard",
+      confirm: "Rename",
+      value: board.name,
+    });
+    if (name?.trim()) await boards.rename(board.id, name);
   }
 
-  function pointerCell(event: PointerEvent) {
-    const rect = gridEl!.getBoundingClientRect();
-    return cellAt(
-      event.clientX - rect.left,
-      event.clientY - rect.top,
-      rect.width,
-      rect.height,
-      layout!,
-    );
+  async function remove() {
+    if (!board) return;
+    const sure = await dialog.confirm({
+      title: `Delete the "${board.name}" dashboard?`,
+      body: "Only the layout goes; your notes and tasks stay.",
+      confirm: "Delete",
+      danger: true,
+    });
+    if (!sure) return;
+    const gone = board.id;
+    await boards.remove(gone);
+    if (isTauri()) void invoke("dashboard_window_close", { id: gone }).catch(() => {});
+    show(boards.list[0].id);
   }
 
-  function startDrag(event: PointerEvent, widget: Placement, mode: "move" | "resize") {
-    if (!editing) return;
-    event.preventDefault();
-    const cell = pointerCell(event);
-    drag = {
-      id: widget.id,
-      mode,
-      grabX: cell.x - widget.x,
-      grabY: cell.y - widget.y,
-      preview: widget,
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", endDrag, { once: true });
+  /** The name button: switch to another dashboard, or manage this one. */
+  function boardMenu(event: MouseEvent) {
+    if (!board) return;
+    const current = board;
+    const others: MenuEntry[] = boards.list.map((b) => ({
+      label: b.name,
+      icon: b.id === current.id ? "square-check" : "layout-dashboard",
+      run: () => show(b.id),
+    }));
+    const last = boards.list.length === 1;
+    const at = boards.list.findIndex((b) => b.id === current.id);
+    contextMenu.showBelow(event.currentTarget as Element, [
+      ...others,
+      "-",
+      { label: "New dashboard…", icon: "file-plus", run: () => create(false) },
+      { label: "Duplicate this one…", icon: "copy-plus", run: () => create(true) },
+      { label: "Rename…", icon: "pencil", run: rename },
+      ...(at > 0
+        ? [{ label: "Move up the list", icon: "arrow-up", run: () => boards.move(current.id, -1) }]
+        : []),
+      ...(at < boards.list.length - 1
+        ? [
+            {
+              label: "Move down the list",
+              icon: "arrow-down",
+              run: () => boards.move(current.id, 1),
+            },
+          ]
+        : []),
+      ...(last
+        ? []
+        : [
+            "-" as const,
+            { label: "Delete dashboard", icon: "trash-2", danger: true, run: remove },
+          ]),
+    ]);
   }
 
-  function onMove(event: PointerEvent) {
-    if (!drag || !layout) return;
-    const cell = pointerCell(event);
-    const widget = layout.widgets.find((w) => w.id === drag!.id)!;
-    const next =
-      drag.mode === "move"
-        ? { ...widget, x: cell.x - drag.grabX, y: cell.y - drag.grabY }
-        : { ...widget, w: cell.x - widget.x + 1, h: cell.y - widget.y + 1 };
-    drag.preview = clamp(next, layout.cols, layout.rows);
+  function save(layout: Layout) {
+    if (board) void boards.setLayout(board.id, layout);
   }
-
-  function endDrag() {
-    window.removeEventListener("pointermove", onMove);
-    if (drag && layout) commit(place(layout, drag.preview));
-    drag = null;
-  }
-
-  const previewOk = $derived(drag && layout ? fits(layout, drag.preview) : true);
-  const area = (p: Placement) => `${p.y + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`;
 </script>
 
-{#if layout}
+{#if board}
   <section class="dashboard">
     <header>
-      <h1>Dashboard</h1>
+      <button class="ghost name" title="Switch or manage dashboards" onclick={boardMenu}>
+        <h1>{board.name}</h1>
+        <LucideIcon name="chevron-down" size={18} />
+      </button>
+      <span class="spacer"></span>
+      <button
+        title="Open in its own window, to put on another screen"
+        onclick={() => popOut(board.id)}
+      >
+        <LucideIcon name="external-link" size={15} /> Pop out
+      </button>
       {#if editing}
-        <label>
-          Columns <input
-            type="number"
-            min="1"
-            max="24"
-            value={layout.cols}
-            onchange={(e) => setGrid(+e.currentTarget.value, layout!.rows)}
-          />
-        </label>
-        <label>
-          Rows <input
-            type="number"
-            min="1"
-            max="24"
-            value={layout.rows}
-            onchange={(e) => setGrid(layout!.cols, +e.currentTarget.value)}
-          />
-        </label>
-        <div class="picker">
-          <button onclick={() => (picking = !picking)}>
-            <Icon name="plus" size={16} /> Add widget
-          </button>
-          {#if picking}
-            <div class="menu card">
-              {#each WIDGETS as type (type.kind)}
-                <button class="ghost" onclick={() => add(type.kind)}>
-                  <Icon name={type.icon} size={16} />
-                  {type.name}
-                </button>
-              {/each}
-            </div>
-          {/if}
-        </div>
         <button class="primary" onclick={() => (editing = false)}>Done</button>
       {:else}
         <button onclick={() => (editing = true)}><Icon name="edit" size={16} /> Edit</button>
       {/if}
     </header>
-
-    <div
-      class="grid"
-      class:editing
-      bind:this={gridEl}
-      style:grid-template-columns="repeat({layout.cols}, 1fr)"
-      style:grid-template-rows="repeat({layout.rows}, 1fr)"
-    >
-      {#if editing}
-        <div
-          class="guides"
-          style:grid-template-columns="repeat({layout.cols}, 1fr)"
-          style:grid-template-rows="repeat({layout.rows}, 1fr)"
-        >
-          {#each Array(layout.cols * layout.rows) as _, i (i)}<div class="slot"></div>{/each}
-        </div>
-      {/if}
-
-      {#each layout.widgets as widget (widget.id)}
-        {@const type = widgetType(widget.kind)}
-        <article
-          class="widget card"
-          class:lifted={drag?.id === widget.id}
-          style:grid-area={area(widget)}
-          animate:flip={{ duration: 240 }}
-        >
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="title" onpointerdown={(e) => startDrag(e, widget, "move")}>
-            <Icon name={type?.icon ?? "file"} size={14} />
-            <span>{type?.name ?? widget.kind}</span>
-            {#if editing}
-              <button
-                class="ghost remove"
-                onclick={() => commit(removeWidget(layout!, widget.id))}
-                aria-label="Remove widget"
-              >
-                <Icon name="x" size={14} />
-              </button>
-            {/if}
-          </div>
-          <div class="body">
-            {#if type}<type.component />{/if}
-          </div>
-          {#if editing}
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="resize" onpointerdown={(e) => startDrag(e, widget, "resize")}></div>
-          {/if}
-        </article>
-      {/each}
-
-      {#if drag}
-        <div class="ghost-box" class:bad={!previewOk} style:grid-area={area(drag.preview)}></div>
-      {/if}
-    </div>
+    <DashboardBoard layout={board.layout} {editing} onchange={save} />
   </section>
 {/if}
 
@@ -215,117 +153,19 @@
     align-items: center;
     gap: 0.35rem;
   }
+  .spacer {
+    flex: 1;
+  }
+  .name {
+    gap: 0.4rem;
+    padding: 0.15rem 0.5rem 0.15rem 0.3rem;
+    color: var(--text);
+  }
+  .name:hover {
+    background: var(--panel-2);
+  }
   h1 {
     font-size: 1.4rem;
-    margin: 0 auto 0 0;
-  }
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--muted);
-  }
-  label input {
-    width: 4rem;
-  }
-  .picker {
-    position: relative;
-  }
-  .menu {
-    position: absolute;
-    right: 0;
-    top: 2.6rem;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    padding: 0.3rem;
-    min-width: 12rem;
-  }
-  .menu button {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-start;
-  }
-  /* Rows and columns share the window evenly, so widgets grow with it. */
-  .grid {
-    flex: 1;
-    display: grid;
-    gap: 0.9rem;
-    min-height: 0;
-    position: relative;
-  }
-  /* Dashed cells behind the widgets while editing. */
-  .guides {
-    grid-area: 1 / 1 / -1 / -1;
-    display: grid;
-    gap: 0.9rem;
-    pointer-events: none;
-  }
-  .slot {
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
-  }
-  .widget {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    position: relative;
-    container-type: inline-size;
-    transition:
-      box-shadow var(--quick),
-      transform var(--quick);
-  }
-  .grid.editing .widget {
-    z-index: 1;
-  }
-  .widget.lifted {
-    transform: rotate(-1deg) scale(1.02);
-    opacity: 0.85;
-  }
-  .title {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.8rem 0;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-  .grid.editing .title {
-    cursor: grab;
-  }
-  .remove {
-    margin-left: auto;
-    padding: 0.1rem;
-  }
-  .body {
-    flex: 1;
-    min-height: 0;
-    padding: 0.5rem 0.8rem 0.8rem;
-    overflow: auto;
-  }
-  .resize {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    width: 16px;
-    height: 16px;
-    cursor: nwse-resize;
-    border-right: 3px solid var(--accent);
-    border-bottom: 3px solid var(--accent);
-    border-radius: 0 0 6px 0;
-  }
-  .ghost-box {
-    z-index: 2;
-    border: 2px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    border-radius: var(--radius);
-    pointer-events: none;
-  }
-  .ghost-box.bad {
-    border-color: var(--danger);
-    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    margin: 0;
   }
 </style>

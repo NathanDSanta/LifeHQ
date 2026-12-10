@@ -13,6 +13,13 @@
   import WhichKey from "./lib/keys/WhichKey.svelte";
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
+  import ContextMenu from "./lib/ui/ContextMenu.svelte";
+  import Dialog from "./lib/ui/Dialog.svelte";
+  import SettingsModal from "./lib/views/SettingsModal.svelte";
+  import { boards } from "./lib/dashboard/boardStore.svelte";
+  import { listenForNavigation } from "./lib/dashboard/remote";
+  import { sync } from "./lib/sync/sync.svelte";
+  import { onOtherWindowWrote } from "./lib/app/windowWrites";
 
   let ready = $state(false);
 
@@ -20,11 +27,20 @@
     await app.init(await createStore());
     await noteIndex.reload();
     await noteIcons.load();
+    await boards.load();
+    void boards.watch();
+    void listenForNavigation();
+    void sync.watch();
+    void onOtherWindowWrote(() => app.changed());
     ready = true;
   });
 
   $effect(() => {
     document.documentElement.dataset.theme = app.settings.theme;
+  });
+
+  $effect(() => {
+    if (ready) document.title = `${app.vaultName} · LifeHQ`;
   });
 
   // Anything that writes to the vault bumps the revision; keep search, links and widgets in step.
@@ -56,7 +72,10 @@
   <Cmdline />
   <WhichKey />
   <KeyHelp />
+  <SettingsModal />
   <Notifications />
+  <ContextMenu />
+  <Dialog />
 {/if}
 
 <style>

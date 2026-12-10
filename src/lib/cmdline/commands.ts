@@ -11,6 +11,7 @@ import { contactTemplate } from "../notes/contact";
 import { noteIcons } from "../sidebar/icons.svelte";
 import { NOTE_ICONS } from "../ui/icons/catalog";
 import { workspace } from "../workspace/workspace.svelte";
+import { badName, deleteEntry, moveEntry, moveInto, trashEntry } from "../app/fileActions";
 import { findSpec, parseEx, type ExSpec } from "./ex";
 import { notify } from "./notify.svelte";
 
@@ -150,6 +151,39 @@ async function icon(args: string, bang: boolean) {
   await noteIcons.set(path, name);
 }
 
+/** :Delete moves the open note to the trash (asks first); :Delete! does not ask. */
+async function deleteNote(_args: string, bang: boolean) {
+  const path = workspace.activePath;
+  if (!path) return notify.show("Open a note first", "warn");
+  if (bang) await trashEntry(path);
+  else await deleteEntry(path, false);
+}
+
+/** :Rename New name renames the open note and fixes every link to it. */
+async function renameNote(args: string) {
+  const path = workspace.activePath;
+  if (!path) return notify.show("Open a note first", "warn");
+  const name = args.trim().replace(/\.md$/i, "");
+  const problem = badName(name);
+  if (problem) return notify.show(problem, "warn");
+  await moveEntry(path, joinPath(parentOf(path), `${name}.md`));
+}
+
+/** :Move Folder/Inside moves the open note into a folder ("" or / for the top level). */
+async function moveNote(args: string) {
+  const path = workspace.activePath;
+  if (!path) return notify.show("Open a note first", "warn");
+  await moveInto(path, joinPath(args.trim()));
+}
+
+/** :mkdir Folder/Inside makes a folder. */
+async function mkdir(args: string) {
+  const path = joinPath(args.trim());
+  if (!path) return notify.show("Usage: :mkdir Folder", "warn");
+  await app.vault!.createFolder(path);
+  app.changed();
+}
+
 async function day(args: string) {
   if (!args) return app.openDay(new Date());
   const offset = /^[+-]\d+$/.test(args) ? Number(args) : null;
@@ -214,6 +248,11 @@ export const COMMANDS: ExCommand[] = [
   { name: "Profile", desc: "Your profile", run: () => runAction("profile.open") },
   { name: "Explore", desc: "Show the vault sidebar", run: () => runAction("sidebar.files") },
   { name: "Contact", desc: "New contact or open one: :Contact Name", run: contact },
+  { name: "Graph", desc: "Open the graph of your notes", run: () => app.go("graph") },
+  { name: "Rename", desc: "Rename this note (links follow)", run: renameNote },
+  { name: "Move", desc: "Move this note: :Move Folder", complete: "folder", run: moveNote },
+  { name: "Delete", desc: "Delete this note (Delete! skips asking)", run: deleteNote },
+  { name: "mkdir", desc: "New folder: :mkdir Folder", run: mkdir },
   { name: "Icon", desc: "Sidebar icon for this note (Icon! resets)", run: icon },
   { name: "Banner", desc: "Set the banner image (Banner! removes it)", run: banner },
   { name: "Keys", desc: "Show every keymap", run: () => (ui.helpOpen = true) },
