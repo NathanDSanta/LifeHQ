@@ -1,6 +1,6 @@
 # Music
 
-Open **Music** in the sidebar, or use the Music widget or the music furniture in the hub.
+Open the **Music** tab of the sidebar, or use the Music widget or the music furniture in the hub.
 
 ## Local files
 

@@ -27,6 +27,21 @@
     trash: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
     pet: "M5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 21c-4 0-7-2-7-5s3-6 7-6 7 3 7 6-3 5-7 5z",
     monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
+    sidebar: "M3 4h18v16H3zM9 4v16",
+    tag: "M20 12l-8 8-9-9V3h8zM7.5 7.5h.01",
+    person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+    flag: "M5 21V4M5 4h11l-2 4 2 4H5",
+    book: "M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z",
+    pin: "M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+    minimize: "M5 12h14",
+    maximize: "M5 5h14v14H5z",
+    restore: "M8 8h11v11H8zM5 16V5h11",
+    image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01",
+    external: "M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+    bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+    keyboard: "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10",
+    graph:
+      "M6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 6.5l8 1.2M7 7.7l2.4 8.5M16.8 9.6l-5.6 7",
   };
 
   let { name, size = 18 }: { name: string; size?: number } = $props();

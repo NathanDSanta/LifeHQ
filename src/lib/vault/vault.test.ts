@@ -59,3 +59,64 @@ describe("links", () => {
     expect(back.map((n) => n.path)).toEqual(["Diary/d.md"]);
   });
 });
+
+describe("renaming and moving", () => {
+  it("renames a note and updates links to it, keeping headings and labels", async () => {
+    const { vault, store } = makeVault({
+      "Ideas.md": "# Ideas",
+      "Home.md": "See [[Ideas]], [[ideas#Big|the big one]] and ![[Ideas]]. Not [[Ideas 2]].",
+    });
+    await vault.rename("Ideas.md", "Plans.md");
+    expect(await store.exists("Ideas.md")).toBe(false);
+    expect(await store.read("Home.md")).toBe(
+      "See [[Plans]], [[Plans#Big|the big one]] and ![[Plans]]. Not [[Ideas 2]].",
+    );
+  });
+
+  it("moves a folder and fixes links that used its path", async () => {
+    const { vault, store } = makeVault({
+      "Work/Plan.md": "",
+      "Work/pic.png": "",
+      "Home.md": "[[Work/Plan]] [[Plan]] ![[Work/pic.png]]",
+    });
+    await vault.rename("Work", "Archive/Work");
+    expect(await store.read("Home.md")).toBe(
+      "[[Archive/Work/Plan]] [[Plan]] ![[Archive/Work/pic.png]]",
+    );
+    expect(await store.exists("Archive/Work/Plan.md")).toBe(true);
+  });
+
+  it("refuses to overwrite", async () => {
+    const { vault } = makeVault({ "a.md": "", "b.md": "" });
+    await expect(vault.rename("a.md", "b.md")).rejects.toThrow();
+  });
+});
+
+describe("trash", () => {
+  it("moves notes to .trash, keeps a second copy apart, and restores them", async () => {
+    const { vault, store } = makeVault({ "Notes/a.md": "one" });
+    const first = await vault.trash("Notes/a.md");
+    expect(first).toBe(".trash/Notes/a.md");
+    expect((await vault.allNotes()).map((n) => n.path)).toEqual([]);
+    await store.write("Notes/a.md", "two");
+    const second = await vault.trash("Notes/a.md");
+    expect(second).not.toBe(first);
+    expect(second).toMatch(/^\.trash\/Notes\/a \d{4}-\d{2}-\d{2} \d{6}\.md$/);
+    await vault.restore(first, "Notes/a.md");
+    expect(await store.read("Notes/a.md")).toBe("one");
+    await vault.emptyTrash();
+    expect(await store.exists(".trash")).toBe(false);
+  });
+
+  it("lists every visible file, pictures too", async () => {
+    const { vault } = makeVault({ "a.md": "", "Pics/b.png": "", ".lifehq/settings.json": "" });
+    expect(await vault.allFiles()).toEqual(["Pics/b.png", "a.md"]);
+  });
+
+  it("makes empty folders that show up in the list", async () => {
+    const { vault } = makeVault();
+    await vault.createFolder("Projects/New");
+    expect(await vault.list("")).toEqual([{ path: "Projects", name: "Projects", isDir: true }]);
+    expect((await vault.list("Projects"))[0].isDir).toBe(true);
+  });
+});

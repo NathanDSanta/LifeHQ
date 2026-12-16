@@ -6,6 +6,7 @@ import CalendarWidget from "./widgets/CalendarWidget.svelte";
 import MusicWidget from "./widgets/MusicWidget.svelte";
 import NotesWidget from "./widgets/NotesWidget.svelte";
 import QuickNoteWidget from "./widgets/QuickNoteWidget.svelte";
+import GraphWidget from "./widgets/GraphWidget.svelte";
 
 export interface WidgetType {
   kind: string;
@@ -24,6 +25,7 @@ export const WIDGETS: WidgetType[] = [
   { kind: "music", name: "Music", icon: "music", component: MusicWidget, size: [2, 2] },
   { kind: "recent", name: "Notes", icon: "notes", component: NotesWidget, size: [2, 2] },
   { kind: "quicknote", name: "Quick note", icon: "edit", component: QuickNoteWidget, size: [2, 1] },
+  { kind: "graph", name: "Graph", icon: "graph", component: GraphWidget, size: [2, 2] },
 ];
 
 export function widgetType(kind: string): WidgetType | undefined {

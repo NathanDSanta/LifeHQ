@@ -20,6 +20,19 @@ export function linkTargets(markdown: string): string[] {
   return [...new Set(findLinks(markdown).map((l) => l.target))];
 }
 
+/**
+ * Points every [[link]] to `from` at `to` instead, keeping its #heading, |label and "!" embed.
+ * Matches the way links resolve: ignoring case.
+ */
+export function retargetLinks(markdown: string, from: string, to: string): string {
+  const old = from.toLowerCase();
+  return markdown.replace(LINK, (whole, embed: string, target: string, sub = "", label?: string) =>
+    target.trim().toLowerCase() === old
+      ? `${embed}[[${to}${sub}${label === undefined ? "" : `|${label}`}]]`
+      : whole,
+  );
+}
+
 export function makeLink(target: string, label?: string): string {
   return label && label !== target ? `[[${target}|${label}]]` : `[[${target}]]`;
 }

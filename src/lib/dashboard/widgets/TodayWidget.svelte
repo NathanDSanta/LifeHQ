@@ -66,7 +66,7 @@
   }
   .time {
     font-family: var(--mono);
-    color: var(--warm);
+    color: var(--muted);
     margin-right: 0.4rem;
   }
   input {

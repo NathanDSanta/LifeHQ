@@ -4,20 +4,34 @@
   import { app } from "./lib/app/state.svelte";
   import { noteIndex } from "./lib/app/noteIndex.svelte";
   import { createStore } from "./lib/app/backend";
-  import Sidebar from "./lib/ui/Sidebar.svelte";
-  import DashboardView from "./lib/views/DashboardView.svelte";
-  import DiaryView from "./lib/views/DiaryView.svelte";
-  import NotesView from "./lib/views/NotesView.svelte";
-  import TasksView from "./lib/views/TasksView.svelte";
-  import MusicView from "./lib/views/MusicView.svelte";
-  import SettingsView from "./lib/views/SettingsView.svelte";
-  import HubView from "./lib/hub/HubView.svelte";
+  import { keys } from "./lib/keys/keys.svelte";
+  import TopBar from "./lib/ui/TopBar.svelte";
+  import Sidebar from "./lib/sidebar/Sidebar.svelte";
+  import Workspace from "./lib/workspace/Workspace.svelte";
+  import Cmdline from "./lib/cmdline/Cmdline.svelte";
+  import Notifications from "./lib/cmdline/Notifications.svelte";
+  import WhichKey from "./lib/keys/WhichKey.svelte";
+  import KeyHelp from "./lib/keys/KeyHelp.svelte";
+  import { noteIcons } from "./lib/sidebar/icons.svelte";
+  import ContextMenu from "./lib/ui/ContextMenu.svelte";
+  import Dialog from "./lib/ui/Dialog.svelte";
+  import SettingsModal from "./lib/views/SettingsModal.svelte";
+  import { boards } from "./lib/dashboard/boardStore.svelte";
+  import { listenForNavigation } from "./lib/dashboard/remote";
+  import { sync } from "./lib/sync/sync.svelte";
+  import { onOtherWindowWrote } from "./lib/app/windowWrites";
 
   let ready = $state(false);
 
   onMount(async () => {
     await app.init(await createStore());
     await noteIndex.reload();
+    await noteIcons.load();
+    await boards.load();
+    void boards.watch();
+    void listenForNavigation();
+    void sync.watch();
+    void onOtherWindowWrote(() => app.changed());
     ready = true;
   });
 
@@ -25,16 +39,17 @@
     document.documentElement.dataset.theme = app.settings.theme;
   });
 
-  const VIEWS = {
-    dashboard: DashboardView,
-    diary: DiaryView,
-    notes: NotesView,
-    tasks: TasksView,
-    music: MusicView,
-    settings: SettingsView,
-  };
-  const View = $derived(VIEWS[app.view]);
+  $effect(() => {
+    if (ready) document.title = `${app.vaultName} · LifeHQ`;
+  });
+
+  // Anything that writes to the vault bumps the revision; keep search, links and widgets in step.
+  $effect(() => {
+    if (app.revision) void noteIndex.reload();
+  });
 </script>
+
+<svelte:window onkeydowncapture={keys.handle} />
 
 {#if !ready}
   <main class="splash" out:fade={{ duration: 160 }}>
@@ -42,16 +57,25 @@
     <p class="muted">Opening your vault…</p>
   </main>
 {:else if app.settings.mode === "hub"}
-  <div class="full" in:fade={{ duration: 240 }}><HubView /></div>
+  <!-- Loaded on demand: the 3D hub lives in its own chunk with Three.js. -->
+  {#await import("./lib/hub/HubView.svelte") then { default: HubView }}
+    <div class="full" in:fade={{ duration: 240 }}><HubView /></div>
+  {/await}
 {:else}
   <div class="shell" in:fade={{ duration: 240 }}>
-    <Sidebar />
-    <main>
-      {#key app.view}
-        <div class="view" in:fade={{ duration: 160 }}><View /></div>
-      {/key}
-    </main>
+    <TopBar />
+    <div class="body">
+      {#if app.settings.sidebarOpen}<Sidebar />{/if}
+      <main><Workspace /></main>
+    </div>
   </div>
+  <Cmdline />
+  <WhichKey />
+  <KeyHelp />
+  <SettingsModal />
+  <Notifications />
+  <ContextMenu />
+  <Dialog />
 {/if}
 
 <style>
@@ -68,14 +92,16 @@
   }
   .shell {
     display: flex;
+    flex-direction: column;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
   }
   main {
     flex: 1;
     min-width: 0;
-    position: relative;
-  }
-  .view {
-    position: absolute;
-    inset: 0;
+    padding: 0 0.5rem 0.5rem 0;
   }
 </style>

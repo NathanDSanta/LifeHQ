@@ -104,6 +104,27 @@ impl Vault {
     pub fn exists(&self, rel: &str) -> Result<bool> {
         Ok(self.resolve(rel)?.exists())
     }
+
+    /// Moves or renames a file or folder. Refuses to overwrite, so nothing is lost by accident.
+    pub fn rename(&self, from: &str, to: &str) -> Result<()> {
+        let source = self.resolve(from)?;
+        let target = self.resolve(to)?;
+        if source == self.root || target == self.root {
+            return Err(Error::OutsideVault(from.to_string()));
+        }
+        if target.exists() {
+            return Err(Error::AlreadyExists(to.to_string()));
+        }
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        Ok(fs::rename(source, target)?)
+    }
+
+    /// Creates a folder (and its parents). Empty folders are fine: they show in the sidebar.
+    pub fn create_dir(&self, rel: &str) -> Result<()> {
+        Ok(fs::create_dir_all(self.resolve(rel)?)?)
+    }
 }
 
 fn join(dir: &str, name: &str) -> String {
@@ -166,6 +187,26 @@ mod tests {
             vault.read_bytes(".lifehq/maps/room.glb").unwrap(),
             [0, 159, 146, 150]
         );
+    }
+
+    #[test]
+    fn renames_files_and_folders_without_overwriting() {
+        let (_dir, vault) = temp_vault();
+        vault.write("Ideas/a.md", "one").unwrap();
+        vault.write("b.md", "two").unwrap();
+        vault.rename("Ideas/a.md", "Projects/a.md").unwrap();
+        assert_eq!(vault.read("Projects/a.md").unwrap(), "one");
+        assert!(vault.rename("b.md", "Projects/a.md").is_err());
+        vault.rename("Projects", "Work").unwrap();
+        assert!(vault.exists("Work/a.md").unwrap());
+        assert!(vault.rename("Work", "").is_err());
+    }
+
+    #[test]
+    fn creates_empty_folders() {
+        let (_dir, vault) = temp_vault();
+        vault.create_dir("New folder/Inner").unwrap();
+        assert!(vault.list("New folder").unwrap()[0].is_dir);
     }
 
     #[test]

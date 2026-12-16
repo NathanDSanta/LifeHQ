@@ -26,8 +26,6 @@
     font-size: clamp(1.8rem, 6cqi, 4.5rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    background-clip: text;
-    color: transparent;
+    color: var(--text);
   }
 </style>

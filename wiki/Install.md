@@ -33,7 +33,7 @@ Use `LifeHQ_x.y.z_amd64.deb` (Debian/Ubuntu: `sudo apt install ./LifeHQ_*.deb`) 
 
 ## First launch
 
-LifeHQ creates a vault folder at `Documents/LifeHQ` with a few welcome notes. You can pick a different folder (for example your existing Obsidian vault) in **Settings → Vault**. Continue with [First steps](First-steps).
+LifeHQ creates a vault folder at `Documents/LifeHQ` with a few welcome notes. You can pick a different folder (for example your existing Obsidian vault) in **Settings → General → Vault folder**. Continue with [First steps](First-steps).
 
 ## Updating
 

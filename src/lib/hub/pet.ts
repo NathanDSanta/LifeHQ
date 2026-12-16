@@ -1,63 +1,138 @@
-import {
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  SphereGeometry,
-  ConeGeometry,
-  type Object3D,
-} from "three";
+import { Group } from "three";
+import type { Activity } from "./avatar/pose";
 import { distance, freeSpotNear, resolveMove, stepTowards, type Box2, type Vec2 } from "./movement";
+import { buildPet, type PetBody, type PetMood } from "./pets";
+import { DEFAULT_PETS, type PetLook } from "./pets/look";
 
-/** A small pet that follows the character around. A Blender model can replace it. */
+/** Where each pet likes to be, relative to its owner, so several pets don't pile up. */
+const SLOTS: Vec2[] = [
+  { x: 0.8, z: 0.6 },
+  { x: -0.75, z: 0.7 },
+  { x: 0.75, z: -0.65 },
+  { x: -0.7, z: -0.7 },
+];
+
+/** Further than this from its spot, a pet runs instead of walking. */
+const RUN_FROM = 1.3;
+
+export interface Owner {
+  pos: Vec2;
+  activity: Activity;
+  /** Which way the owner faces (rotation about y), used to come and play in front of them. */
+  facing?: number;
+}
+
+/** What a pet does once it has caught up with its owner. */
+export function restMood(restFor: number, owner: Activity): PetMood {
+  if (owner === "dance" || owner === "wave" || owner === "play") return "happy";
+  if (owner === "lie" && restFor > 2) return "sleep";
+  if (restFor > 25) return "sleep";
+  if (owner === "sit" && restFor > 3) return "sit";
+  if (restFor > 6) return "sit";
+  return "idle";
+}
+
+/** A pet that follows the character around. */
 export class Pet {
   readonly root = new Group();
   pos: Vec2 = { x: 1, z: 2 };
-  private hop = 0;
+  mood: PetMood = "idle";
+  private body: PetBody | null = null;
+  private restFor = 0;
 
-  constructor(color = "#9ad1ff") {
-    this.root.add(makeBlob(color));
+  /** Walking or running (a sitting or sleeping pet only breathes). */
+  get moving() {
+    return this.mood === "walk" || this.mood === "run";
   }
 
-  useModel(model: Object3D) {
+  constructor(
+    look: PetLook = DEFAULT_PETS[0],
+    readonly slot = 0,
+  ) {
+    this.setLook(look);
+  }
+
+  setLook(look: PetLook) {
+    this.clear();
+    this.body = buildPet(look);
+    this.root.add(this.body.root);
+  }
+
+  private clear() {
     this.root.clear();
-    model.traverse((o) => (o.castShadow = true));
-    this.root.add(model);
+    this.body?.dispose();
+    this.body = null;
+  }
+
+  dispose() {
+    this.clear();
   }
 
   /** Puts the pet on a free spot next to its owner, never inside furniture. */
   placeNear(owner: Vec2, floor: Box2, solids: Box2[]) {
-    this.pos = freeSpotNear(owner, floor, solids);
+    const slot = SLOTS[this.slot % SLOTS.length];
+    // freeSpotNear tries (+0.8, +0.6) first, so this lands on the pet's own slot when it is free.
+    this.pos = freeSpotNear(
+      { x: owner.x + slot.x - 0.8, z: owner.z + slot.z - 0.6 },
+      floor,
+      solids,
+    );
   }
 
-  /** Stays about a metre from its owner, hopping while it moves, and walks around furniture. */
-  update(dt: number, time: number, owner: Vec2, floor: Box2, solids: Box2[]) {
-    const goal = { x: owner.x + 0.8, z: owner.z + 0.6 };
-    const moving = distance(this.pos, goal) > 0.4;
-    if (moving) {
-      const next = resolveMove(this.pos, stepTowards(this.pos, goal, 2.4 * dt), floor, solids);
-      this.root.rotation.y = Math.atan2(next.x - this.pos.x, next.z - this.pos.z);
-      this.pos = next;
+  /** Follows its owner around furniture, then sits, plays or naps depending on what the owner does. */
+  update(dt: number, time: number, owner: Owner, floor: Box2, solids: Box2[]) {
+    const goal = this.goalNear(owner);
+    const away = distance(this.pos, goal);
+    const chasing = away > (this.moving ? 0.12 : 0.5);
+    // Far behind: run to catch up, and keep running until nearly there.
+    const running = away > (this.mood === "run" ? 0.5 : RUN_FROM);
+    const speed = (running ? this.body?.runSpeed : this.body?.speed) ?? 1;
+    const moved = chasing ? this.walk(goal, speed * dt, floor, solids, dt) : false;
+    // Stuck behind furniture when called to play: hop over to the owner.
+    if (chasing && !moved && owner.activity === "play")
+      this.pos = freeSpotNear(goal, floor, solids);
+    if (moved) {
+      this.mood = running ? "run" : "walk";
+      this.restFor = 0;
+    } else {
+      this.restFor += dt;
+      this.mood = restMood(this.restFor, owner.activity);
+      if (this.mood !== "sleep") this.face(owner.pos, dt * 2);
     }
-    this.hop = moving ? Math.abs(Math.sin(time * 0.015)) * 0.18 : Math.sin(time * 0.003) * 0.02;
-    this.root.position.set(this.pos.x, this.hop, this.pos.z);
+    this.root.position.set(this.pos.x, 0, this.pos.z);
+    this.body?.animate({ t: time / 1000, dt, mood: this.mood });
   }
-}
 
-function makeBlob(color: string): Group {
-  const blob = new Group();
-  const skin = new MeshStandardMaterial({ color, roughness: 0.5 });
-  const body = new Mesh(new SphereGeometry(0.22, 20, 14), skin);
-  body.scale.set(1, 0.85, 1);
-  body.position.y = 0.2;
-  body.castShadow = true;
-  const dark = new MeshStandardMaterial({ color: "#1d1d2b" });
-  for (const side of [-1, 1]) {
-    const ear = new Mesh(new ConeGeometry(0.07, 0.16, 10), skin);
-    ear.position.set(side * 0.11, 0.42, 0);
-    const eye = new Mesh(new SphereGeometry(0.03, 10, 8), dark);
-    eye.position.set(side * 0.08, 0.25, 0.19);
-    blob.add(ear, eye);
+  /** Its own spot beside the owner, or right in front of them when they want to play. */
+  private goalNear(owner: Owner): Vec2 {
+    if (owner.activity === "play" && owner.facing !== undefined) {
+      const side = (this.slot - 0.5) * 0.35;
+      const f = owner.facing;
+      return {
+        x: owner.pos.x + Math.sin(f) * 0.75 + Math.cos(f) * side,
+        z: owner.pos.z + Math.cos(f) * 0.75 - Math.sin(f) * side,
+      };
+    }
+    const slot = SLOTS[this.slot % SLOTS.length];
+    return { x: owner.pos.x + slot.x, z: owner.pos.z + slot.z };
   }
-  blob.add(body);
-  return blob;
+
+  private walk(goal: Vec2, step: number, floor: Box2, solids: Box2[], dt: number) {
+    const next = resolveMove(this.pos, stepTowards(this.pos, goal, step), floor, solids);
+    if (distance(next, this.pos) < step * 0.2) return false; // stuck against furniture
+    this.turn(Math.atan2(next.x - this.pos.x, next.z - this.pos.z), dt * 12);
+    this.pos = next;
+    return true;
+  }
+
+  private face(target: Vec2, k: number) {
+    if (distance(target, this.pos) < 0.05) return;
+    this.turn(Math.atan2(target.x - this.pos.x, target.z - this.pos.z), k);
+  }
+
+  private turn(angle: number, k: number) {
+    const current = this.root.rotation.y;
+    const diff = Math.atan2(Math.sin(angle - current), Math.cos(angle - current));
+    this.root.rotation.y = current + diff * Math.min(1, k);
+  }
 }

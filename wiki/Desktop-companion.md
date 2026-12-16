@@ -1,8 +1,12 @@
 # Desktop companion
 
-Your character and pet can live on your desktop in a small transparent window that stays above other windows, like a desktop pet.
+Your whole room can float on your desktop as a little diorama: the room you chose in the hub, with your character and pets living in it, on a transparent window (no background) that stays above other windows.
 
-- Turn it on in **Settings → Desktop companion → Show companion**, or from the tray menu (**Desktop companion**).
+- The character wanders around the room and visits furniture on its own; pets follow it.
+- Changes you make in the hub (room, furniture, outfit, pets) show up in the companion straight away.
+- It follows the hub's [graphics settings](3D-Hub#graphics-and-games): it closes when hub graphics are **Off**, and pauses while you play a game unless you chose otherwise.
+
+- Turn it on in **Settings → Desktop → Show**, or from the tray menu (**Desktop companion**).
 - Drag it anywhere with the mouse.
 - Hover it to see its buttons: ♫ opens YouTube Music, × hides it.
 

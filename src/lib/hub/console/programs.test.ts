@@ -7,7 +7,15 @@ function context(seed: Record<string, string> = {}) {
   const ctx: ConsoleContext = {
     vault: new Vault(new MemoryStore(seed)),
     openInApp: (t) => opened.push(t),
-    music: { toggle() {}, next() {}, previous() {}, openYoutube() {}, title: "", playing: false },
+    music: {
+      toggle() {},
+      next() {},
+      previous() {},
+      openYoutube() {},
+      title: "",
+      artist: "",
+      playing: false,
+    },
   };
   return { ctx, opened };
 }
@@ -33,11 +41,5 @@ describe("hub console programs", () => {
     expect(await PROGRAMS.notes.run("spice", ctx)).toEqual(["1. Dune"]);
     await PROGRAMS.notes.run("open 1", ctx);
     expect(opened).toEqual(["Books/Dune.md"]);
-  });
-
-  it("dashboard: 'open' switches to the app", async () => {
-    const { ctx, opened } = context();
-    await PROGRAMS.dashboard.run("open", ctx);
-    expect(opened).toEqual(["dashboard"]);
   });
 });

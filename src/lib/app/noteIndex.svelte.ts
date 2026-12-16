@@ -5,11 +5,15 @@ import { app } from "./state.svelte";
 /** All notes, reloaded whenever the vault changes. Used for links, search and widgets. */
 class NoteIndex {
   notes = $state<NoteInfo[]>([]);
+  /** Every file, pictures and PDFs too, for [[link]] suggestions. */
+  files = $state<string[]>([]);
   private byTitle = new Map<string, string>();
 
   async reload() {
     if (!app.vault) return;
-    this.notes = await app.vault.allNotes();
+    const [notes, files] = await Promise.all([app.vault.allNotes(), app.vault.allFiles()]);
+    this.notes = notes;
+    this.files = files;
     this.byTitle = new Map(this.notes.map((n) => [noteTitle(n.path).toLowerCase(), n.path]));
   }
 

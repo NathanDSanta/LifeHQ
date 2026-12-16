@@ -5,3 +5,4 @@ target
 src-tauri/gen
 package-lock.json
 public/models
+public/character

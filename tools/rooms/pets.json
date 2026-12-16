@@ -1,0 +1,32 @@
+{
+  "vuena": ["cat", "fox", "owl"],
+  "cube": [
+    "dog",
+    "bunny",
+    "panda",
+    "penguin",
+    "pig",
+    "chick",
+    "koala",
+    "parrot",
+    "tiger",
+    "cow",
+    "polar",
+    "monkey"
+  ],
+  "clips": [
+    "idle",
+    "idle_alt",
+    "walk",
+    "run",
+    "fly",
+    "jump",
+    "eat",
+    "sit",
+    "sleep",
+    "call",
+    "static",
+    "dance",
+    "gesture-positive"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "lifehq-room-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds public/rooms and public/pets from open asset packs. Run once; the output is committed.",
+  "scripts": {
+    "build": "node build.mjs",
+    "pets": "node pets.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "sharp": "^0.35.6"
+  }
+}

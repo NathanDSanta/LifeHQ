@@ -2,7 +2,6 @@ import type { Vault } from "../../vault/vault";
 import { addDiaryEntry, diaryEntries } from "../../vault/diary";
 import { appendTask, findTasks, toggleTaskLine } from "../../vault/tasks";
 import { plainLinks } from "../../vault/links";
-import type { HubAction } from "../tags";
 
 /** What a console program can reach. */
 export interface ConsoleContext {
@@ -15,6 +14,7 @@ export interface ConsoleContext {
     previous(): void;
     openYoutube(): void;
     title: string;
+    artist: string;
     playing: boolean;
   };
 }
@@ -111,31 +111,11 @@ const music: ConsoleProgram = {
   },
 };
 
-/** Furniture that simply opens a screen of the normal app. */
-function opener(title: string, view: string): ConsoleProgram {
-  return {
-    title,
-    help: ["open  - show it in the app"],
-    async start() {
-      return [`Type 'open' to show the ${view} in the app.`];
-    },
-    async run(input, ctx) {
-      return input === "open" ? open(ctx, view) : ["Type 'open', or 'exit' to leave."];
-    },
-  };
-}
-
 function open(ctx: ConsoleContext, target: string): string[] {
   ctx.openInApp(target);
   return ["Opening…"];
 }
 
-export const PROGRAMS: Record<Exclude<HubAction, "seat">, ConsoleProgram> = {
-  diary,
-  tasks,
-  notes,
-  music,
-  dashboard: opener("DASHBOARD", "dashboard"),
-  calendar: opener("CALENDAR", "diary"),
-  settings: opener("SETTINGS", "settings"),
-};
+/** The text programs the desk computer (and other furniture) can run. */
+export const PROGRAMS = { diary, tasks, notes, music } satisfies Record<string, ConsoleProgram>;
+export type ProgramId = keyof typeof PROGRAMS;

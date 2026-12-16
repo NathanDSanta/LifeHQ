@@ -14,6 +14,5 @@ LifeHQ is your life's headquarters: a diary, notes, tasks and music, kept as pla
 - [Dashboard](Dashboard): moving, resizing and adding widgets
 - [Music](Music): local files and YouTube Music
 - [Desktop companion](Desktop-companion): your character on your desktop
-- [Make your own rooms, characters and pets in Blender](Blender)
 - [Troubleshooting](Troubleshooting)
 - [Building from source and contributing](Development)

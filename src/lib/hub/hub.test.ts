@@ -1,5 +1,6 @@
 import { Group, Mesh } from "three";
 import { nextMode } from "./controlMode";
+import { Pet } from "./pet";
 import { approachPoint, freeSpotNear, resolveMove, screenToFloor, stepTowards } from "./movement";
 import { findFloor, findInteractables, findSolids, interactableFor } from "./tags";
 
@@ -88,5 +89,18 @@ describe("room tags", () => {
     const { root, floor } = room();
     expect(findFloor(root)).toBe(floor);
     expect(findSolids(root)).toHaveLength(3);
+  });
+});
+
+describe("pets", () => {
+  it("comes round the sofa to play in front of its owner", () => {
+    const pet = new Pet();
+    const floor = { minX: -4, maxX: 4, minZ: -4, maxZ: 4 };
+    const sofa = { minX: -1, maxX: 1, minZ: -0.5, maxZ: 0.5 };
+    pet.pos = { x: 0, z: -1.2 }; // behind the sofa
+    const owner = { pos: { x: 0, z: 0 }, activity: "play" as const, facing: 0 };
+    for (let i = 0; i < 120; i++) pet.update(1 / 30, i * 33, owner, floor, [sofa]);
+    expect(pet.pos.z).toBeGreaterThan(sofa.maxZ);
+    expect(pet.mood).toBe("happy");
   });
 });

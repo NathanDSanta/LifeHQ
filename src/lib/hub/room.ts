@@ -1,7 +1,7 @@
 import { Box3, Mesh, MeshStandardMaterial, type Object3D } from "three";
 import type { Box2 } from "./movement";
 import { findFloor, findInteractables, findSolids, type Interactable } from "./tags";
-import type { BuiltRoom } from "./maps";
+import type { BuiltRoom } from "./rooms";
 
 const BODY_RADIUS = 0.3;
 
