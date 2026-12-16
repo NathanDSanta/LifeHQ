@@ -18,7 +18,7 @@
   import Notifications from "./lib/cmdline/Notifications.svelte";
   import { notify } from "./lib/cmdline/notify.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
-  import Dialog from "./lib/ui/Dialog.svelte";
+  import Dialog from "./lib/ui/DialogHost.svelte";
   import { contextMenu, type MenuEntry } from "./lib/ui/menu.svelte";
   import { dialog } from "./lib/ui/dialog.svelte";
   import LucideIcon from "./lib/ui/icons/LucideIcon.svelte";
