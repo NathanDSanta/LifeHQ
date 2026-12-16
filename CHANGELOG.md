@@ -89,6 +89,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The app works on Windows again: three components had file names that only differed in letter case from their state files, which Windows treats as the same file.
 - The hub's **Open LifeHQ** button brings back the main window when it was closed to the tray.
 
 ## [0.1.0] - 2026-12-03
