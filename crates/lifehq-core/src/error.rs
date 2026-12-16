@@ -14,6 +14,9 @@ pub enum Error {
     Sync(String),
     #[error("server: {0}")]
     Server(String),
+    /// An outside web service (address search, Google) failed; the text says what to do.
+    #[error("{0}")]
+    Web(String),
     #[error(transparent)]
     Io(#[from] io::Error),
 }

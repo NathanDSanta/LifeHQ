@@ -124,6 +124,7 @@ export const ACTIONS: Action[] = [
   { id: "view.settings", desc: "Settings", run: () => app.go("settings") },
   { id: "view.hub", desc: "3D hub", run: openHub },
   { id: "view.graph", desc: "Graph of all notes", run: () => openGraph(null) },
+  { id: "view.map", desc: "Map of your places", run: () => app.go("map") },
   { id: "graph.local", desc: "Graph around this note", run: () => openGraph(workspace.activePath) },
   { id: "profile.open", desc: "Profile", run: () => (ui.profileOpen = !ui.profileOpen) },
   { id: "flash.jump", desc: "Flash jump", run: startFlash("jump") },

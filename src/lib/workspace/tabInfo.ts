@@ -10,6 +10,7 @@ export const PAGE_INFO: Record<PageKind, { title: string; icon: string }> = {
   tasks: { title: "Tasks", icon: "tasks" },
   music: { title: "Music", icon: "music" },
   graph: { title: "Graph", icon: "graph" },
+  map: { title: "Map", icon: "map" },
 };
 
 export function tabLabel(tab: Tab): string {

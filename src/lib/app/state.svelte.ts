@@ -9,7 +9,8 @@ import { workspace } from "../workspace/workspace.svelte";
 import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from "./settings";
 
 /** Places the hub (and links) can send you to. Each one opens as a tab in the workspace. */
-export type ViewId = "dashboard" | "diary" | "notes" | "tasks" | "music" | "settings" | "graph";
+export type ViewId =
+  "dashboard" | "diary" | "notes" | "tasks" | "music" | "settings" | "graph" | "map";
 
 /** App-wide state shared by the normal mode and the hub. */
 class AppState {

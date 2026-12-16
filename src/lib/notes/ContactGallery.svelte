@@ -4,19 +4,31 @@
   import { listPhotos, saveField } from "./contactStore";
   import { imageUrl } from "./vaultImages";
 
-  /** Every picture of this person, newest first. Click one to see it big. */
-  let { path, current }: { path: string; current: string | null } = $props();
+  /** Every picture of this person (or place), newest first. Click one to see it big. */
+  let {
+    path,
+    current,
+    folder = undefined,
+    field = "photo",
+    useLabel = "Use as their picture",
+  }: {
+    path: string;
+    current: string | null;
+    folder?: string;
+    field?: string;
+    useLabel?: string;
+  } = $props();
 
   let photos = $state<{ path: string; url: string }[]>([]);
   let open = $state<{ path: string; url: string } | null>(null);
 
   $effect(() => {
     void current; // a new photo means a new picture in the folder
-    void load(path);
+    void load(path, folder);
   });
 
-  async function load(note: string) {
-    const found = await listPhotos(note);
+  async function load(note: string, where: string | undefined) {
+    const found = await listPhotos(note, where);
     const loaded = await Promise.all(found.map(async (p) => ({ path: p, url: await imageUrl(p) })));
     photos = loaded.filter((p): p is { path: string; url: string } => Boolean(p.url));
   }
@@ -55,8 +67,8 @@
     <div class="bar" onclick={(e) => e.stopPropagation()}>
       <span>{photoDate(open.path)}</span>
       {#if open.path !== current}
-        <button onclick={() => (saveField(path, "photo", open!.path), (open = null))}>
-          Use as their picture
+        <button onclick={() => (saveField(path, field, open!.path), (open = null))}>
+          {useLabel}
         </button>
       {/if}
       <button class="ghost" title="Close (Esc)" onclick={() => (open = null)}>

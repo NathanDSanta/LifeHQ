@@ -8,22 +8,38 @@
   import { isContact, readContact } from "./contact";
   import ContactCard from "./ContactCard.svelte";
   import ContactGallery from "./ContactGallery.svelte";
+  import PlaceCard from "./PlaceCard.svelte";
+  import { isPlace, pictureFolder, readPlace } from "../places/places";
 
   let { path, focused }: { path: string; focused: boolean } = $props();
 
   const content = $derived(noteIndex.notes.find((n) => n.path === path)?.content ?? "");
   const contact = $derived(isContact(content));
   const photo = $derived(contact ? readContact(path, content).photo : null);
-  const showBanner = $derived(!contact && wantsBanner(app.settings.banners, path, content));
+  const place = $derived(!contact && isPlace(content));
+  const picture = $derived(place ? readPlace(path, content).picture : null);
+  const showBanner = $derived(
+    !contact && !place && wantsBanner(app.settings.banners, path, content),
+  );
 </script>
 
 <div class="note-pane">
   <div class="scroll">
     <div class="page">
       {#if contact}<ContactCard {path} {content} />
+      {:else if place}<PlaceCard {path} {content} />
       {:else if showBanner}<Banner {path} {content} />{/if}
       {#key path}<Editor {path} {focused} />{/key}
       {#if contact}<ContactGallery {path} current={photo} />{/if}
+      {#if place}
+        <ContactGallery
+          {path}
+          current={picture}
+          folder={pictureFolder(path)}
+          field="picture"
+          useLabel="Use as the picture"
+        />
+      {/if}
     </div>
   </div>
   <Backlinks {path} />

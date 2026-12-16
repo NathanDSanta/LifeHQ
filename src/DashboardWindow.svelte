@@ -246,7 +246,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.6rem 0.45rem 0.9rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     background: color-mix(in srgb, var(--panel) 88%, transparent);
     backdrop-filter: blur(8px);

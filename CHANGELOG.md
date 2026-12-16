@@ -6,6 +6,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Places**: place notes (`:Place Name`) with a card for their kind, address, location (coordinates or a pasted Google Maps / OpenStreetMap link), how you get there from home, and a picture with a gallery. Any note can have a location, and `[name](geo:lat,lng)` links pin spots inside notes.
+- **Map** (top bar, Space a w, `:Map`): every place on an OpenFreeMap map that follows the theme. A pin opens a Google-Maps-style preview with the picture, distance from home, address, the note's first lines, nearby places, Open note and Directions. Search filters your places as you type and finds addresses on Enter (OpenStreetMap's Nominatim, within its usage policy); right-click adds a place.
+
+### Fixed
+
+- The dashboard pop-out's controls had no border colour.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

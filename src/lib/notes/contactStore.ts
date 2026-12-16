@@ -16,19 +16,27 @@ export async function saveField(path: string, key: string, value: string) {
   await noteIndex.reload();
 }
 
-/** Keeps a new picture in the contact's folder and makes it their photo. */
-export async function addPhoto(path: string, file: File) {
+/**
+ * Keeps a new picture in the note's picture folder and makes it the note's picture
+ * (a contact's photo, a place's picture).
+ */
+export async function addPhoto(
+  path: string,
+  file: File,
+  folder = photoFolder(path),
+  field = "photo",
+) {
   const store = app.fileStore;
   if (!store) return;
-  const target = joinPath(photoFolder(path), photoName(new Date(), file.name));
+  const target = joinPath(folder, photoName(new Date(), file.name));
   await store.writeBytes(target, new Uint8Array(await file.arrayBuffer()));
-  await saveField(path, "photo", target);
+  await saveField(path, field, target);
 }
 
-/** Every picture ever added for this contact, newest first. */
-export async function listPhotos(path: string): Promise<string[]> {
+/** Every picture ever added to this note's folder, newest first. */
+export async function listPhotos(path: string, folder = photoFolder(path)): Promise<string[]> {
   const store = app.fileStore;
   if (!store) return [];
-  const entries = await store.list(photoFolder(path)).catch(() => []);
+  const entries = await store.list(folder).catch(() => []);
   return galleryOrder(entries.filter((e) => !e.isDir).map((e) => e.path));
 }

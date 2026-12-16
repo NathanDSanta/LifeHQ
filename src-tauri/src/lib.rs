@@ -6,6 +6,7 @@ mod games;
 mod graphics;
 mod hub_child;
 mod hub_process;
+mod places;
 mod popouts;
 mod settings;
 mod sync;
@@ -87,6 +88,8 @@ pub fn run() {
             commands::vault_write_bytes,
             commands::music_scan,
             windows::hub_open,
+            places::geocode_search,
+            places::geocode_reverse,
             popouts::dashboard_window_open,
             popouts::dashboard_window_close,
             popouts::dashboard_window_fullscreen,
