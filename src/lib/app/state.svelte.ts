@@ -10,7 +10,16 @@ import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from ".
 
 /** Places the hub (and links) can send you to. Each one opens as a tab in the workspace. */
 export type ViewId =
-  "dashboard" | "diary" | "notes" | "tasks" | "music" | "settings" | "graph" | "map";
+  | "dashboard"
+  | "diary"
+  | "notes"
+  | "tasks"
+  | "music"
+  | "settings"
+  | "graph"
+  | "map"
+  | "planner"
+  | "hobbies";
 
 /** App-wide state shared by the normal mode and the hub. */
 class AppState {

@@ -11,6 +11,7 @@
 - [Keys and commands](Keys-and-commands)
 - [Dashboard](Dashboard)
 - [Places and map](Places-and-map)
+- [Planner](Planner)
 - [3D hub](3D-Hub)
 - [Music](Music)
 - [Desktop companion](Desktop-companion)

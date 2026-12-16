@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Places**: place notes (`:Place Name`) with a card for their kind, address, location (coordinates or a pasted Google Maps / OpenStreetMap link), how you get there from home, and a picture with a gallery. Any note can have a location, and `[name](geo:lat,lng)` links pin spots inside notes.
+- **Planner** (Timetable page: top bar, Space a p, `:Timetable`): plans this week and the next around your timetable. Tasks with a due date (📅) or a day (⏳) get time before they're due (⏱ for how long, Obsidian Tasks' priority signs, `#skippable`); hobbies get their weekly time; projects (`type: project`) with `weekly:` get theirs. Getting ready and trips are added around events by kind (Uni: bus; Church: car) or by the place note they're at. What must happen goes first by priority and is squeezed in if needed; skippable things fill the rest and are listed when they don't fit. Planning again keeps the week steady.
+- **Hobbies** page (Space a y, `:Hobbies`): your hobbies as cards, kept in one `Hobbies.md` note (a heading each), with weekly time, block length, priority, skippable, part of the day, days, place and project, and this week's progress.
+- **Google Calendar**: with your own Google sign-in client, the planner reads the calendars you pick and keeps a **LifeHQ** calendar in step with the plan (it can only manage calendars it created). Settings → Planner also sets your day, breaks, task length and the trip kinds.
 - **Map** (top bar, Space a w, `:Map`): every place on an OpenFreeMap map that follows the theme. A pin opens a Google-Maps-style preview with the picture, distance from home, address, the note's first lines, nearby places, Open note and Directions. Search filters your places as you type and finds addresses on Enter (OpenStreetMap's Nominatim, within its usage policy); right-click adds a place.
 
 ### Fixed

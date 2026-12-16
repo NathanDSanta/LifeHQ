@@ -1,4 +1,5 @@
 import { newPlace } from "../places/places";
+import { planner } from "../planner/plannerStore.svelte";
 import { Vim, getCM } from "@replit/codemirror-vim";
 import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
@@ -263,6 +264,17 @@ export const COMMANDS: ExCommand[] = [
   { name: "Contact", desc: "New contact or open one: :Contact Name", run: contact },
   { name: "Place", desc: "New place or open one: :Place Name", run: place },
   { name: "Map", desc: "Open the map of your places", run: () => app.go("map") },
+  {
+    name: "Timetable",
+    desc: "Your week, planned around your timetable",
+    run: () => app.go("planner"),
+  },
+  {
+    name: "Hobbies",
+    desc: "Your hobbies and the time each one gets",
+    run: () => app.go("hobbies"),
+  },
+  { name: "Plan", desc: "Plan the week again now", run: () => void planner.run() },
   { name: "Graph", desc: "Open the graph of your notes", run: () => app.go("graph") },
   { name: "Rename", desc: "Rename this note (links follow)", run: renameNote },
   { name: "Move", desc: "Move this note: :Move Folder", complete: "folder", run: moveNote },

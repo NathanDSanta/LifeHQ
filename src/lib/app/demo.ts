@@ -1,13 +1,17 @@
-import { dailyPath, dailyTemplate } from "../vault/daily";
+import { dailyPath, dailyTemplate, isoDate } from "../vault/daily";
 
 /** Notes written into a brand new vault, so the first launch is not empty. */
 export function welcomeNotes(today: Date): Record<string, string> {
+  const inDays = (n: number) =>
+    isoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
   return {
+    "Hobbies.md": HOBBIES,
+    "Uni/Cybersecurity.md": `# Cybersecurity\n\n- [ ] Research project proposal 📅 ${inDays(4)} ⏫ ⏱ 3h\n- [ ] Read the TLS chapter 📅 ${inDays(2)} ⏱ 1h\n`,
     "Welcome.md": WELCOME,
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
     "Projects/LifeHQ.md":
-      "---\ntype: project\n---\n# LifeHQ\n\n- [ ] Decorate my room\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
+      "---\ntype: project\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\n- [ ] Decorate my room\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
     "Places/Home.md": place(
       "home",
       "Plaça de la Independència, Girona",
@@ -45,7 +49,7 @@ export function welcomeNotes(today: Date): Record<string, string> {
     ),
     [dailyPath(today)]:
       dailyTemplate(today) +
-      "## 09:14\nCoffee with [[Ana Ruiz|Ana]] at [Café Le Bistrot](geo:41.98606,2.82491). She suggested a trip to Lisbon.\n\n- [ ] Book train tickets\n",
+      `## 09:14\nCoffee with [[Ana Ruiz|Ana]] at [Café Le Bistrot](geo:41.98606,2.82491). She suggested a trip to Lisbon.\n\n- [ ] Book train tickets 📅 ${inDays(3)} ⏱ 30m #skippable\n`,
   };
 }
 
@@ -54,6 +58,38 @@ function place(category: string, address: string, location: string, trip: string
   const fields = [`category: ${category}`, `address: ${address}`, `location: ${location}`];
   return `---\ntype: place\n${fields.join("\n")}\npicture:\ntrip: ${trip}\n---\n${text}\n`;
 }
+
+const HOBBIES = `---
+type: hobbies
+---
+# Hobbies
+
+One heading per hobby. The planner finds time for each one every week.
+
+## Guitar
+Fingerstyle: the songs from the book, then my own.
+
+- weekly: 3h
+- session: 45m-1h30
+- priority: high
+- skippable: no
+- when: evenings
+
+## Climbing
+Bouldering with Ana.
+
+- weekly: 2h
+- session: 1h-2h
+- days: weekends
+- place: [[Montilivi sports centre]]
+- skippable: yes
+
+## Drawing
+- weekly: 1h30
+- session: 30m-45m
+- priority: low
+- skippable: yes
+`;
 
 const WELCOME = `# Welcome to LifeHQ
 

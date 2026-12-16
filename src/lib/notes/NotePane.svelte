@@ -17,6 +17,7 @@
   const contact = $derived(isContact(content));
   const photo = $derived(contact ? readContact(path, content).photo : null);
   const place = $derived(!contact && isPlace(content));
+  const hobbies = $derived(/^---\n(?:.*\n)*?type:\s*hobbies\s*\n/m.test(content));
   const picture = $derived(place ? readPlace(path, content).picture : null);
   const showBanner = $derived(
     !contact && !place && wantsBanner(app.settings.banners, path, content),
@@ -29,6 +30,13 @@
       {#if contact}<ContactCard {path} {content} />
       {:else if place}<PlaceCard {path} {content} />
       {:else if showBanner}<Banner {path} {content} />{/if}
+      {#if hobbies}
+        <p class="hint">
+          These hobbies also show as cards on the <button onclick={() => app.go("hobbies")}>
+            Hobbies
+          </button> page, and the planner gives each one its weekly time.
+        </p>
+      {/if}
       {#key path}<Editor {path} {focused} />{/key}
       {#if contact}<ContactGallery {path} current={photo} />{/if}
       {#if place}
@@ -46,6 +54,20 @@
 </div>
 
 <style>
+  .hint {
+    margin: 0.75rem 0 0;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .hint button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+  }
   .note-pane {
     display: flex;
     flex-direction: column;

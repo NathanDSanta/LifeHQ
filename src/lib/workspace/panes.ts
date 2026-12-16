@@ -4,10 +4,20 @@
  * a horizontal split adds a row below, inside the current column.
  */
 
-export type TabKind = "note" | "dashboard" | "tasks" | "music" | "graph" | "map";
+export type TabKind =
+  "note" | "dashboard" | "tasks" | "music" | "graph" | "map" | "planner" | "hobbies";
 
 /** Every kind of tab; saved tabs of any other kind (like the old Settings tab) are dropped. */
-const TAB_KINDS: readonly string[] = ["note", "dashboard", "tasks", "music", "graph", "map"];
+const TAB_KINDS: readonly string[] = [
+  "note",
+  "dashboard",
+  "tasks",
+  "music",
+  "graph",
+  "map",
+  "planner",
+  "hobbies",
+];
 
 export interface Tab {
   kind: TabKind;

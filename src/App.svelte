@@ -20,6 +20,7 @@
   import { listenForNavigation } from "./lib/dashboard/remote";
   import { sync } from "./lib/sync/sync.svelte";
   import { onOtherWindowWrote } from "./lib/app/windowWrites";
+  import { planner } from "./lib/planner/plannerStore.svelte";
 
   let ready = $state(false);
 
@@ -32,6 +33,7 @@
     void listenForNavigation();
     void sync.watch();
     void onOtherWindowWrote(() => app.changed());
+    void planner.start();
     ready = true;
   });
 
@@ -41,6 +43,13 @@
 
   $effect(() => {
     if (ready) document.title = `${app.vaultName} · LifeHQ`;
+  });
+
+  // Notes or planner settings changed: plan the week again (a few seconds later, once).
+  $effect(() => {
+    void noteIndex.notes;
+    void JSON.stringify(app.settings.planner);
+    planner.soon();
   });
 
   // Anything that writes to the vault bumps the revision; keep search, links and widgets in step.

@@ -97,6 +97,8 @@ pub fn not_synced(rel: &str) -> bool {
     hidden_folder
         || crate::backup::skipped(rel)
         || rel == ".lifehq/workspace.json"
+        // Each computer keeps its own plan (see the planner): merging two plans makes no sense.
+        || rel == ".lifehq/plan.json"
         || rel.starts_with(".obsidian/workspace")
         || rel
             .split('/')
@@ -276,6 +278,7 @@ mod tests {
     #[test]
     fn knows_what_is_never_synced() {
         assert!(not_synced(".trash/a.md"));
+        assert!(not_synced(".lifehq/plan.json"));
         assert!(not_synced(".git/config"));
         assert!(not_synced(".lifehq/sync/state.json"));
         assert!(not_synced(".lifehq/workspace.json"));

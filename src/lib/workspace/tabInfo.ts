@@ -11,6 +11,8 @@ export const PAGE_INFO: Record<PageKind, { title: string; icon: string }> = {
   music: { title: "Music", icon: "music" },
   graph: { title: "Graph", icon: "graph" },
   map: { title: "Map", icon: "map" },
+  planner: { title: "Timetable", icon: "calendar" },
+  hobbies: { title: "Hobbies", icon: "sparkle" },
 };
 
 export function tabLabel(tab: Tab): string {
