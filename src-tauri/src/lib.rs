@@ -3,6 +3,7 @@
 mod commands;
 mod device;
 mod games;
+mod google;
 mod graphics;
 mod hub_child;
 mod hub_process;
@@ -41,6 +42,7 @@ pub fn run() {
             app.manage(hub_process::HubProcess::default());
             hub_process::relay_events(app.handle());
             app.manage(sync::Hub::default());
+            app.manage(google::GoogleState::default());
             app.manage(popouts::Popouts::load(app.handle()));
             popouts::restore(app.handle());
             sync::restart(app.handle());
@@ -88,6 +90,14 @@ pub fn run() {
             commands::vault_write_bytes,
             commands::music_scan,
             windows::hub_open,
+            google::google_status,
+            google::google_set_client,
+            google::google_connect,
+            google::google_disconnect,
+            google::google_set_write,
+            google::google_calendars,
+            google::google_events,
+            google::google_push,
             places::geocode_search,
             places::geocode_reverse,
             popouts::dashboard_window_open,
