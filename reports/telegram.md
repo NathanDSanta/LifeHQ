@@ -1,17 +1,22 @@
-LifeHQ round report: places, map and planner (Claude)
+LifeHQ round report: GitHub (Claude)
 
-Done (2 pull requests, all checks green):
+Done (1 pull request, all checks green):
 
-- #41 Places and map: place notes (:Place Name) with a picture, address, location (or a pasted Google Maps link) and how you get there. A map of all of them with a Google-Maps-style preview (picture, distance from home, nearby, Open note, Directions), address search on Enter, and right-click to add a place
-- #42 Planner: the Timetable page plans this week and next around your Google Calendar timetable. It adds getting ready and the bus or car around uni and church, fits tasks before their due date, gives hobbies (Hobbies page and Hobbies.md) and projects their weekly time by priority, and skips or squeezes in as needed. It keeps a LifeHQ calendar in Google Calendar up to date
+- #43 GitHub: LifeHQ signs in as your own GitHub App, with no token or secret, and can only read the repositories you choose.
+  - Each repository gets a note with its details, pull requests and latest commits.
+  - A project can follow a repository, and its tasks get ids (LIF-3). They move by themselves: a commit puts a task in progress, an open pull request puts it in verification, a merge marks it done.
+  - One pull request can close several tasks.
+  - Each state's triggers can be changed in Settings, GitHub.
+  - New project board with a column for each state.
+  - Pull request screenshots, private ones too, are saved to the repository's gallery.
 
-Google Maps: not added. The PDF compares the gains and costs; real bus times are the one thing worth adding it for.
-
-Waiting for you: merge #41, then #42. Make your own Google client (wiki page Planner, about 10 minutes) and press Connect; I couldn't test against real Google from here.
+Waiting for you:
+- Merge #41, then #42, then #43 (each builds on the one before).
+- Make the GitHub App (wiki page GitHub, about 5 minutes) and sign in. I could only test against a stand-in GitHub, not your real account.
 
 PRs: https://github.com/NathanDSanta/LifeHQ/pulls
 Website: https://nathandsanta.github.io/LifeHQ/
 Releases: https://github.com/NathanDSanta/LifeHQ/releases
 Guides: https://github.com/NathanDSanta/LifeHQ/wiki
 
-Screenshots above, the 5-page PDF below.
+Screenshots are above. The 4-page PDF is below.
