@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 
 - **LifeHQ server** (`server/`): a small self-hosted service for encrypted backups, finding your devices and relaying sync traffic between them. It never sees your notes. Runs with Docker compose (a 4 MB image, non-root, with a health check) or as a single Linux binary. Every release now ships the binary and a compose file that builds the image from that release's source.
@@ -106,5 +108,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0
