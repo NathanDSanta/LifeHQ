@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The hub's buttons are icons that show their name when you rest the mouse on them, and the controls hide behind a small **?** button at the bottom left.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed

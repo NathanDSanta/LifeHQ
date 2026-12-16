@@ -1,6 +1,17 @@
 # The 3D hub
 
-The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **3D hub** in the top bar and the room opens **in its own window**, so you can keep it next to your notes or on another screen. **Open LifeHQ** (top right) brings the main window forward. In the browser preview the hub opens inside the page instead, with **Normal mode** to go back.
+The hub is the same app as a little game: an isometric room where each piece of furniture opens a feature. Click **3D hub** in the top bar and the room opens **in its own window**, so you can keep it next to your notes or on another screen. In the browser preview the hub opens inside the page instead.
+
+The buttons are icons; rest the mouse on one to see its name.
+
+| Where       | Button                      | What it does                                                                          |
+| ----------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| Top left    | Footprints (or a gamepad)   | **Let it roam**, or **Take control** back while it roams                              |
+| Top right   | Screen                      | **Graphics** (it shows a pause sign while a game runs, and a crossed screen when off) |
+| Top right   | Sofa                        | **Room and furniture**                                                                |
+| Top right   | T-shirt                     | **Character and pets**                                                                |
+| Top right   | Tiles, in the accent colour | **Open LifeHQ**, or **Normal mode** in the browser preview                            |
+| Bottom left | **?**                       | Shows the controls; press it again to hide them                                       |
 
 Both windows share the same vault, settings and music: what you write in the hub shows up in the app, and the speaker shows the song playing in the app.
 
@@ -8,7 +19,7 @@ The hub and the [desktop companion](Desktop-companion) run in a process of their
 
 ## Graphics and games
 
-The graphics button at the top right shows the mode and how many frames a second the hub draws. Click it to choose how much the hub may use your graphics card. The choice is saved **on this computer only**, since each computer has its own card. The tray menu's **Hub graphics** switches the mode too, handy just before you start a game.
+The graphics button (the screen at the top right) names the mode and how many frames a second the hub draws when you rest the mouse on it. Click it to choose how much the hub may use your graphics card. The choice is saved **on this computer only**, since each computer has its own card. The tray menu's **Hub graphics** switches the mode too, handy just before you start a game.
 
 | Mode              | What it does                                                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,7 +53,7 @@ LifeHQ spots games through [GameMode](https://github.com/FeralInteractive/gamemo
 The pill at the top left shows the mode:
 
 - **You're in control**: your keyboard, mouse or controller moves the character.
-- **Roaming on its own**: the character wanders and visits furniture by itself. Click **Let it roam** to start it, or just press a key or click to take control back.
+- **Roaming on its own**: the character wanders and visits furniture by itself. Click the footprints button (**Let it roam**) to start it, or just press a key or click to take control back.
 - **Sitting**: the character sits on a seat and stays there.
 
 When the LifeHQ window loses focus, the character starts roaming **unless it is sitting**, so you can leave it on the sofa while you work.
@@ -75,13 +86,13 @@ Open the **Picture board** and click **Import pictures** to add images (PNG, JPE
 
 ## The sofa
 
-Sitting on a seat shows a bar at the bottom with poses:
+Sitting on a seat shows a bar of pose buttons at the bottom:
 
-- **Sit**
-- **Lie down** (on seats long enough, like the sofa)
-- **Read a book**: your character opens a book on their lap
-- **Play with your pet**: your pets come over and play in front of you
-- **Stand up**
+- **Sit** (armchair)
+- **Lie down** (bed; on seats long enough, like the sofa)
+- **Read a book** (book): your character opens a book on their lap
+- **Play with your pet** (paw): your pets come over and play in front of you
+- **Stand up** (standing figure)
 
 ## The window, time of day and weather
 
@@ -91,7 +102,7 @@ To follow your real weather too, open the **Calendar** and in **Clock & weather*
 
 ## Rooms and furniture
 
-Click **Room** (top right) to decorate.
+Click the sofa button (**Room and furniture**, top right) to decorate.
 
 - **Rooms**: Bedroom (in a garden), Cabin (in a snowy forest), Witch tower (the round top of a tower, above the clouds) and Space pod (drifting past a ringed planet). Each one is small and cozy, with a bit of the outside around it.
 - **Places**: every room keeps a place for a bed, sofa, desk, window, board, shelf, music, lamp, side table, plant and rug. Under each place, pick one of 4 to 7 pieces. Your picks are saved per room.
@@ -100,7 +111,7 @@ What a piece does depends on its place: the desk opens the computer, the shelf y
 
 ## Your character and pets
 
-Click **Character** (top right) to open the character creator. Your character stands on a podium in the middle: drag to turn around it, scroll to zoom, and try the **Idle**, **Walk**, **Wave**, **Dance** and **Stretch** poses. The camera moves to whatever you are editing, and every option is shown as a little picture of your character wearing it. Nothing is saved until you press **Done**; **Cancel** throws the changes away, and **Undo** steps back.
+Click the T-shirt button (**Character and pets**, top right) to open the character creator. Your character stands on a podium in the middle: drag to turn around it, scroll to zoom, and try the **Idle**, **Walk**, **Wave**, **Dance** and **Stretch** poses. The camera moves to whatever you are editing, and every option is shown as a little picture of your character wearing it. Nothing is saved until you press **Done**; **Cancel** throws the changes away, and **Undo** steps back.
 
 - **Presets**: eight ready-made looks to start from.
 - **Body**: female or male, sliders for height, build and head size, proportion sliders for legs, arms, shoulders, waist, hips and neck, a bust slider on the female body, and skin tone (plus a few fantasy tones).
