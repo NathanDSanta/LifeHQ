@@ -56,6 +56,11 @@ import {
   Route,
   ImagePlus,
   SkipForward,
+  GitBranch,
+  GitPullRequest,
+  GitCommitHorizontal,
+  Kanban,
+  Tag,
   type IconNode,
 } from "lucide";
 
@@ -120,5 +125,10 @@ export const UI_ICONS: Record<string, IconNode> = {
   route: Route,
   "image-plus": ImagePlus,
   "skip-forward": SkipForward,
+  "git-branch": GitBranch,
+  "git-pull-request": GitPullRequest,
+  "git-commit-horizontal": GitCommitHorizontal,
+  kanban: Kanban,
+  tag: Tag,
   x: X,
 };

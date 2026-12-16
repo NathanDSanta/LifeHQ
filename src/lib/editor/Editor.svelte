@@ -309,6 +309,27 @@
     vertical-align: -0.1em;
     cursor: pointer;
   }
+  /* Project states: in progress is half filled, verification has a dot, cancelled a line. */
+  .editor :global(.cm-lp-state) {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+    border: 1.5px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .editor :global(.cm-lp-state[data-mark="/"]) {
+    background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  }
+  .editor :global(.cm-lp-state[data-mark="v"]) {
+    background: radial-gradient(circle, var(--accent) 32%, transparent 36%);
+  }
+  .editor :global(.cm-lp-state[data-mark="-"]) {
+    border-color: var(--muted);
+    background: linear-gradient(var(--muted), var(--muted)) center / 70% 1.5px no-repeat;
+  }
   .editor :global(.cm-lp-hr) {
     display: inline-block;
     width: 100%;

@@ -9,6 +9,11 @@
   import ContactCard from "./ContactCard.svelte";
   import ContactGallery from "./ContactGallery.svelte";
   import PlaceCard from "./PlaceCard.svelte";
+  import ProjectCard from "./ProjectCard.svelte";
+  import RepoCard from "./RepoCard.svelte";
+  import { github } from "../github/githubStore.svelte";
+  import { pictureFolder as repoPictures } from "../projects/repoNotes";
+  import { parseNote } from "../vault/frontmatter";
   import { isPlace, pictureFolder, readPlace } from "../places/places";
 
   let { path, focused }: { path: string; focused: boolean } = $props();
@@ -17,10 +22,22 @@
   const contact = $derived(isContact(content));
   const photo = $derived(contact ? readContact(path, content).photo : null);
   const place = $derived(!contact && isPlace(content));
+  const noteFields = $derived(parseNote(content).fields);
+  const kind = $derived(
+    (noteFields.type ?? "")
+      .replace(/^["']|["']$/g, "")
+      .trim()
+      .toLowerCase(),
+  );
+  const repo = $derived(kind === "repo" && noteFields.repo ? noteFields.repo : null);
+  /** A project shows its repository's pull request pictures. */
+  const gallery = $derived(
+    repo ?? (kind === "project" && noteFields.repo ? noteFields.repo.trim() : null),
+  );
   const hobbies = $derived(/^---\n(?:.*\n)*?type:\s*hobbies\s*\n/m.test(content));
   const picture = $derived(place ? readPlace(path, content).picture : null);
   const showBanner = $derived(
-    !contact && !place && wantsBanner(app.settings.banners, path, content),
+    !contact && !place && !repo && wantsBanner(app.settings.banners, path, content),
   );
 </script>
 
@@ -29,7 +46,9 @@
     <div class="page">
       {#if contact}<ContactCard {path} {content} />
       {:else if place}<PlaceCard {path} {content} />
+      {:else if repo}<RepoCard {path} {content} />
       {:else if showBanner}<Banner {path} {content} />{/if}
+      {#if kind === "project"}<ProjectCard {path} {content} />{/if}
       {#if hobbies}
         <p class="hint">
           These hobbies also show as cards on the <button onclick={() => app.go("hobbies")}>
@@ -39,6 +58,19 @@
       {/if}
       {#key path}<Editor {path} {focused} />{/key}
       {#if contact}<ContactGallery {path} current={photo} />{/if}
+      {#if gallery}
+        <ContactGallery
+          {path}
+          current={noteFields.banner?.replace(/^["']|["']$/g, "") ?? null}
+          folder={repoPictures(gallery)}
+          field="banner"
+          useLabel={repo ? "" : "Use as the banner"}
+          empty="Screenshots in pull requests are saved here, and you can add your own."
+          canAdd
+          wide
+          reload={github.cache.synced ? Date.parse(github.cache.synced) : 0}
+        />
+      {/if}
       {#if place}
         <ContactGallery
           {path}

@@ -14,6 +14,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Google Calendar**: with your own Google sign-in client, the planner reads the calendars you pick and keeps a **LifeHQ** calendar in step with the plan (it can only manage calendars it created). Settings → Planner also sets your day, breaks, task length and the trip kinds.
 - **Map** (top bar, Space a w, `:Map`): every place on an OpenFreeMap map that follows the theme. A pin opens a Google-Maps-style preview with the picture, distance from home, address, the note's first lines, nearby places, Open note and Directions. Search filters your places as you type and finds addresses on Enter (OpenStreetMap's Nominatim, within its usage policy); right-click adds a place.
 
+- **GitHub** (Settings → GitHub): sign in with your own GitHub App (device sign-in, no token or secret), installed only on the repositories you choose. Each repository gets a note with its main details, kept up to date, plus its open pull requests and latest commits.
+- **Projects follow a repository**: a project's `key:` gives its tasks ids (`LIF-3`) and `repo:` picks the repository. Tasks named in commits, branches or pull requests move on their own, and one pull request can name several tasks. Each task state is tied to what happens on GitHub (by default: a commit or draft → In progress, open → Verification, merged → Done), forward only and once per event; Settings → GitHub edits the states and their triggers.
+- **Task states**: a task's box can hold any character (`[/]` in progress, `[v]` verification, `[-]` cancelled), drawn in notes and shown on the tasks page. The planner skips tasks waiting on a review.
+- **Project board** (Space a b, `:Board`): a project's tasks in a column per state, with their pull requests and commits; drag to move, add tasks with the next id.
+- **Repository gallery**: screenshots in pull requests (private ones too) are saved in `Attachments/GitHub/<repository>/` and shown on the repository's and the project's notes; add your own, or make one a project's banner.
+
 ### Fixed
 
 - The dashboard pop-out's controls had no border colour.

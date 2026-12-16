@@ -130,7 +130,8 @@ function taskItems(
   const lines = note.content.split("\n");
   return findTasks(note).flatMap((task) => {
     const meta = taskMeta(lines[task.line]);
-    if (task.done || (!task.due && !meta.on)) return [];
+    // Tasks waiting on a review (or in any state past "in progress") don't need time.
+    if (task.done || !" /".includes(task.mark) || (!task.due && !meta.on)) return [];
     const title = taskTitle(task.text);
     const minutes = meta.minutes ?? taskMinutes;
     const linked = [...task.text.matchAll(LINK)]

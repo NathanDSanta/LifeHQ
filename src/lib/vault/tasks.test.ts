@@ -5,8 +5,8 @@ describe("tasks", () => {
 
   it("finds open and done checkboxes with their line", () => {
     expect(findTasks({ path: "a.md", content })).toEqual([
-      { path: "a.md", line: 1, text: "Milk", done: false },
-      { path: "a.md", line: 2, text: "Bread", done: true },
+      { path: "a.md", line: 1, text: "Milk", done: false, mark: " " },
+      { path: "a.md", line: 2, text: "Bread", done: true, mark: "x" },
     ]);
   });
 

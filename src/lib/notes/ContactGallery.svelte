@@ -1,7 +1,8 @@
 <script lang="ts">
   import Icon from "../ui/Icon.svelte";
   import { photoDate } from "./contact";
-  import { listPhotos, saveField } from "./contactStore";
+  import { photoFolder } from "./contact";
+  import { addPicture, listPhotos, saveField } from "./contactStore";
   import { imageUrl } from "./vaultImages";
 
   /** Every picture of this person (or place), newest first. Click one to see it big. */
@@ -11,19 +12,48 @@
     folder = undefined,
     field = "photo",
     useLabel = "Use as their picture",
+    empty = "Pictures you upload to the card above are kept here.",
+    canAdd = false,
+    reload = 0,
+    wide = false,
   }: {
     path: string;
     current: string | null;
     folder?: string;
     field?: string;
     useLabel?: string;
+    /** What it says while there are no pictures. */
+    empty?: string;
+    /** Show an "Add" button (cards that upload pictures themselves leave it off). */
+    canAdd?: boolean;
+    /** Change it to read the folder again (pictures saved by something else). */
+    reload?: number;
+    /** Wide tiles, for screenshots. */
+    wide?: boolean;
   } = $props();
+
+  let input = $state<HTMLInputElement>();
+
+  async function add(event: Event) {
+    const picker = event.currentTarget as HTMLInputElement;
+    const files = [...(picker.files ?? [])];
+    picker.value = "";
+    for (const file of files) await addPicture(folder ?? photoFolder(path), file);
+    await load(path, folder);
+  }
+
+  /** "#41 · 2026-12-16" for pull request screenshots, the day for the rest. */
+  function label(picture: string): string {
+    const pr = /PR (\d+)-\d+\.[a-z0-9]+$/i.exec(picture)?.[1];
+    return pr ? `#${pr} · ${photoDate(picture)}` : photoDate(picture);
+  }
 
   let photos = $state<{ path: string; url: string }[]>([]);
   let open = $state<{ path: string; url: string } | null>(null);
 
   $effect(() => {
     void current; // a new photo means a new picture in the folder
+    void reload;
     void load(path, folder);
   });
 
@@ -44,18 +74,24 @@
 <svelte:window onkeydowncapture={close} />
 
 <section class="gallery">
-  <h2><Icon name="image" size={15} /> Gallery <span class="count">{photos.length}</span></h2>
+  <h2>
+    <Icon name="image" size={15} /> Gallery <span class="count">{photos.length}</span>
+    {#if canAdd}
+      <button class="ghost add" onclick={() => input?.click()}>Add pictures</button>
+      <input bind:this={input} type="file" accept="image/*" multiple hidden onchange={add} />
+    {/if}
+  </h2>
   {#if photos.length}
-    <div class="grid">
+    <div class="grid" class:wide>
       {#each photos as photo (photo.path)}
         <button class="thumb" class:current={photo.path === current} onclick={() => (open = photo)}>
           <img src={photo.url} alt="" loading="lazy" />
-          <span>{photoDate(photo.path)}</span>
+          <span>{label(photo.path)}</span>
         </button>
       {/each}
     </div>
   {:else}
-    <p class="muted">Pictures you upload to the card above are kept here.</p>
+    <p class="muted">{empty}</p>
   {/if}
 </section>
 
@@ -65,8 +101,8 @@
     <img src={open.url} alt="" />
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="bar" onclick={(e) => e.stopPropagation()}>
-      <span>{photoDate(open.path)}</span>
-      {#if open.path !== current}
+      <span>{label(open.path)}</span>
+      {#if useLabel && open.path !== current}
         <button onclick={() => (saveField(path, field, open!.path), (open = null))}>
           {useLabel}
         </button>
@@ -81,6 +117,14 @@
 <style>
   .gallery {
     margin: 2rem 0 1.5rem;
+  }
+  .add {
+    margin-left: auto;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
   }
   h2 {
     display: flex;
@@ -112,10 +156,18 @@
     aspect-ratio: 4 / 5;
     background: var(--panel-2);
   }
+  .wide {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+  .wide .thumb {
+    aspect-ratio: 16 / 10;
+  }
   .thumb.current {
     box-shadow: 0 0 0 2px var(--accent);
   }
   .thumb img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;

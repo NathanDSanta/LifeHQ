@@ -12,6 +12,7 @@ import { diaryDay } from "../vault/tasks";
 import { addDays } from "../dashboard/calendar";
 import { music } from "../music/player.svelte";
 import { openHubWindow } from "../hub/window/host.svelte";
+import { board } from "../projects/openBoard";
 import { workspace } from "../workspace/workspace.svelte";
 import { graphState } from "../graph/graphStore.svelte";
 
@@ -127,6 +128,11 @@ export const ACTIONS: Action[] = [
   { id: "view.map", desc: "Map of your places", run: () => app.go("map") },
   { id: "view.planner", desc: "Timetable", run: () => app.go("planner") },
   { id: "view.hobbies", desc: "Hobbies", run: () => app.go("hobbies") },
+  {
+    id: "view.board",
+    desc: "Project board",
+    run: () => board(),
+  },
   { id: "graph.local", desc: "Graph around this note", run: () => openGraph(workspace.activePath) },
   { id: "profile.open", desc: "Profile", run: () => (ui.profileOpen = !ui.profileOpen) },
   { id: "flash.jump", desc: "Flash jump", run: startFlash("jump") },

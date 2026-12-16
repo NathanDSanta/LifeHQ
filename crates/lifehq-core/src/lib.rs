@@ -7,6 +7,7 @@ pub mod backup;
 pub mod crypto;
 mod error;
 pub mod geocode;
+pub mod github;
 pub mod google;
 pub mod hub;
 mod music;

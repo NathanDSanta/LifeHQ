@@ -11,7 +11,7 @@ export function welcomeNotes(today: Date): Record<string, string> {
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
     "Projects/LifeHQ.md":
-      "---\ntype: project\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\n- [ ] Decorate my room\n- [ ] Add a pet\n- [x] Install LifeHQ\n",
+      "---\ntype: project\nkey: LIF\nrepo: NathanDSanta/LifeHQ\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\nTasks get ids (LIF-4): name one in a commit, a branch or a pull request and it moves on the board.\n\n- [x] Install LifeHQ LIF-1\n- [ ] Pop-out dashboards LIF-2\n- [/] Decorate my room LIF-3\n- [ ] Places and a map LIF-4\n- [ ] Timetable LIF-5\n- [ ] Hobbies page LIF-6\n- [ ] Add a pet LIF-7\n- [ ] Sync status in the tray LIF-9\n",
     "Places/Home.md": place(
       "home",
       "Plaça de la Independència, Girona",

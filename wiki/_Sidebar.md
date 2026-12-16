@@ -12,6 +12,7 @@
 - [Dashboard](Dashboard)
 - [Places and map](Places-and-map)
 - [Planner](Planner)
+- [GitHub](GitHub)
 - [3D hub](3D-Hub)
 - [Music](Music)
 - [Desktop companion](Desktop-companion)

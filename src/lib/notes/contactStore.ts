@@ -26,11 +26,22 @@ export async function addPhoto(
   folder = photoFolder(path),
   field = "photo",
 ) {
+  const target = await addPicture(folder, file);
+  if (target) await saveField(path, field, target);
+}
+
+/** Saves a picture in a gallery's folder, named after today. */
+export async function addPicture(folder: string, file: File): Promise<string | undefined> {
   const store = app.fileStore;
   if (!store) return;
-  const target = joinPath(folder, photoName(new Date(), file.name));
+  const taken = new Set((await store.list(folder).catch(() => [])).map((e) => e.path));
+  const name = photoName(new Date(), file.name);
+  let target = joinPath(folder, name);
+  // Several pictures in the same second: "… 103000-2.png".
+  for (let n = 2; taken.has(target); n++)
+    target = joinPath(folder, name.replace(/(\.[^.]+)$/, `-${n}$1`));
   await store.writeBytes(target, new Uint8Array(await file.arrayBuffer()));
-  await saveField(path, field, target);
+  return target;
 }
 
 /** Every picture ever added to this note's folder, newest first. */

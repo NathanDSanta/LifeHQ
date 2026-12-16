@@ -51,6 +51,7 @@ Press `:` to open it. As you type, it suggests commands; **Tab** completes. Usef
 | `:Delete`, `:Delete!`          | Delete the note (`!` does not ask)         |
 | `:mkdir Folder`                | Make a folder                              |
 | `:Graph`                       | Open the graph of your notes               |
+| `:Board`, `:Board Name`        | A project's board ([GitHub](GitHub))       |
 | `:map <leader>x view.tasks`    | Make your own shortcut                     |
 
 Anything else (`:%s/old/new/g`, `:12`, `:sort`) goes to Vim in the open note.

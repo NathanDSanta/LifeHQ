@@ -1,5 +1,7 @@
 import { newPlace } from "../places/places";
 import { planner } from "../planner/plannerStore.svelte";
+import { github } from "../github/githubStore.svelte";
+import { board } from "../projects/openBoard";
 import { Vim, getCM } from "@replit/codemirror-vim";
 import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
@@ -275,6 +277,12 @@ export const COMMANDS: ExCommand[] = [
     run: () => app.go("hobbies"),
   },
   { name: "Plan", desc: "Plan the week again now", run: () => void planner.run() },
+  { name: "Board", desc: "A project's board: this note's, or :Board Name", run: board },
+  {
+    name: "GitHub",
+    desc: "GitHub settings (GitHub! reads GitHub now)",
+    run: (_, bang) => (bang ? void github.sync() : ui.openSettings("github")),
+  },
   { name: "Graph", desc: "Open the graph of your notes", run: () => app.go("graph") },
   { name: "Rename", desc: "Rename this note (links follow)", run: renameNote },
   { name: "Move", desc: "Move this note: :Move Folder", complete: "folder", run: moveNote },

@@ -29,6 +29,7 @@
     monitor: "M3 4h18v12H3zM8 20h8M12 16v4",
     sidebar: "M3 4h18v16H3zM9 4v16",
     map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15",
+    board: "M3 4h18v16H3zM9 4v16M15 4v16",
     tag: "M20 12l-8 8-9-9V3h8zM7.5 7.5h.01",
     person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
     flag: "M5 21V4M5 4h11l-2 4 2 4H5",

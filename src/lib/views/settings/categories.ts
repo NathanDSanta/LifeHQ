@@ -10,6 +10,7 @@ import BackupSettings from "./BackupSettings.svelte";
 import ServerSettings from "./ServerSettings.svelte";
 import SyncSettings from "./SyncSettings.svelte";
 import PlannerSettings from "./PlannerSettings.svelte";
+import GitHubSettings from "./GitHubSettings.svelte";
 
 export interface Category {
   id: string;
@@ -59,6 +60,13 @@ export function categories(): Category[] {
       icon: "calendar-clock",
       blurb: "Your day, Google Calendar, and the trips around events.",
       component: PlannerSettings,
+    },
+    {
+      id: "github",
+      label: "GitHub",
+      icon: "git-branch",
+      blurb: "Your GitHub App, repository notes, and how project tasks move.",
+      component: GitHubSettings,
     },
     {
       id: "sync",

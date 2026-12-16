@@ -46,6 +46,7 @@ export const DEFAULT_LEADER: KeyMap = {
   "<leader>aw": "view.map",
   "<leader>ap": "view.planner",
   "<leader>ay": "view.hobbies",
+  "<leader>ab": "view.board",
   "<leader>al": "graph.local",
   "<leader>au": "profile.open",
   "<leader>sf": "sidebar.files",

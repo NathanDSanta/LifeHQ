@@ -7,6 +7,7 @@ import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 import { isPalette, type FolderPalette } from "../sidebar/folderColors";
 import { DEFAULT_PLANNER, normalizePlanner, type PlannerSettings } from "../planner/settings";
+import { DEFAULT_GITHUB, normalizeGitHub, type GitHubSettings } from "../github/settings";
 
 export type CalendarView = "month" | "week" | "workweek" | "day";
 
@@ -56,6 +57,8 @@ export interface Settings {
   profile: Profile;
   /** How the planner fits tasks, hobbies and projects into your week. */
   planner: PlannerSettings;
+  /** GitHub: your app's client ID, repository notes, task states. */
+  github: GitHubSettings;
 }
 
 export const SETTINGS_PATH = ".lifehq/settings.json";
@@ -81,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   graph: { missing: false, orphans: true, depth: 2 },
   profile: { id: "", name: "", color: "#8b7bff" },
   planner: DEFAULT_PLANNER,
+  github: DEFAULT_GITHUB,
 };
 
 /** Reads saved settings, filling anything missing or broken with defaults. */
@@ -104,6 +108,7 @@ export function parseSettings(json: string | null): Settings {
     merged.place = normalizePlace(saved.place);
     merged.room = normalizeRoom(saved.room);
     merged.planner = normalizePlanner(saved.planner);
+    merged.github = normalizeGitHub(saved.github);
     if (!isPalette(merged.folderColors)) merged.folderColors = DEFAULT_SETTINGS.folderColors;
     if (typeof merged.vaultName !== "string") merged.vaultName = "";
     return withProfileId(merged);
