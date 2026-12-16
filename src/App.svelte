@@ -7,14 +7,14 @@
   import { keys } from "./lib/keys/keys.svelte";
   import TopBar from "./lib/ui/TopBar.svelte";
   import Sidebar from "./lib/sidebar/Sidebar.svelte";
-  import Workspace from "./lib/workspace/Workspace.svelte";
-  import Cmdline from "./lib/cmdline/Cmdline.svelte";
+  import Workspace from "./lib/workspace/WorkspaceView.svelte";
+  import Cmdline from "./lib/cmdline/CmdlineBar.svelte";
   import Notifications from "./lib/cmdline/Notifications.svelte";
   import WhichKey from "./lib/keys/WhichKey.svelte";
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
-  import Dialog from "./lib/ui/Dialog.svelte";
+  import Dialog from "./lib/ui/DialogHost.svelte";
   import SettingsModal from "./lib/views/SettingsModal.svelte";
   import { boards } from "./lib/dashboard/boardStore.svelte";
   import { listenForNavigation } from "./lib/dashboard/remote";
