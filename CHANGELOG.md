@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
 ### Fixed
 
 - The 3D hub and the desktop companion stayed black: their process was missing commands that the notes and settings code started using in 0.2.0.
@@ -115,6 +117,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0
