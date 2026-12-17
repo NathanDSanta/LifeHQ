@@ -147,6 +147,7 @@ impl HubProcess {
                     eprintln!("could not save hub graphics: {e}");
                 }
             }
+            Message::VaultChanged => crate::sync::poke(app),
             Message::Windows { hub, companion } => {
                 let mut inner = self.lock();
                 if inner.running.as_ref().is_some_and(|r| r.pid == pid) {

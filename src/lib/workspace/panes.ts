@@ -4,10 +4,21 @@
  * a horizontal split adds a row below, inside the current column.
  */
 
-export type TabKind = "note" | "dashboard" | "tasks" | "music" | "graph";
+export type TabKind =
+  "note" | "dashboard" | "tasks" | "music" | "graph" | "map" | "planner" | "hobbies" | "project";
 
 /** Every kind of tab; saved tabs of any other kind (like the old Settings tab) are dropped. */
-const TAB_KINDS: readonly string[] = ["note", "dashboard", "tasks", "music", "graph"];
+const TAB_KINDS: readonly string[] = [
+  "note",
+  "dashboard",
+  "tasks",
+  "music",
+  "graph",
+  "map",
+  "planner",
+  "hobbies",
+  "project",
+];
 
 export interface Tab {
   kind: TabKind;
@@ -44,7 +55,8 @@ export function sameTab(a: Tab, b: Tab): boolean {
 
 /** A saved tab that still makes sense: a known kind, and notes with a path. */
 function validTab(tab: Tab): boolean {
-  return TAB_KINDS.includes(tab?.kind) && (tab.kind !== "note" || !!tab.path);
+  const needsPath = tab?.kind === "note" || tab?.kind === "project";
+  return TAB_KINDS.includes(tab?.kind) && (!needsPath || !!tab.path);
 }
 
 export function focusedPane(layout: Layout): Pane {

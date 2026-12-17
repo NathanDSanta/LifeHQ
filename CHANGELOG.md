@@ -6,6 +6,33 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- **Places**: place notes (`:Place Name`) with a card for their kind, address, location (coordinates or a pasted Google Maps / OpenStreetMap link), how you get there from home, and a picture with a gallery. Any note can have a location, and `[name](geo:lat,lng)` links pin spots inside notes.
+- **Planner** (Timetable page: top bar, Space a p, `:Timetable`): plans this week and the next around your timetable. Tasks with a due date (📅) or a day (⏳) get time before they're due (⏱ for how long, Obsidian Tasks' priority signs, `#skippable`); hobbies get their weekly time; projects (`type: project`) with `weekly:` get theirs. Getting ready and trips are added around events by kind (Uni: bus; Church: car) or by the place note they're at. What must happen goes first by priority and is squeezed in if needed; skippable things fill the rest and are listed when they don't fit. Planning again keeps the week steady.
+- **Hobbies** page (Space a y, `:Hobbies`): your hobbies as cards, kept in one `Hobbies.md` note (a heading each), with weekly time, block length, priority, skippable, part of the day, days, place and project, and this week's progress.
+- **Google Calendar**: with your own Google sign-in client, the planner reads the calendars you pick and keeps a **LifeHQ** calendar in step with the plan (it can only manage calendars it created). Settings → Planner also sets your day, breaks, task length and the trip kinds.
+- **Map** (top bar, Space a w, `:Map`): every place on an OpenFreeMap map that follows the theme. A pin opens a Google-Maps-style preview with the picture, distance from home, address, the note's first lines, nearby places, Open note and Directions. Search filters your places as you type and finds addresses on Enter (OpenStreetMap's Nominatim, within its usage policy); right-click adds a place.
+
+- **GitHub** (Settings → GitHub): sign in with your own GitHub App (device sign-in, no token or secret), installed only on the repositories you choose. Each repository gets a note with its main details, kept up to date, plus its open pull requests and latest commits.
+- **Projects follow a repository**: a project's `key:` gives its tasks ids (`LIF-3`) and `repo:` picks the repository. Tasks named in commits, branches or pull requests move on their own, and one pull request can name several tasks. Each task state is tied to what happens on GitHub (by default: a commit or draft → In progress, open → Verification, merged → Done), forward only and once per event; Settings → GitHub edits the states and their triggers.
+- **Task states**: a task's box can hold any character (`[/]` in progress, `[v]` verification, `[-]` cancelled), drawn in notes and shown on the tasks page. The planner skips tasks waiting on a review.
+- **Project board** (Space a b, `:Board`): a project's tasks in a column per state, with their pull requests and commits; drag to move, add tasks with the next id.
+- **Repository gallery**: screenshots in pull requests (private ones too) are saved in `Attachments/GitHub/<repository>/` and shown on the repository's and the project's notes; add your own, or make one a project's banner.
+
+### Changed
+
+- The hub's buttons are icons that show their name when you rest the mouse on them, and the controls hide behind a small **?** button at the bottom left.
+
+### Fixed
+
+- The 3D hub and the desktop companion stayed black: their process was missing commands that the notes and settings code started using in 0.2.0.
+- Saving in the hub or the companion (a room, an outfit, a note) no longer stops their process, and sync picks up those changes straight away.
+- Notes written in the hub show at once in the main window and in pop-out dashboards.
+- The dashboard pop-out's controls had no border colour.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
@@ -109,6 +136,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0

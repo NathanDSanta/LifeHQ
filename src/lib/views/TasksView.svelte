@@ -4,6 +4,7 @@
   import { noteTitle } from "../fs/path";
   import Icon from "../ui/Icon.svelte";
   import { findTasks, groupTasks, toggleTaskLine, type Task } from "../vault/tasks";
+  import { stateLabel } from "../projects/states";
 
   /**
    * Read-only: tasks are written in project notes and the diary. Here you only see
@@ -62,6 +63,9 @@
               onchange={() => toggle(task)}
             />
             <span class="text">{task.text}</span>
+            {#if task.mark !== " " && !task.done}<span class="state">
+                {stateLabel(task.mark)}
+              </span>{/if}
             {#if task.due}<span class="due"><Icon name="calendar" size={13} />{task.due}</span>{/if}
             <button class="ghost source" onclick={() => app.open(task.path, task.line)}>
               {noteTitle(task.path)}
@@ -77,6 +81,14 @@
 </section>
 
 <style>
+  .state {
+    flex: none;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--panel-2);
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
   .tasks {
     padding: 1.5rem max(2rem, calc((100% - 46rem) / 2));
     overflow: auto;

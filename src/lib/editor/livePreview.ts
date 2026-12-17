@@ -1,4 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
+import { stateLabel } from "../projects/states";
 import { RangeSetBuilder, type EditorState, type Range } from "@codemirror/state";
 import {
   Decoration,
@@ -39,17 +40,26 @@ class BulletWidget extends WidgetType {
 }
 
 class CheckboxWidget extends WidgetType {
-  constructor(readonly checked: boolean) {
+  /** mark: the character in the box; other than " " and "x" it's a project state. */
+  constructor(readonly mark: string) {
     super();
   }
   eq(other: CheckboxWidget) {
-    return other.checked === this.checked;
+    return other.mark === this.mark;
   }
   toDOM() {
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.checked = this.checked;
-    box.className = "cm-lp-check";
+    if (this.mark === " " || this.mark === "x" || this.mark === "X") {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = this.mark !== " ";
+      box.className = "cm-lp-check";
+      return box;
+    }
+    // In progress, verification, cancelled…: a box showing the state; clicking it ticks it.
+    const box = document.createElement("span");
+    box.className = "cm-lp-check cm-lp-state";
+    box.dataset.mark = this.mark;
+    box.title = stateLabel(this.mark);
     return box;
   }
   ignoreEvent() {
@@ -125,10 +135,10 @@ function buildDecorations(view: EditorView): DecorationSet {
         }
         if (name === "ListMark") decorateListMark(state, node.from, node.to, isActive, marks);
         if (name === "TaskMarker") {
-          const checked = /x/i.test(state.sliceDoc(node.from, node.to));
-          if (checked) addLine(node.from, "cm-lp-done");
+          const mark = state.sliceDoc(node.from + 1, node.from + 2);
+          if (/x/i.test(mark)) addLine(node.from, "cm-lp-done");
           if (!isActive(node.from)) {
-            const widget = new CheckboxWidget(checked);
+            const widget = new CheckboxWidget(mark);
             marks.push(Decoration.replace({ widget }).range(node.from, node.to));
           }
         }
@@ -151,6 +161,13 @@ function decorateListMark(
   const mark = state.sliceDoc(from, to);
   if (!/^[-*+]$/.test(mark) || isActive(from)) return;
   const after = state.sliceDoc(to, to + 5);
+  // A project state ("[/]", "[v]", "[-]"…): Markdown doesn't know it, so it's drawn here.
+  const custom = /^ \[([^ xX\]])\]/.exec(after);
+  if (custom) {
+    const widget = new CheckboxWidget(custom[1]);
+    marks.push(Decoration.replace({ widget }).range(from, to + 4));
+    return;
+  }
   if (/^ \[[ xX]\]/.test(after)) {
     marks.push(Decoration.replace({}).range(from, to + 1)); // the checkbox stands in for the dash
     return;
@@ -230,13 +247,13 @@ function clickHandlers(openLink: (target: string) => void) {
   });
 }
 
-/** Flips "[ ]" and "[x]" on the line holding pos. */
+/** Ticks or unticks the task on the line holding pos (a task in another state gets ticked). */
 export function toggleCheckbox(view: EditorView, pos: number): boolean {
   const line = view.state.doc.lineAt(pos);
-  const m = /^(\s*[-*+] \[)([ xX])\]/.exec(line.text);
+  const m = /^(\s*[-*+] \[)([^\]])\]/.exec(line.text);
   if (!m) return false;
   const at = line.from + m[1].length;
-  view.dispatch({ changes: { from: at, to: at + 1, insert: m[2] === " " ? "x" : " " } });
+  view.dispatch({ changes: { from: at, to: at + 1, insert: "xX-".includes(m[2]) ? " " : "x" } });
   return true;
 }
 

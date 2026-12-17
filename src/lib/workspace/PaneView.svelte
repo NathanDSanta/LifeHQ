@@ -4,6 +4,10 @@
   import MusicView from "../views/MusicView.svelte";
   import TasksView from "../views/TasksView.svelte";
   import GraphView from "../views/GraphView.svelte";
+  import MapView from "../views/MapView.svelte";
+  import PlannerView from "../views/PlannerView.svelte";
+  import HobbiesView from "../views/HobbiesView.svelte";
+  import ProjectBoard from "../views/ProjectBoard.svelte";
   import type { Pane } from "./panes";
   import type { PageKind } from "./tabInfo";
   import { workspace } from "./workspace.svelte";
@@ -20,6 +24,9 @@
     tasks: TasksView,
     music: MusicView,
     graph: GraphView,
+    map: MapView,
+    planner: PlannerView,
+    hobbies: HobbiesView,
   };
 
   const tab = $derived(pane.tabs[pane.active]);
@@ -44,8 +51,10 @@
       {#key tab.path}<NotePane path={tab.path} {focused} />{/key}
     {:else if tab?.kind === "dashboard"}
       <DashboardView {tab} {col} {row} index={pane.active} />
+    {:else if tab?.kind === "project" && tab.path}
+      {#key tab.path}<ProjectBoard path={tab.path} />{/key}
     {:else if tab}
-      {@const Page = PAGES[tab.kind as Exclude<PageKind, "dashboard">]}
+      {@const Page = PAGES[tab.kind as Exclude<PageKind, "dashboard" | "project">]}
       <Page />
     {/if}
   </div>

@@ -21,7 +21,24 @@
   import { fetchWeather, type Place, type Weather } from "./sky/weather";
   import { remoteMusic } from "./window/remote.svelte";
   import { EVENTS, send } from "./window/bridge";
-  import Icon from "../ui/Icon.svelte";
+  import HubIcon from "./HubIcon.svelte";
+  import {
+    Armchair,
+    Bed,
+    BookOpen,
+    CircleQuestionMark,
+    Footprints,
+    Gamepad2,
+    LayoutDashboard,
+    MonitorCog,
+    MonitorOff,
+    MonitorPause,
+    PawPrint,
+    PersonStanding,
+    Shirt,
+    Sofa,
+    type IconNode,
+  } from "lucide";
   import GraphicsPanel from "./render/GraphicsPanel.svelte";
   import {
     DEFAULT_GRAPHICS,
@@ -249,11 +266,11 @@
     engine?.setSeatPose(next);
   }
 
-  const SEAT_POSES: { id: SeatPose; label: string }[] = [
-    { id: "sit", label: "Sit" },
-    { id: "lie", label: "Lie down" },
-    { id: "read", label: "Read a book" },
-    { id: "play", label: "Play with your pet" },
+  const SEAT_POSES: { id: SeatPose; label: string; icon: IconNode }[] = [
+    { id: "sit", label: "Sit", icon: Armchair },
+    { id: "lie", label: "Lie down", icon: Bed },
+    { id: "read", label: "Read a book", icon: BookOpen },
+    { id: "play", label: "Play with your pet", icon: PawPrint },
   ];
 
   const GPU_LABEL: Record<HubGraphics["gpu"], string> = {
@@ -273,6 +290,21 @@
     roaming: "Roaming on its own",
     seated: "Sitting",
   };
+
+  /** The controls card, opened with the ? button. */
+  let helping = $state(false);
+
+  const graphicsTip = $derived(
+    graphics.gpu === "off"
+      ? "Graphics: off"
+      : drawing.hold
+        ? `Graphics: ${GPU_LABEL[graphics.gpu]}, paused for a game`
+        : `Graphics: ${GPU_LABEL[graphics.gpu]}, ${fps} fps`,
+  );
+  const graphicsIcon = $derived(
+    graphics.gpu === "off" ? MonitorOff : drawing.hold ? MonitorPause : MonitorCog,
+  );
+  const roamTip = $derived(mode === "roaming" ? "Take control" : "Let it roam");
 </script>
 
 <div class="hub" style:--hl={theme.accent} style:--backdrop={theme.backdrop} style:--night={night}>
@@ -281,8 +313,13 @@
 
   <div class="hud top-left">
     <span class="pill {mode}"><i></i>{MODE_LABEL[mode]}</span>
-    <button onclick={() => engine?.toggleRoaming()}>
-      {mode === "roaming" ? "Take control" : "Let it roam"}
+    <button
+      class="icon"
+      onclick={() => engine?.toggleRoaming()}
+      aria-label={roamTip}
+      data-tip={roamTip}
+    >
+      <HubIcon icon={mode === "roaming" ? Gamepad2 : Footprints} />
     </button>
   </div>
 
@@ -290,46 +327,99 @@
     <div class="hud seat-bar">
       {#each SEAT_POSES as p (p.id)}
         {#if (p.id !== "lie" || canLie) && (p.id !== "play" || app.settings.pets.length)}
-          <button class:on={seatPose === p.id} onclick={() => pose(p.id)}>{p.label}</button>
+          <button
+            class="icon"
+            class:on={seatPose === p.id}
+            onclick={() => pose(p.id)}
+            aria-label={p.label}
+            aria-pressed={seatPose === p.id}
+            data-tip={p.label}
+          >
+            <HubIcon icon={p.icon} />
+          </button>
         {/if}
       {/each}
-      <button onclick={() => engine?.standUp()}>Stand up</button>
+      <button
+        class="icon"
+        onclick={() => engine?.standUp()}
+        aria-label="Stand up"
+        data-tip="Stand up"
+      >
+        <HubIcon icon={PersonStanding} />
+      </button>
     </div>
   {/if}
 
   <div class="hud top-right">
     <button
+      class="icon"
       class:on={tuning}
       onclick={() => ((tuning = !tuning), (decorating = false))}
-      title="Graphics"
+      aria-label={graphicsTip}
+      data-tip={graphicsTip}
     >
-      <Icon name="monitor" size={16} />
-      {GPU_LABEL[graphics.gpu]}{#if drawing.hold}<span class="fps">
-          · paused for a game
-        </span>{:else if graphics.gpu !== "off"}<span class="fps">· {fps} fps</span>{/if}
+      <HubIcon icon={graphicsIcon} />
     </button>
     <button
+      class="icon"
       class:on={decorating}
       onclick={() => ((decorating = !decorating), (tuning = false))}
-      title="Room and furniture"
+      aria-label="Room and furniture"
+      data-tip="Room and furniture"
     >
-      <Icon name="hub" size={16} /> Room
+      <HubIcon icon={Sofa} />
     </button>
-    <button class:on={dressing} onclick={() => (dressing = !dressing)} title="Character and pets">
-      <Icon name="pet" size={16} /> Character
+    <button
+      class="icon"
+      class:on={dressing}
+      onclick={() => (dressing = !dressing)}
+      aria-label="Character and pets"
+      data-tip="Character and pets"
+    >
+      <HubIcon icon={Shirt} />
     </button>
-    <button class="primary" onclick={toApp}>
-      <Icon name="dashboard" size={16} />
-      {standalone ? "Open LifeHQ" : "Normal mode"}
+    <button
+      class="icon primary"
+      onclick={toApp}
+      aria-label={standalone ? "Open LifeHQ" : "Normal mode"}
+      data-tip={standalone ? "Open LifeHQ" : "Normal mode"}
+    >
+      <HubIcon icon={LayoutDashboard} />
     </button>
   </div>
 
   {#if hover && !using}<div class="tooltip">{hover}</div>{/if}
 
-  <div class="hud bottom-left muted">
-    Click to walk · click yourself to wave · WASD or stick to move · E / A to use · Esc / B to leave
-    · scroll to zoom
+  <div class="hud bottom-left">
+    <button
+      class="icon small"
+      class:on={helping}
+      onclick={() => (helping = !helping)}
+      aria-label="Controls"
+      aria-expanded={helping}
+      data-tip={helping ? null : "Controls"}
+    >
+      <HubIcon icon={CircleQuestionMark} size={16} />
+    </button>
   </div>
+
+  {#if helping}
+    <section class="help" aria-label="Controls">
+      <h3>Controls</h3>
+      <dl>
+        <dt>Walk</dt>
+        <dd>Click the floor, or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / left stick</dd>
+        <dt>Use furniture</dt>
+        <dd>Click it, or <kbd>E</kbd> / <kbd>A</kbd> next to it</dd>
+        <dt>Leave or stand up</dt>
+        <dd><kbd>Esc</kbd> / <kbd>B</kbd></dd>
+        <dt>Wave</dt>
+        <dd>Click your character</dd>
+        <dt>Zoom</dt>
+        <dd>Mouse wheel</dd>
+      </dl>
+    </section>
+  {/if}
 
   {#if graphics.gpu === "off"}
     <div class="off-card">
@@ -413,10 +503,6 @@
     inset: 0;
     filter: saturate(0.6) brightness(0.85);
   }
-  .fps {
-    opacity: 0.6;
-    font-variant-numeric: tabular-nums;
-  }
   .off-card {
     position: absolute;
     left: 50%;
@@ -453,6 +539,57 @@
     background: var(--hl);
     border-color: var(--hl);
   }
+  .hud button.icon {
+    position: relative;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+  }
+  .hud button.icon.small {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+  }
+  /* Icon buttons name themselves on hover or keyboard focus. */
+  .hud [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: rgb(10 12 30 / 0.92);
+    color: #ececf4;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--quick);
+    z-index: 3;
+  }
+  .hud [data-tip]:hover::after,
+  .hud [data-tip]:focus-visible::after {
+    opacity: 1;
+    transition-delay: 0.3s;
+  }
+  .top-left [data-tip]::after,
+  .bottom-left [data-tip]::after {
+    left: 0;
+    translate: none;
+  }
+  .top-right [data-tip]::after {
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+  .seat-bar [data-tip]::after,
+  .bottom-left [data-tip]::after {
+    top: auto;
+    bottom: calc(100% + 0.45rem);
+  }
   .top-left {
     top: 1rem;
     left: 1rem;
@@ -482,7 +619,46 @@
   .bottom-left {
     bottom: 0.8rem;
     left: 1rem;
-    font-size: 0.8rem;
+  }
+  .help {
+    position: absolute;
+    left: 1rem;
+    bottom: 3.4rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgb(14 16 34 / 0.88);
+    backdrop-filter: blur(12px);
+    color: #ececf4;
+    font-size: 0.85rem;
+  }
+  .help h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+  }
+  .help dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.35rem 1rem;
+    margin: 0;
+  }
+  .help dt {
+    color: #a3a5bd;
+  }
+  .help dd {
+    margin: 0;
+  }
+  .help kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    margin: 0 0.1em;
+    padding: 0 0.3em;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.8em;
+    text-align: center;
   }
   .pill {
     display: inline-flex;

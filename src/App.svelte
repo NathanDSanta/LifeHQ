@@ -20,6 +20,9 @@
   import { listenForNavigation } from "./lib/dashboard/remote";
   import { sync } from "./lib/sync/sync.svelte";
   import { onOtherWindowWrote } from "./lib/app/windowWrites";
+  import { planner } from "./lib/planner/plannerStore.svelte";
+  import { github } from "./lib/github/githubStore.svelte";
+  import { useStates } from "./lib/projects/states";
 
   let ready = $state(false);
 
@@ -32,6 +35,8 @@
     void listenForNavigation();
     void sync.watch();
     void onOtherWindowWrote(() => app.changed());
+    void planner.start();
+    void github.start();
     ready = true;
   });
 
@@ -41,6 +46,21 @@
 
   $effect(() => {
     if (ready) document.title = `${app.vaultName} · LifeHQ`;
+  });
+
+  // Task states (Settings → GitHub) for the editor and boards.
+  $effect(() => useStates(app.settings.github.states));
+  // Notes changed: pull requests and commits link to the tasks as they are now.
+  $effect(() => {
+    void noteIndex.notes;
+    github.relink();
+  });
+
+  // Notes or planner settings changed: plan the week again (a few seconds later, once).
+  $effect(() => {
+    void noteIndex.notes;
+    void JSON.stringify(app.settings.planner);
+    planner.soon();
   });
 
   // Anything that writes to the vault bumps the revision; keep search, links and widgets in step.

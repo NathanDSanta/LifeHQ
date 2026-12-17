@@ -16,19 +16,38 @@ export async function saveField(path: string, key: string, value: string) {
   await noteIndex.reload();
 }
 
-/** Keeps a new picture in the contact's folder and makes it their photo. */
-export async function addPhoto(path: string, file: File) {
-  const store = app.fileStore;
-  if (!store) return;
-  const target = joinPath(photoFolder(path), photoName(new Date(), file.name));
-  await store.writeBytes(target, new Uint8Array(await file.arrayBuffer()));
-  await saveField(path, "photo", target);
+/**
+ * Keeps a new picture in the note's picture folder and makes it the note's picture
+ * (a contact's photo, a place's picture).
+ */
+export async function addPhoto(
+  path: string,
+  file: File,
+  folder = photoFolder(path),
+  field = "photo",
+) {
+  const target = await addPicture(folder, file);
+  if (target) await saveField(path, field, target);
 }
 
-/** Every picture ever added for this contact, newest first. */
-export async function listPhotos(path: string): Promise<string[]> {
+/** Saves a picture in a gallery's folder, named after today. */
+export async function addPicture(folder: string, file: File): Promise<string | undefined> {
+  const store = app.fileStore;
+  if (!store) return;
+  const taken = new Set((await store.list(folder).catch(() => [])).map((e) => e.path));
+  const name = photoName(new Date(), file.name);
+  let target = joinPath(folder, name);
+  // Several pictures in the same second: "… 103000-2.png".
+  for (let n = 2; taken.has(target); n++)
+    target = joinPath(folder, name.replace(/(\.[^.]+)$/, `-${n}$1`));
+  await store.writeBytes(target, new Uint8Array(await file.arrayBuffer()));
+  return target;
+}
+
+/** Every picture ever added to this note's folder, newest first. */
+export async function listPhotos(path: string, folder = photoFolder(path)): Promise<string[]> {
   const store = app.fileStore;
   if (!store) return [];
-  const entries = await store.list(photoFolder(path)).catch(() => []);
+  const entries = await store.list(folder).catch(() => []);
   return galleryOrder(entries.filter((e) => !e.isDir).map((e) => e.path));
 }
