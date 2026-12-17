@@ -1,3 +1,7 @@
+import { newPlace } from "../places/places";
+import { planner } from "../planner/plannerStore.svelte";
+import { github } from "../github/githubStore.svelte";
+import { board } from "../projects/openBoard";
 import { Vim, getCM } from "@replit/codemirror-vim";
 import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
@@ -141,6 +145,18 @@ async function contact(args: string) {
   app.open(path);
 }
 
+/** :Place Name opens that place's note in Places/, creating it the first time. */
+async function place(args: string) {
+  const name = args.trim();
+  if (!name || !app.vault) return notify.show("Give a name: :Place Uni", "warn");
+  const { path, content } = newPlace({ name });
+  if (!(await app.fileStore?.exists(path))) {
+    await app.vault.save(path, content);
+    await noteIndex.reload();
+  }
+  app.open(path);
+}
+
 /** :Icon heart gives the open note another sidebar icon; :Icon! puts the default back. */
 async function icon(args: string, bang: boolean) {
   const path = workspace.activePath;
@@ -248,6 +264,25 @@ export const COMMANDS: ExCommand[] = [
   { name: "Profile", desc: "Your profile", run: () => runAction("profile.open") },
   { name: "Explore", desc: "Show the vault sidebar", run: () => runAction("sidebar.files") },
   { name: "Contact", desc: "New contact or open one: :Contact Name", run: contact },
+  { name: "Place", desc: "New place or open one: :Place Name", run: place },
+  { name: "Map", desc: "Open the map of your places", run: () => app.go("map") },
+  {
+    name: "Timetable",
+    desc: "Your week, planned around your timetable",
+    run: () => app.go("planner"),
+  },
+  {
+    name: "Hobbies",
+    desc: "Your hobbies and the time each one gets",
+    run: () => app.go("hobbies"),
+  },
+  { name: "Plan", desc: "Plan the week again now", run: () => void planner.run() },
+  { name: "Board", desc: "A project's board: this note's, or :Board Name", run: board },
+  {
+    name: "GitHub",
+    desc: "GitHub settings (GitHub! reads GitHub now)",
+    run: (_, bang) => (bang ? void github.sync() : ui.openSettings("github")),
+  },
   { name: "Graph", desc: "Open the graph of your notes", run: () => app.go("graph") },
   { name: "Rename", desc: "Rename this note (links follow)", run: renameNote },
   { name: "Move", desc: "Move this note: :Move Folder", complete: "folder", run: moveNote },

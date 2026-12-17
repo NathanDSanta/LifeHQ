@@ -3,9 +3,12 @@
 mod commands;
 mod device;
 mod games;
+mod github;
+mod google;
 mod graphics;
 mod hub_child;
 mod hub_process;
+mod places;
 mod popouts;
 mod settings;
 mod sync;
@@ -40,6 +43,8 @@ pub fn run() {
             app.manage(hub_process::HubProcess::default());
             hub_process::relay_events(app.handle());
             app.manage(sync::Hub::default());
+            app.manage(google::GoogleState::default());
+            app.manage(github::GitHubState::default());
             app.manage(popouts::Popouts::load(app.handle()));
             popouts::restore(app.handle());
             sync::restart(app.handle());
@@ -87,6 +92,28 @@ pub fn run() {
             commands::vault_write_bytes,
             commands::music_scan,
             windows::hub_open,
+            github::github_status,
+            github::github_sign_in_start,
+            github::github_sign_in_poll,
+            github::github_sign_out,
+            github::github_set_moves,
+            github::github_repos,
+            github::github_pulls,
+            github::github_pull_commits,
+            github::github_branches,
+            github::github_commits,
+            github::github_release,
+            github::github_pull_pictures,
+            google::google_status,
+            google::google_set_client,
+            google::google_connect,
+            google::google_disconnect,
+            google::google_set_write,
+            google::google_calendars,
+            google::google_events,
+            google::google_push,
+            places::geocode_search,
+            places::geocode_reverse,
             popouts::dashboard_window_open,
             popouts::dashboard_window_close,
             popouts::dashboard_window_fullscreen,

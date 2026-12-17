@@ -7,11 +7,18 @@ export interface Task {
   line: number;
   text: string;
   done: boolean;
+  /**
+   * The character in the box: " " to do, "x" done, and the project states in between
+   * ("/" in progress, "v" verification…, see Settings → GitHub), "-" cancelled.
+   */
+  mark: string;
   /** "2026-12-04" when the task says "📅 2026-12-04" (the Obsidian Tasks format). */
   due?: string;
 }
 
-const TASK = /^\s*[-*] \[( |x|X)\] (.*)$/;
+const TASK = /^\s*[-*] \[(.)\] (.*)$/;
+/** Marks that mean the task is finished: done, or cancelled. */
+export const CLOSED_MARKS = "xX-";
 const DUE = /\s*📅\s*(\d{4}-\d{2}-\d{2})/;
 
 export function findTasks(note: Pick<NoteInfo, "path" | "content">): Task[] {
@@ -20,15 +27,30 @@ export function findTasks(note: Pick<NoteInfo, "path" | "content">): Task[] {
     if (!m) return [];
     const due = DUE.exec(m[2])?.[1];
     const text = m[2].replace(DUE, "").trim();
-    const task: Task = { path: note.path, line, text, done: m[1] !== " " };
+    const task: Task = {
+      path: note.path,
+      line,
+      text,
+      done: CLOSED_MARKS.includes(m[1]),
+      mark: m[1],
+    };
     return [due ? { ...task, due } : task];
   });
 }
 
-/** Flips the checkbox on one line and returns the new note text. */
+/** Ticks or unticks the task on one line (a task in another state gets ticked). */
 export function toggleTaskLine(content: string, line: number): string {
   const lines = content.split("\n");
-  lines[line] = lines[line].replace(/\[( |x|X)\]/, (box) => (box === "[ ]" ? "[x]" : "[ ]"));
+  lines[line] = lines[line].replace(/\[(.)\]/, (box) =>
+    CLOSED_MARKS.includes(box[1]) ? "[ ]" : "[x]",
+  );
+  return lines.join("\n");
+}
+
+/** Puts a task in another state: the character in its box. */
+export function setTaskMark(content: string, line: number, mark: string): string {
+  const lines = content.split("\n");
+  lines[line] = lines[line].replace(/^(\s*[-*] \[).(\])/, `$1${mark}$2`);
   return lines.join("\n");
 }
 

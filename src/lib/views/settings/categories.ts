@@ -9,6 +9,8 @@ import KeymapSettings from "./KeymapSettings.svelte";
 import BackupSettings from "./BackupSettings.svelte";
 import ServerSettings from "./ServerSettings.svelte";
 import SyncSettings from "./SyncSettings.svelte";
+import PlannerSettings from "./PlannerSettings.svelte";
+import GitHubSettings from "./GitHubSettings.svelte";
 
 export interface Category {
   id: string;
@@ -51,6 +53,20 @@ export function categories(): Category[] {
       icon: "key",
       blurb: "Change any shortcut or leader key.",
       component: KeymapSettings,
+    },
+    {
+      id: "planner",
+      label: "Planner",
+      icon: "calendar-clock",
+      blurb: "Your day, Google Calendar, and the trips around events.",
+      component: PlannerSettings,
+    },
+    {
+      id: "github",
+      label: "GitHub",
+      icon: "git-branch",
+      blurb: "Your GitHub App, repository notes, and how project tasks move.",
+      component: GitHubSettings,
     },
     {
       id: "sync",

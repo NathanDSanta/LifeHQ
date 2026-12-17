@@ -94,13 +94,13 @@ pub struct VaultConfig {
     pub backup: BackupConfig,
 }
 
-fn config_dir(app: &AppHandle) -> PathBuf {
+pub(crate) fn config_dir(app: &AppHandle) -> PathBuf {
     app.path()
         .app_config_dir()
         .unwrap_or_else(|_| PathBuf::from("."))
 }
 
-fn load<T: DeserializeOwned + Default>(path: &Path) -> T {
+pub(crate) fn load<T: DeserializeOwned + Default>(path: &Path) -> T {
     fs::read_to_string(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
@@ -108,7 +108,7 @@ fn load<T: DeserializeOwned + Default>(path: &Path) -> T {
 }
 
 /// Writes through a temporary file, and keeps it readable only by you where possible.
-fn save<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
+pub(crate) fn save<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
