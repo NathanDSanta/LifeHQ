@@ -25,6 +25,11 @@ LifeHQ can be used entirely from the keyboard. It follows Neovim: if you use Vim
 | Toggle the sidebar    | Space e           | Ctrl+B              |
 | Tasks / Dashboard     | Space a t / a d   | Ctrl+Shift+T / D    |
 | Graph / local graph   | Space a g / a l   | Ctrl+Shift+G        |
+| Timetable / Hobbies   | Space a p / a y   |                     |
+| Map                   | Space a w         |                     |
+| Project board         | Space a b         |                     |
+| Music                 | Space a m         | Ctrl+Shift+M        |
+| Settings              | Space a s         | Ctrl+,              |
 | Dismiss messages      | Ctrl+K            | Ctrl+K              |
 
 Every other Vim motion (`hjkl`, `w`, `ciw`, `dd`, `.`, macros…) works inside notes as usual.
@@ -37,22 +42,27 @@ Press `s` and type one or two letters of where you want to go. Every match on sc
 
 Press `:` to open it. As you type, it suggests commands; **Tab** completes. Useful ones:
 
-| Command                        | Does                                       |
-| ------------------------------ | ------------------------------------------ |
-| `:e Name`                      | Open a note, or create it                  |
-| `:vs Name` / `:sp Name`        | Open a note in a split                     |
-| `:w`, `:q`, `:wq`, `:only`     | Save, close the tab, both, keep one window |
-| `:Today`, `:Today +1`          | Today's diary, or another day              |
-| `:Tasks`, `:Dashboard`, `:Hub` | Open a place in the app                    |
-| `:set novim`, `:set rnu`       | Change settings                            |
-| `:Banner https://…`            | Give the note a banner picture             |
-| `:Rename New name`             | Rename the note; links to it follow        |
-| `:Move Folder`                 | Move the note into a folder                |
-| `:Delete`, `:Delete!`          | Delete the note (`!` does not ask)         |
-| `:mkdir Folder`                | Make a folder                              |
-| `:Graph`                       | Open the graph of your notes               |
-| `:Board`, `:Board Name`        | A project's board ([GitHub](GitHub))       |
-| `:map <leader>x view.tasks`    | Make your own shortcut                     |
+| Command                     | Does                                       |
+| --------------------------- | ------------------------------------------ |
+| `:e Name`                   | Open a note, or create it                  |
+| `:vs Name` / `:sp Name`     | Open a note in a split                     |
+| `:w`, `:q`, `:wq`, `:only`  | Save, close the tab, both, keep one window |
+| `:Today`, `:Today +1`       | Today's diary, or another day              |
+| `:Tasks`, `:Dashboard`      | Open a place in the app                    |
+| `:Timetable`, `:Hobbies`    | The planner's pages ([Planner](Planner))   |
+| `:Plan`                     | Plan the week again now                    |
+| `:Map`, `:Place Name`       | The map; make or open a place note         |
+| `:Contact Name`             | Make or open a contact                     |
+| `:set novim`, `:set rnu`    | Change settings                            |
+| `:Banner https://…`         | Give the note a banner picture             |
+| `:Rename New name`          | Rename the note; links to it follow        |
+| `:Move Folder`              | Move the note into a folder                |
+| `:Delete`, `:Delete!`       | Delete the note (`!` does not ask)         |
+| `:mkdir Folder`             | Make a folder                              |
+| `:Graph`                    | Open the graph of your notes               |
+| `:Board`, `:Board Name`     | A project's board ([GitHub](GitHub))       |
+| `:GitHub`, `:GitHub!`       | GitHub settings; read GitHub now           |
+| `:map <leader>x view.tasks` | Make your own shortcut                     |
 
 Anything else (`:%s/old/new/g`, `:12`, `:sort`) goes to Vim in the open note.
 
