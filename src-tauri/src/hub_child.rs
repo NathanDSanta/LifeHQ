@@ -73,23 +73,34 @@ pub fn run(mut context: tauri::Context<Wry>) {
         })
         .on_window_event(report_closed)
         .invoke_handler(move |invoke| {
-            if invoke.message.command().starts_with("vault_") {
+            let name = invoke.message.command().to_owned();
+            if name.starts_with("vault_") {
                 follow_vault(invoke.message.webview_ref().app_handle());
             }
-            commands(invoke)
+            let known = commands(invoke);
+            if !known {
+                eprintln!("the hub process has no command {name}");
+            }
+            known
         })
         .run(context)
         .expect("error while running the LifeHQ hub");
 }
 
-/// The commands the hub's windows use.
+/// The commands the hub's windows use. They share the app's notes and settings
+/// code, so every vault command that code calls must be here too; `npm run
+/// check:bundle` fails when one is missing.
 fn commands() -> impl Fn(tauri::ipc::Invoke<Wry>) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
+        commands::vault_root,
         commands::vault_list,
         commands::vault_read,
         commands::vault_write,
         commands::vault_remove,
         commands::vault_exists,
+        commands::vault_rename,
+        commands::vault_mkdir,
+        commands::vault_reveal,
         commands::vault_read_bytes,
         commands::vault_write_bytes,
         windows::hub_open,

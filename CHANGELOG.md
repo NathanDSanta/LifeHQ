@@ -20,9 +20,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Project board** (Space a b, `:Board`): a project's tasks in a column per state, with their pull requests and commits; drag to move, add tasks with the next id.
 - **Repository gallery**: screenshots in pull requests (private ones too) are saved in `Attachments/GitHub/<repository>/` and shown on the repository's and the project's notes; add your own, or make one a project's banner.
 
+### Changed
+
+- The hub's buttons are icons that show their name when you rest the mouse on them, and the controls hide behind a small **?** button at the bottom left.
+
 ### Fixed
 
 - The dashboard pop-out's controls had no border colour.
+
+## [0.2.1] - 2026-12-16
+
+### Fixed
+
+- The 3D hub and the desktop companion stayed black: their process was missing commands that the notes and settings code started using in 0.2.0.
+- Saving in the hub or the companion (a room, an outfit, a note) no longer stops their process, and sync picks up those changes straight away.
+- Notes written in the hub show at once in the main window and in pop-out dashboards.
 
 ## [0.2.0] - 2026-12-16
 
@@ -127,6 +139,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0

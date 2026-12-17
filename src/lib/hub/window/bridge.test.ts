@@ -24,6 +24,7 @@ describe("hub bridge events", () => {
         EVENTS.musicControl,
         EVENTS.musicAsk,
         "lifehq://settings-changed",
+        "lifehq://window-wrote",
       ].sort(),
     );
   });

@@ -26,12 +26,14 @@ pub const TO_HUB: [&str; 3] = [
 ];
 
 /// The hub process passes these window events on to the app.
-pub const TO_APP: [&str; 5] = [
+pub const TO_APP: [&str; 6] = [
     "lifehq://settings-changed",
     "lifehq://hub/open",
     "lifehq://hub/vault-changed",
     "lifehq://hub/music-control",
     "lifehq://hub/music-ask",
+    // A window wrote notes: the others reload theirs.
+    "lifehq://window-wrote",
 ];
 
 /// The hub's windows, and the app's music window the hub can ask for.
@@ -56,6 +58,8 @@ pub enum Message {
     Graphics { graphics: HubGraphics },
     /// Which hub windows are open, so a restart can bring them back.
     Windows { hub: bool, companion: bool },
+    /// The hub process changed files in the vault; the app's sync takes it from there.
+    VaultChanged,
     /// Stop now (the app is quitting, or restarting the hub).
     Quit,
 }
@@ -179,6 +183,7 @@ mod tests {
                 hub: true,
                 companion: false,
             },
+            Message::VaultChanged,
             Message::Quit,
         ];
         for message in messages {
