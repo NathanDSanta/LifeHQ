@@ -25,7 +25,18 @@ The AppImage works on any Arch-based system.
    ./LifeHQ_*.AppImage
    ```
 
-To get a menu entry, move the AppImage to `~/Applications` and use a tool such as _Gear Lever_ or _AppImageLauncher_, or add a `.desktop` file (see [Desktop companion](Desktop-companion) for a niri example).
+To get a menu entry, move the AppImage to `~/Applications` and use a tool such as _Gear Lever_ or _AppImageLauncher_, or add a file `~/.local/share/applications/lifehq.desktop` yourself:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=LifeHQ
+Comment=Your life's headquarters
+Exec=/home/YOU/Applications/LifeHQ_amd64.AppImage
+Categories=Office;Utility;
+```
+
+Change `Exec=` to where your AppImage is. On Wayland with an NVIDIA card, see [Troubleshooting](Troubleshooting#the-window-is-blank-or-white-on-linux-wayland-nvidia) for a variable you may need there.
 
 ## Debian, Ubuntu, Fedora
 

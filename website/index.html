@@ -6,7 +6,7 @@
     <title>LifeHQ: your life's headquarters</title>
     <meta
       name="description"
-      content="A diary, notes, tasks and music in plain Markdown files, with a widget dashboard and a cozy isometric 3D hub. For Linux and Windows."
+      content="A diary, notes and tasks in plain Markdown files, a planner that fits your week around your timetable, your places on a map and your GitHub projects on a board. For Linux and Windows."
     />
     <link rel="icon" href="img/logo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,7 +21,9 @@
       <a class="brand" href="#"><img src="img/logo.svg" alt="" width="32" height="32" />LifeHQ</a>
       <nav>
         <a href="#features">Features</a>
-        <a href="#hub">3D hub</a>
+        <a href="#plan">Planner</a>
+        <a href="#github">GitHub</a>
+        <a href="#sync">Sync</a>
         <a href="#start">Get started</a>
         <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
         <a class="button small" href="https://github.com/NathanDSanta/LifeHQ/releases/latest"
@@ -35,8 +37,9 @@
         <p class="eyebrow">Free and open source · Linux and Windows</p>
         <h1>Your life's <span class="grad">headquarters</span>.</h1>
         <p class="lead">
-          A diary, notes, tasks and music, kept as plain Markdown files you own. Use it as a calm
-          dashboard, or walk around a cozy 3D room where every piece of furniture opens a feature.
+          A diary, notes and tasks kept as plain Markdown files you own. A planner that fits your
+          week around your timetable, your places on a map, and your GitHub projects on a board.
+          Keyboard-first, and in step on all your computers.
         </p>
         <div class="cta">
           <a class="button" href="https://github.com/NathanDSanta/LifeHQ/releases/latest"
@@ -48,137 +51,207 @@
         </div>
       </div>
       <figure class="hero-shot">
-        <img src="img/hub-cabin.webp" alt="The LifeHQ 3D hub: a log cabin in a snowy forest" />
+        <img
+          src="img/dashboard.webp"
+          alt="The LifeHQ dashboard: clock, today's diary, tasks, calendar, music and notes"
+        />
       </figure>
     </section>
 
     <section id="features" class="section">
-      <h2>Everything in one calm place</h2>
-      <p class="sub">The normal mode is a fast, simple app. Nothing to set up.</p>
+      <h2>Write, link and find</h2>
+      <p class="sub">Notes that stay yours: plain files in a folder you choose.</p>
       <div class="split">
         <img
-          src="img/dashboard.webp"
-          alt="The LifeHQ dashboard with clock, diary, tasks, calendar, music and notes widgets"
+          src="img/contact.webp"
+          alt="A contact note with their details, a relationship ring, stories and the notes that mention them"
         />
         <ul class="features">
-          <li>
-            <b>Widget dashboard.</b> Move and resize widgets on a grid. Choose how many rows and
-            columns; it always fills your window.
-          </li>
           <li>
             <b>Diary with real time stamps.</b> Press <kbd>Ctrl</kbd>+<kbd>T</kbd> as you start
             writing and the time is stamped, even if the entry takes ten minutes.
           </li>
           <li>
-            <b>Linked notes.</b> Type <code>[[</code> to link notes. Every note shows what links to
-            it.
+            <b>Linked notes and a graph.</b> Type <code>[[</code> to link notes. Every note shows
+            what links to it, and the graph shows them all.
           </li>
           <li>
-            <b>Folder hubs.</b> Switch on an index for any folder and it gets an
-            <code>Index.md</code> that lists its contents and stays up to date.
+            <b>Tasks everywhere.</b> Write <code>- [ ]</code> in any note; LifeHQ gathers them into
+            overdue, today and upcoming.
           </li>
           <li>
-            <b>Tasks everywhere.</b> Write <code>- [ ]</code> in any note; LifeHQ gathers them all.
+            <b>Contacts.</b> A note per person, with their picture, birthday and your stories
+            together.
+          </li>
+          <li>
+            <b>Keyboard-first.</b> Vim keys and a Space menu that shows what you can press next.
+            Prefer Ctrl shortcuts? One switch.
           </li>
           <li>
             <b>Plain files.</b> Your vault is a normal folder of Markdown. Obsidian opens it too.
           </li>
         </ul>
       </div>
+      <div class="cards">
+        <div class="card">
+          <h3>Several dashboards</h3>
+          <p>Clock, diary, tasks, calendar, music, notes and graph widgets on a grid you size.</p>
+        </div>
+        <div class="card">
+          <h3>Pop one out</h3>
+          <p>Put a dashboard on another screen, fullscreen. Edits show in every window.</p>
+        </div>
+        <div class="card">
+          <h3>Find anything</h3>
+          <p>
+            <kbd>Space</kbd> <kbd>Space</kbd> searches every note; <code>:</code> runs commands.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Music</h3>
+          <p>Local files, or YouTube Music with your own account, Premium included.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan" class="section dark">
+      <h2>Your week, planned for you</h2>
+      <p class="sub">
+        The Timetable fits everything around your classes and appointments, and keeps it in your
+        Google Calendar.
+      </p>
+      <figure class="wide">
+        <img
+          src="img/timetable.webp"
+          alt="The Timetable: a week of classes with getting ready and bus trips around them, tasks, hobbies and a project"
+        />
+        <figcaption>
+          Classes in grey, getting ready and the bus around them, then tasks, hobbies and a project.
+        </figcaption>
+      </figure>
+      <div class="cards">
+        <div class="card">
+          <h3>Tasks before they're due</h3>
+          <p>
+            A task with a due date gets time in the days before it, for as long as you say it takes.
+            Higher priorities go first.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Hobbies and projects</h3>
+          <p>
+            Say how much time each week; LifeHQ spreads it out. Skippable things wait when the week
+            is full.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Getting there</h3>
+          <p>
+            Uni gets getting ready and a bus trip before it; church gets the car. Classes close
+            together share one trip.
+          </p>
+        </div>
+        <div class="card">
+          <h3>In your Google Calendar</h3>
+          <p>
+            LifeHQ reads the calendars you pick and keeps a calendar of its own up to date, to see
+            from anywhere.
+          </p>
+        </div>
+      </div>
       <div class="split reverse">
         <img
-          src="img/dashboard-edit.webp"
-          alt="Editing the dashboard: dashed grid cells, drag handles and resize corners"
+          src="img/map.webp"
+          alt="The map with a place's preview: its distance from home, address, notes and what's nearby"
         />
         <div>
-          <h3>Make the dashboard yours</h3>
+          <h3>Your places, on a map</h3>
           <p>
-            Click <b>Edit</b>, drag a widget by its title, pull its corner to resize, and set the
-            number of rows and columns. A teal outline shows where it lands; red means it would
-            overlap. Your layout is saved in your vault, so it follows you between computers.
+            Home, uni, church, the restaurant you like: each place is a note with a picture, an
+            address and how you get there. The map pins them all. Click one for a preview with the
+            distance from home, its notes, what's nearby, <b>Open note</b> and <b>Directions</b>.
+            The map comes from OpenStreetMap, with no account and no key.
           </p>
         </div>
       </div>
     </section>
 
-    <section id="hub" class="section dark">
-      <h2>Or walk into your HQ</h2>
+    <section id="github" class="section">
+      <h2>Projects that move by themselves</h2>
       <p class="sub">
-        The 3D hub is the same app as a little game. Same notes, same tasks, more fun.
+        Connect GitHub, and your project's tasks follow your commits and pull requests.
       </p>
       <div class="gallery">
         <figure>
-          <img src="img/hub-bedroom.webp" alt="Bedroom" />
-          <figcaption>Bedroom</figcaption>
+          <img
+            src="img/board.webp"
+            alt="A project board with To do, In progress, Verification and Done columns"
+          />
+          <figcaption>A project's board: each task in the column of its state.</figcaption>
         </figure>
         <figure>
-          <img src="img/hub-pod.webp" alt="Space pod" />
-          <figcaption>Space pod</figcaption>
-        </figure>
-        <figure>
-          <img src="img/hub-cabin.webp" alt="Cabin" />
-          <figcaption>Cabin</figcaption>
-        </figure>
-        <figure>
-          <img src="img/hub-tower.webp" alt="Witch tower" />
-          <figcaption>Witch tower</figcaption>
+          <img
+            src="img/repo.webp"
+            alt="A repository note with its details, pull requests, commits and a gallery of screenshots"
+          />
+          <figcaption>A repository's note, with the screenshots from its pull requests.</figcaption>
         </figure>
       </div>
       <div class="cards">
         <div class="card">
-          <h3>Furniture is the menu</h3>
+          <h3>Your own GitHub App</h3>
           <p>
-            Click the desk to write in your diary, the board for tasks, the speaker for music. Each
-            opens a small console.
+            No token to paste: sign in with a code, on only the repositories you choose. LifeHQ only
+            reads them.
           </p>
         </div>
         <div class="card">
-          <h3>Keyboard, mouse or controller</h3>
+          <h3>Tasks with ids</h3>
           <p>
-            Click to walk, use WASD or a gamepad stick, press E or A to use things. Sit on the sofa
-            and stay there.
+            Tasks get ids like <code>LIF-3</code>. Name them in a commit, a branch or a pull request
+            and they move.
           </p>
         </div>
         <div class="card">
-          <h3>It lives on when you look away</h3>
+          <h3>One pull request, several tasks</h3>
           <p>
-            When the window loses focus your character roams on its own, unless it's sitting. When
-            you start a game, the hub pauses and leaves the graphics card to it.
+            Open it and they go to Verification; merge it and they're Done. You choose the states.
           </p>
         </div>
         <div class="card">
-          <h3>Decorate your room</h3>
-          <p>
-            Four cozy rooms, each with eleven places for furniture and several pieces to pick for
-            every place. Fifteen animated pets keep you company.
-          </p>
+          <h3>A gallery of screenshots</h3>
+          <p>Pictures in pull requests, private ones too, are saved with the repository's note.</p>
         </div>
       </div>
-      <figure class="wide">
-        <img
-          src="img/hub-console.webp"
-          alt="A console pop-up over the 3D room, adding a diary entry"
-        />
-        <figcaption>Writing a diary entry from the desk console.</figcaption>
-      </figure>
     </section>
 
-    <section class="section">
+    <section id="sync" class="section dark">
       <div class="split">
         <div>
-          <h2>Music that reacts</h2>
-          <p>
-            Play your local files, or open YouTube Music with your own account (Premium included: no
-            ads, your playlists). Speakers, jukeboxes and RGB towers in the hub pulse while music
-            plays.
-          </p>
-          <h2>A companion on your desktop</h2>
-          <p>
-            Your whole room floats on your desktop as a little diorama, with your character and pets
-            living in it while you work. Works on Windows and on Wayland compositors like niri.
-          </p>
+          <h2>Yours, on every computer</h2>
+          <ul class="features">
+            <li>
+              <b>Sync without a cloud.</b> Your computers talk to each other directly, end-to-end
+              encrypted. Pair them with a code.
+            </li>
+            <li>
+              <b>Encrypted backups.</b> The whole vault in one file you can keep anywhere, daily or
+              weekly.
+            </li>
+            <li>
+              <b>Your own server, if you want one.</b> A tiny Docker service that keeps backups and
+              helps your devices meet. It can't read your notes.
+            </li>
+            <li>
+              <b>Works offline.</b> Everything is on your computer; the internet is only for sync,
+              maps and the services you connect.
+            </li>
+          </ul>
         </div>
-        <img src="img/diary.webp" alt="The diary page with time-stamped entries" />
+        <img
+          src="img/sync.webp"
+          alt="Settings, Sync: pairing this device, the local network and addresses"
+        />
       </div>
     </section>
 
@@ -199,14 +272,17 @@
           <span>2</span>
           <h3>Open it</h3>
           <p>
-            LifeHQ creates a vault folder with a few welcome notes. Or pick your existing Obsidian
-            vault in Settings.
+            LifeHQ creates a vault folder with a welcome note. Or pick your existing Obsidian vault
+            in Settings.
           </p>
         </li>
         <li>
           <span>3</span>
           <h3>Write</h3>
-          <p>Open the Diary, press <kbd>Ctrl</kbd>+<kbd>T</kbd>, and write. Then try the 3D hub.</p>
+          <p>
+            Open the diary, press <kbd>Ctrl</kbd>+<kbd>T</kbd>, and write. Then press
+            <kbd>Space</kbd> to see what else you can do.
+          </p>
         </li>
       </ol>
       <p class="center">

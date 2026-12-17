@@ -8,7 +8,7 @@ import { announceSettings } from "./settingsSync";
 import { workspace } from "../workspace/workspace.svelte";
 import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from "./settings";
 
-/** Places the hub (and links) can send you to. Each one opens as a tab in the workspace. */
+/** The app's places. Each one opens as a tab in the workspace (settings opens over it). */
 export type ViewId =
   | "dashboard"
   | "diary"
@@ -21,7 +21,7 @@ export type ViewId =
   | "planner"
   | "hobbies";
 
-/** App-wide state shared by the normal mode and the hub. */
+/** App-wide state: the vault, its settings, and opening notes and places. */
 class AppState {
   vault = $state<Vault | null>(null);
   settings = $state<Settings>({ ...DEFAULT_SETTINGS });
@@ -72,11 +72,10 @@ class AppState {
     return this.settings.vaultName.trim() || folder || "Demo vault";
   }
 
-  /** Opens a note in a tab (used by links, search and the hub). */
+  /** Opens a note in a tab (used by links, search and widgets). */
   open(path: string, line?: number) {
     if (this.forward) return this.forward({ kind: "note", path, line });
     workspace.openNote(path, line);
-    this.settings.mode = "normal";
   }
 
   /** Opens one of the app's places: most as a tab; settings over everything. */

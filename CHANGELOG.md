@@ -6,6 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- The **3D hub** and the **desktop companion**. They're becoming a project of their own, so LifeHQ is the notes-and-planning app alone. The top bar's hub button, `:Hub`, Space a h, the tray's companion and hub graphics, and the Desktop settings category are gone, and so are the 3D models, which makes the download much smaller. Your notes aren't touched; the room, character and pets saved in your settings stay in the file, unused.
+
+### Fixed
+
+- Short previews (the diary widget, search results, "Linked from") show a link's words instead of its address, so a place link reads "Café Le Bistrot", not `[Café Le Bistrot](geo:…)`.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

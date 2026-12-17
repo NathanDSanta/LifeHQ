@@ -54,3 +54,4 @@ window-rule {
 | Music         | Now playing and controls                                                                                                                 |
 | Notes         | Your notes (outside the diary)                                                                                                           |
 | Quick note    | Capture a line into `Inbox.md`                                                                                                           |
+| Graph         | A small graph of your notes; click a dot to open it                                                                                      |

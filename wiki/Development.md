@@ -24,24 +24,28 @@ npm run dev           # only the UI, in your browser, with a demo vault
 ```sh
 npm test                    # UI unit and integration tests (Vitest)
 npm run check               # TypeScript and Svelte checks
+npm run format:check        # Prettier
 cargo test --workspace      # Rust tests
+cargo test --manifest-path server/Cargo.toml   # the server
 ```
 
 ## How the code is organised
 
-| Folder               | What lives there                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `crates/lifehq-core` | Rust: safe vault file access, music folder scan, hub graphics settings, the hub process protocol and the game guard. No UI code. |
-| `src-tauri`          | Rust: the desktop shell (windows, tray, commands, the hub process). Thin wrappers over `lifehq-core`.                            |
-| `src/lib/vault`      | TypeScript: notes, links, diary, folder indexes, tasks. Pure logic, fully tested.                                                |
-| `src/lib/fs`         | The `FileStore` interface, with a desktop and an in-memory version.                                                              |
-| `src/lib/dashboard`  | Grid maths (tested) and the widgets.                                                                                             |
-| `src/lib/hub`        | The 3D hub: stage, rooms, character, pet, input, roaming, console programs.                                                      |
-| `src/lib/views`      | One Svelte component per page of the normal mode.                                                                                |
+| Folder                         | What lives there                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/lifehq-core`           | Rust with no UI: safe vault file access, the music folder scan, encryption, backups, sync, the server client, address search, Google Calendar and GitHub calls. |
+| `src-tauri`                    | Rust: the desktop shell (windows, tray, commands, pop-out dashboards, sign-ins). Thin wrappers over `lifehq-core`.                                              |
+| `server`                       | The optional LifeHQ server, its own Cargo workspace, with its Docker files.                                                                                     |
+| `src/lib/vault`                | TypeScript: notes, links, diary, folder indexes, tasks. Pure logic, fully tested.                                                                               |
+| `src/lib/fs`                   | The `FileStore` interface, with a desktop and an in-memory version.                                                                                             |
+| `src/lib/editor`, `keys`       | CodeMirror with Vim, live preview, flash jumps; the keymaps and the Space menu.                                                                                 |
+| `src/lib/dashboard`            | Grid maths (tested), the widgets and pop-out windows.                                                                                                           |
+| `src/lib/places`, `planner`    | Place notes and the map; the planner (`schedule.ts` is pure and tested) and Google Calendar.                                                                    |
+| `src/lib/projects`, `github`   | Projects, task states and how tasks move (pure, tested); GitHub sync and repository notes.                                                                      |
+| `src/lib/graph`, `sync`        | The graph view; the sync and backup settings.                                                                                                                   |
+| `src/lib/views`, `notes`, `ui` | One Svelte component per page, the cards at the top of notes, and shared UI.                                                                                    |
 
-## Two processes
-
-The desktop app starts a second copy of itself, `lifehq --hub`, the first time the hub or the companion opens. That copy only shows those two windows: the 3D code never runs in the app's process, and the hub can run at a lower priority or on the software renderer. The two talk over the hub process's stdin and stdout, one JSON message per line starting with `LHQ1 ` (`crates/lifehq-core/src/hub/relay.rs`). Window events listed there (`TO_HUB`, `TO_APP`) are passed across, so the hub and the main window can talk as if they were in one process. A test keeps those lists in step with `src/lib/hub/window/bridge.ts`. To watch the messages, run the app from a terminal: anything else the hub process prints shows there, starting with `[hub]`.
+The browser preview (`npm run dev`) runs on a demo vault from `src/lib/app/demo.ts`. It also has a pretend Google Calendar and a pretend GitHub, so every page can be tried without signing in to anything.
 
 ## Branches and releases
 

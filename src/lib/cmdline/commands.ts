@@ -260,7 +260,6 @@ export const COMMANDS: ExCommand[] = [
   { name: "Tasks", desc: "Open the tasks list", run: () => app.go("tasks") },
   { name: "Music", desc: "Open the music page", run: () => app.go("music") },
   { name: "Settings", desc: "Open settings", run: () => app.go("settings") },
-  { name: "Hub", desc: "Open the 3D hub", run: () => runAction("view.hub") },
   { name: "Profile", desc: "Your profile", run: () => runAction("profile.open") },
   { name: "Explore", desc: "Show the vault sidebar", run: () => runAction("sidebar.files") },
   { name: "Contact", desc: "New contact or open one: :Contact Name", run: contact },

@@ -147,10 +147,11 @@
       <img src="img/logo.svg" alt="" style="width: 22mm; border-radius: 5mm" />
       <h1>Life<span class="grad">HQ</span></h1>
       <p class="lead">
-        Your life's headquarters: a diary, notes, tasks and music in plain Markdown files, with a
-        widget dashboard and a cozy isometric 3D hub.
+        Your life's headquarters: a diary, notes and tasks in plain Markdown files, a planner that
+        fits your week around your timetable, your places on a map and your GitHub projects on a
+        board.
       </p>
-      <img src="img/hub-cabin.webp" alt="" style="margin: 6mm 0" />
+      <img src="img/dashboard.webp" alt="" style="margin: 6mm 0" />
       <div class="two">
         <div>
           <h3>Install</h3>
@@ -166,6 +167,9 @@
               <b>CachyOS / Manjaro:</b> <code>sudo pacman -S fuse2 webkit2gtk-4.1</code>, then
               <code>chmod +x LifeHQ_*.AppImage</code> and run it.
             </li>
+            <li>
+              <b>Debian / Ubuntu / Fedora:</b> the <code>.deb</code> or the <code>.rpm</code>.
+            </li>
           </ol>
         </div>
         <div>
@@ -176,8 +180,8 @@
               note is a <code>.md</code> file; Obsidian can open the same folder.
             </p>
             <p>
-              App settings, the dashboard layout and your Blender models are in the vault too, in
-              <code>.lifehq/</code>, so they travel with your notes.
+              Settings, dashboards and icons are in the vault too, in <code>.lifehq/</code>, so they
+              travel with your notes. Sign-ins (Google, GitHub) stay on each computer.
             </p>
           </div>
         </div>
@@ -187,42 +191,71 @@
       </div>
     </section>
 
-    <!-- Page 2: normal mode -->
+    <!-- Page 2: writing -->
     <section class="page">
-      <h2>Normal mode: write, link, plan</h2>
-      <img src="img/dashboard.webp" alt="" />
+      <h2>Write, link and find</h2>
+      <img
+        src="img/contact.webp"
+        alt=""
+        style="height: 82mm; object-fit: cover; object-position: top"
+      />
       <div class="two" style="margin-top: 3mm">
         <div>
           <h3>Diary</h3>
           <p>
-            One page per day. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> when you <i>start</i> writing to
-            stamp the time (<code>## 21:40</code>). Fix or backdate it by editing the text. Click a
-            page to edit it, click away to read it.
+            One page per day (<kbd>Space</kbd> <kbd>d</kbd> <kbd>d</kbd>). Press
+            <kbd>Ctrl</kbd>+<kbd>T</kbd> when you <i>start</i> writing to stamp the time (<code
+              >## 21:40</code
+            >).
           </p>
-          <h3>Links</h3>
+          <h3>Links and the graph</h3>
           <p>
-            Write <code>[[Note name]]</code> to link a note, or <code>[[Ana Ruiz|Ana]]</code> for a
-            different label. Each note lists everything that links to it.
+            Type <code>[[</code> and a note's name to link it, or <code>[[Ana Ruiz|Ana]]</code> for
+            another label. Each note lists what links to it. The <b>Graph</b> shows every note and
+            link; <kbd>Space</kbd> <kbd>a</kbd> <kbd>l</kbd> shows one note's neighbourhood.
           </p>
           <h3>Tasks</h3>
           <p>
-            Any <code>- [ ] line</code> in any note is a task. The Tasks page and widget gather
-            them; ticking one edits the original note.
+            Any <code>- [ ] line</code> in any note is a task. Add <code>📅 2026-12-20</code> for a
+            due date and <code>⏱ 2h</code> for how long it takes. The <b>Tasks</b> page sorts them
+            into overdue, today and upcoming.
+          </p>
+          <h3>Contacts</h3>
+          <p>
+            <code>:Contact Ana Ruiz</code> makes a note with their picture, birthday, Instagram and
+            phone, and your stories together.
           </p>
         </div>
         <div>
-          <h3>Folder indexes</h3>
-          <p>
-            In <b>Notes</b>, click the <b>≡</b> next to a folder to give it an
-            <code>Index.md</code> hub that lists its contents and updates itself. Click again to
-            remove it (LifeHQ asks first if you wrote in it).
-          </p>
-          <h3>Dashboard</h3>
+          <h3>Keys</h3>
+          <table>
+            <tr>
+              <td><kbd>Space</kbd></td>
+              <td>shows what you can press next</td>
+            </tr>
+            <tr>
+              <td><kbd>Space</kbd> <kbd>Space</kbd></td>
+              <td>find a note</td>
+            </tr>
+            <tr>
+              <td><kbd>:</kbd></td>
+              <td>commands: <code>:Today</code>, <code>:vs Name</code>, <code>:Rename</code></td>
+            </tr>
+            <tr>
+              <td><kbd>s</kbd></td>
+              <td>jump anywhere on screen</td>
+            </tr>
+            <tr>
+              <td><kbd>Space</kbd> <kbd>?</kbd></td>
+              <td>every key</td>
+            </tr>
+          </table>
+          <p>Not a Vim user? Turn Vim off in <b>Settings → Editor</b>: Ctrl shortcuts take over.</p>
+          <h3>Dashboards</h3>
           <ol>
-            <li>Click <b>Edit</b>.</li>
-            <li>Drag a widget's title to move it; drag its corner to resize.</li>
-            <li>Set the number of columns and rows; the grid always fills the window.</li>
-            <li><b>Add widget</b> or <b>×</b> to remove; then <b>Done</b>.</li>
+            <li>Click the dashboard's name to switch, or make a new one.</li>
+            <li><b>Edit</b>: drag a widget's title to move it, its corner to resize it.</li>
+            <li><b>Pop out</b> puts it in its own window, for another screen (<kbd>F11</kbd>).</li>
           </ol>
           <h3>Music</h3>
           <p>
@@ -233,171 +266,152 @@
       </div>
       <div class="foot">
         <span>LifeHQ guide · page 2 of 4</span
-        ><span>More: the wiki's "Diary and notes" and "Dashboard"</span>
+        ><span>More: the wiki's "Diary and notes" and "Keys and commands"</span>
       </div>
     </section>
 
-    <!-- Page 3: the hub -->
+    <!-- Page 3: planning -->
     <section class="page">
-      <h2>The 3D hub: the same app, as a little game</h2>
+      <h2>Plan your week</h2>
       <div class="shots">
-        <img src="img/hub-pod.webp" alt="" />
-        <img src="img/hub-bedroom.webp" alt="" />
+        <img src="img/timetable.webp" alt="" />
+        <img src="img/map.webp" alt="" />
       </div>
       <div class="two">
         <div>
-          <h3>Controls</h3>
-          <table>
-            <tr>
-              <th></th>
-              <th>Keyboard &amp; mouse</th>
-              <th>Controller</th>
-            </tr>
-            <tr>
-              <td>Walk</td>
-              <td>Click floor, WASD</td>
-              <td>Left stick</td>
-            </tr>
-            <tr>
-              <td>Use</td>
-              <td>Click it, or <kbd>E</kbd></td>
-              <td>A</td>
-            </tr>
-            <tr>
-              <td>Leave / stand</td>
-              <td><kbd>Esc</kbd></td>
-              <td>B</td>
-            </tr>
-            <tr>
-              <td>Zoom</td>
-              <td>Mouse wheel</td>
-              <td></td>
-            </tr>
-          </table>
-          <h3>Who's in control</h3>
+          <h3>The Timetable</h3>
+          <p>
+            <b>Space a p</b> plans this week and the next around your timetable. It reads the Google
+            calendars you pick, and keeps a <b>LifeHQ</b> calendar there up to date.
+          </p>
           <ul>
-            <li><b>You</b>: your input moves the character.</li>
-            <li><b>Roaming</b>: it wanders on its own. Starts when the window loses focus.</li>
-            <li><b>Sitting</b>: on a sofa, bench, chair or bed it stays put, even unfocused.</li>
+            <li>
+              <b>Tasks</b> with a due date get time before it (<code>⏱ 2h</code>). Priority signs
+              (⏫ 🔼 🔽) order them; <code>#skippable</code> lets one wait.
+            </li>
+            <li>
+              <b>Hobbies</b> live in one <code>Hobbies.md</code> note, a heading each, with their
+              time each week (<code>- weekly: 3h</code>). <b>Space a y</b> shows them as cards.
+            </li>
+            <li>
+              <b>Projects</b> (<code>type: project</code>) with <code>weekly: 4h</code> get theirs.
+            </li>
+            <li>
+              <b>Trips</b>: uni classes get getting ready and the bus before them, church gets the
+              car. Set yours in <b>Settings → Planner</b>.
+            </li>
           </ul>
+          <h3>Connect Google Calendar (once)</h3>
+          <p>
+            Make a free sign-in client in the Google Cloud console, paste it in Settings → Planner,
+            and press <b>Connect</b>. The wiki's Planner page has every click.
+          </p>
         </div>
         <div>
-          <h3>Furniture opens a console</h3>
-          <table>
-            <tr>
-              <td>Diary desk</td>
-              <td>type to add a stamped entry</td>
-            </tr>
-            <tr>
-              <td>Task board</td>
-              <td><code>add …</code>, a number to complete</td>
-            </tr>
-            <tr>
-              <td>Bookshelf</td>
-              <td>type to search, <code>open 2</code></td>
-            </tr>
-            <tr>
-              <td>Speaker</td>
-              <td><code>play</code> <code>next</code> <code>youtube</code></td>
-            </tr>
-            <tr>
-              <td>Screen, calendar, panel</td>
-              <td><code>open</code> the page in the app</td>
-            </tr>
-          </table>
-          <p>Every console knows <code>help</code>, <code>clear</code>, <code>exit</code>.</p>
-          <h3>Rooms</h3>
+          <h3>Places</h3>
           <p>
-            Bedroom, Cabin, Witch tower and Space pod. The sofa button at the top right of the hub
-            picks the room and its furniture. Rest the mouse on a button to see its name; <b>?</b>
-            shows the controls.
+            <code>:Place Uni</code> makes a place note: its kind (home, uni, church, restaurant…),
+            address, location (or a pasted Google Maps link), how you get there, and pictures.
           </p>
-          <h3>Desktop companion</h3>
-          <p>
-            <b>Settings → Show companion</b> (or the tray icon) puts your room, character and pets
-            on your desktop. On niri, add the window rule from the wiki. Create your character and
-            pick pets with the hub's T-shirt button.
-          </p>
+          <h3>The map</h3>
+          <ul>
+            <li><b>Space a w</b> pins every place, and every <code>[Café](geo:…)</code> link.</li>
+            <li>
+              Click a pin for a preview: picture, distance from home, address, its notes, what's
+              nearby, <b>Open note</b> and <b>Directions</b>.
+            </li>
+            <li>Type to filter your places; <b>Enter</b> finds an address.</li>
+            <li>Right-click the map to add a place there.</li>
+          </ul>
+          <div class="box">
+            <p>
+              The map is OpenStreetMap's: no account, no key. Addresses are found with Nominatim,
+              one search at a time, as its rules ask.
+            </p>
+          </div>
         </div>
       </div>
       <div class="foot">
         <span>LifeHQ guide · page 3 of 4</span
-        ><span>More: the wiki's "3D hub" and "Desktop companion"</span>
+        ><span>More: the wiki's "Planner" and "Places and map"</span>
       </div>
     </section>
 
-    <!-- Page 4: decorating and the project -->
+    <!-- Page 4: GitHub, sync and the project -->
     <section class="page">
-      <h2>Make it yours</h2>
+      <h2>GitHub, sync and backups</h2>
+      <img
+        src="img/board.webp"
+        alt=""
+        style="height: 70mm; object-fit: cover; object-position: top left; margin-bottom: 3mm"
+      />
       <div class="two">
         <div>
-          <h3>1 · Decorate the room</h3>
+          <h3>Projects that follow GitHub</h3>
           <ul>
-            <li>The sofa button (top right of the hub) opens the room panel.</li>
-            <li>Pick a room: Bedroom, Cabin, Witch tower or Space pod.</li>
             <li>
-              Every room has eleven places: bed, sofa, desk, window, board, shelf, music, lamp, side
-              table, plant and rug. Pick one of several pieces for each.
+              Give a project a <b>key</b> (<code>LIF</code>) and its <b>repository</b>. Its tasks
+              get ids: <code>LIF-1</code>, <code>LIF-2</code>…
+            </li>
+            <li>
+              Name ids in a commit, a branch (<code>lif-4-map</code>) or a pull request (<code
+                >Closes LIF-4, LIF-5</code
+              >).
+            </li>
+            <li>
+              They move by themselves: a commit → <b>In progress</b>, an open pull request →
+              <b>Verification</b>, merged → <b>Done</b>. Change the states in Settings → GitHub.
+            </li>
+            <li>
+              Each repository gets a note with its details, and a gallery of the screenshots in its
+              pull requests.
             </li>
           </ul>
-          <h3>2 · Create your character</h3>
+          <h3>Connect GitHub (once, 5 minutes)</h3>
           <p>
-            The T-shirt button opens the creator: body and face sliders, hair, clothes with a season
-            filter (spring, summer, autumn, winter) and extras. Try expressions on the Face page.
-          </p>
-          <h3>3 · Pick your pets</h3>
-          <p>
-            Up to four pets from fifteen animals: kitten, fox and owl in several coats, and a dozen
-            cube animals. They follow you, sit, play and nap.
-          </p>
-          <p>
-            All models come from free, open asset packs. The README lists every one with its author
-            and licence.
-          </p>
-          <h3>4 · Graphics and games</h3>
-          <p>
-            The hub's graphics button picks <b>Full</b>, <b>Eco</b> (default),
-            <b>Processor</b> (leaves the graphics card to your games) or <b>Off</b>, also from the
-            tray. While a game runs the hub pauses, or draws lightly if you prefer.
+            Make your own GitHub App with <b>Enable Device Flow</b> and read-only Contents and Pull
+            requests. Paste its client ID in Settings → GitHub, install it on your repositories, and
+            sign in with the code it shows. No token, no secret.
           </p>
         </div>
         <div>
+          <h3>Sync and backups</h3>
+          <ul>
+            <li>
+              <b>Settings → Sync → Start</b> gives a pairing code; <b>Join</b> with it on your other
+              computers. They sync directly, end-to-end encrypted.
+            </li>
+            <li>
+              <b>Settings → Backups</b> saves the whole vault in one encrypted file, daily or
+              weekly.
+            </li>
+            <li>
+              Optional: your own <b>LifeHQ server</b> in Docker, for backups and syncing from afar.
+            </li>
+          </ul>
           <h3>How the project is run</h3>
           <div class="box">
             <ul>
+              <li><b>develop</b>: all work, through pull requests, with checks on each.</li>
               <li>
-                <b>develop</b>: all work, through pull requests. CI runs format, type and unit
-                checks.
+                <b>main</b>: only working code. Merging into it tests everything on Linux and
+                Windows and publishes a release.
               </li>
-              <li>
-                <b>main</b>: only working code. Merging develop into main runs every test on Linux
-                and Windows, builds the installers and publishes a release (SemVer, notes from
-                <code>CHANGELOG.md</code>).
-              </li>
-              <li>
-                <b>gh-pages</b>: the website. The <b>wiki</b> holds the guides. Both are published
-                automatically from PRs.
-              </li>
+              <li>The website and these guides are published automatically.</li>
             </ul>
           </div>
-          <h3>Links</h3>
-          <ul>
-            <li>Website: <b>nathandsanta.github.io/LifeHQ</b></li>
-            <li>Downloads: <b>github.com/NathanDSanta/LifeHQ/releases</b></li>
-            <li>Guides: <b>github.com/NathanDSanta/LifeHQ/wiki</b></li>
-          </ul>
           <h3>If something looks wrong</h3>
           <ul>
             <li>
               Blank window on Wayland + NVIDIA: start with
               <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>.
             </li>
-            <li>
-              Hub slow: pick <b>Eco</b> or <b>Full</b> on its graphics button, and make sure your
-              GPU drivers are in use (<code>prime-run</code> on hybrid laptops).
-            </li>
             <li>Anything else: the wiki's Troubleshooting page, or open an issue.</li>
           </ul>
+          <p>
+            Website <b>nathandsanta.github.io/LifeHQ</b> · Downloads
+            <b>github.com/NathanDSanta/LifeHQ/releases</b> · Guides <b>…/LifeHQ/wiki</b>
+          </p>
         </div>
       </div>
       <div class="foot">

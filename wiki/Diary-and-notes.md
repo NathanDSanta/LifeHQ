@@ -35,7 +35,7 @@ Choose where banners show in **Settings → Appearance** (every note, only diary
 
 Type `[[` and a list of everything you can link to opens: notes first, then pictures and other files. Keep typing to narrow it (letters in order work too: `lhq` finds LifeHQ), move with the arrows or **Ctrl+N** / **Ctrl+P**, and pick with **Enter** or **Tab**. Type `#` after a note's name to link to one of its headings, e.g. `[[LifeHQ#Plans]]`. If nothing fits, the last line makes a link to a new note. Show a different label with `[[Ana Ruiz|Ana]]`. Links show as coloured chips; click one to open it (Ctrl+click on the line you are editing). At the bottom of each note, **Linked from** lists every note that links to it, with the line around the link. It stays at the bottom while you scroll.
 
-## Folder indexes (hubs)
+## Folder indexes
 
 Any folder can have an **index**: a plain `Index.md` file that lists everything inside the folder and keeps that list up to date. It makes folders show up as hubs in Obsidian's graph and gives you a page to write an introduction to the folder.
 
