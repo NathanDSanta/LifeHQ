@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 
 - **Places**: place notes (`:Place Name`) with a card for their kind, address, location (coordinates or a pasted Google Maps / OpenStreetMap link), how you get there from home, and a picture with a gallery. Any note can have a location, and `[name](geo:lat,lng)` links pin spots inside notes.
@@ -26,15 +28,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- The dashboard pop-out's controls had no border colour.
-
-## [0.2.1] - 2026-12-16
-
-### Fixed
-
 - The 3D hub and the desktop companion stayed black: their process was missing commands that the notes and settings code started using in 0.2.0.
 - Saving in the hub or the companion (a room, an outfit, a note) no longer stops their process, and sync picks up those changes straight away.
 - Notes written in the hub show at once in the main window and in pop-out dashboards.
+- The dashboard pop-out's controls had no border colour.
 
 ## [0.2.0] - 2026-12-16
 
@@ -139,7 +136,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.1...HEAD
-[0.2.1]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.2.1
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0
