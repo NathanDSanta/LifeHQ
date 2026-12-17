@@ -6,6 +6,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The 3D hub and the desktop companion stayed black: their process was missing commands that the notes and settings code started using in 0.2.0.
+- Saving in the hub or the companion (a room, an outfit, a note) no longer stops their process, and sync picks up those changes straight away.
+- Notes written in the hub show at once in the main window and in pop-out dashboards.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
