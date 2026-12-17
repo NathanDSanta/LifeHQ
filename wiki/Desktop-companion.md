@@ -8,7 +8,7 @@ Your whole room can float on your desktop as a little diorama: the room you chos
 
 - Turn it on in **Settings → Desktop → Show**, or from the tray menu (**Desktop companion**).
 - Drag it anywhere with the mouse.
-- Hover it to see its buttons: ♫ opens YouTube Music, × hides it.
+- Hover it to see its buttons: the music note opens YouTube Music, the cross hides it.
 
 ## niri (and noctalia)
 

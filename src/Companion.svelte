@@ -9,6 +9,7 @@
   import { onSettingsChanged } from "./lib/app/settingsSync";
   import { dressCharacter, dressPets } from "./lib/hub/dress";
   import { themeById } from "./lib/hub/rooms";
+  import Icon from "./lib/ui/Icon.svelte";
   import { loadGraphics, onGraphicsChanged, type HubGraphics } from "./lib/hub/render/graphics";
   import { duringGame, loadGame, onGameChanged } from "./lib/hub/render/game";
 
@@ -86,8 +87,16 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="companion" bind:this={container} onpointerdown={drag}>
   <div class="bar">
-    <button onclick={() => invoke("youtube_open").catch(() => {})} title="Music">♫</button>
-    <button onclick={() => getCurrentWindow().hide()} title="Hide">×</button>
+    <button
+      onclick={() => invoke("youtube_open").catch(() => {})}
+      title="Music"
+      aria-label="Open YouTube Music"
+    >
+      <Icon name="music" size={14} />
+    </button>
+    <button onclick={() => getCurrentWindow().hide()} title="Hide" aria-label="Hide">
+      <Icon name="x" size={14} />
+    </button>
   </div>
 </div>
 
@@ -114,7 +123,10 @@
     opacity: 1;
   }
   .bar button {
-    padding: 0.1rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem;
     background: rgb(15 18 38 / 0.8);
   }
 </style>
