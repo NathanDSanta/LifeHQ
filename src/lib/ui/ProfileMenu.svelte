@@ -33,10 +33,7 @@
       {/each}
     </div>
   </div>
-  <p class="muted small">
-    This profile is how others will see you in multiplayer rooms, which are coming later. It stays
-    on this vault for now.
-  </p>
+  <p class="muted small">Saved in this vault's settings, so it follows the vault when it syncs.</p>
   <button onclick={() => (ui.profileOpen = false)}>Close</button>
 </div>
 

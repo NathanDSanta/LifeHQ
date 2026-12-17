@@ -1,9 +1,3 @@
-import { DEFAULT_LOOK, normalizeLook, type AvatarLook } from "../hub/avatar/look";
-import { DEFAULT_PETS, normalizePets, type PetLook } from "../hub/pets/look";
-import { normalizePanels, type PanelChoice } from "../hub/popups/panels";
-import { normalizeRoom } from "../hub/rooms/choice";
-import type { RoomChoice } from "../hub/rooms/types";
-import { normalizePlace, type Place } from "../hub/sky/weather";
 import type { KeymapOverrides } from "../keys/keymap";
 import { isPalette, type FolderPalette } from "../sidebar/folderColors";
 import { DEFAULT_PLANNER, normalizePlanner, type PlannerSettings } from "../planner/settings";
@@ -21,7 +15,7 @@ export interface GraphPrefs {
   depth: number;
 }
 
-/** Your local profile. Multiplayer rooms will use it later; for now it lives in settings. */
+/** Your profile: the name and colour on the round button at the top right. */
 export interface Profile {
   id: string;
   name: string;
@@ -35,18 +29,7 @@ export interface Settings {
   theme: "dark" | "light";
   /** The gradient folders are coloured with in the sidebar and the graph. */
   folderColors: FolderPalette;
-  mode: "normal" | "hub";
   musicFolder: string;
-  /** The hub room: its theme and the furniture picked for each place. */
-  room: RoomChoice;
-  avatar: AvatarLook;
-  pets: PetLook[];
-  /** What each piece of furniture shows when you use it. */
-  hubPanels: PanelChoice;
-  /** Gallery pictures pinned to the hub's picture board. */
-  boardPictures: string[];
-  /** Where you are, for the hub window's daylight and weather. Null: guess from the clock. */
-  place: Place | null;
   vimMode: boolean;
   lineNumbers: "off" | "relative" | "absolute";
   banners: "all" | "daily" | "off";
@@ -67,14 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vaultName: "",
   theme: "dark",
   folderColors: "aurora",
-  mode: "normal",
   musicFolder: "",
-  room: { theme: "bedroom", picks: {} },
-  avatar: DEFAULT_LOOK,
-  pets: DEFAULT_PETS,
-  hubPanels: {},
-  boardPictures: [],
-  place: null,
   vimMode: true,
   lineNumbers: "relative",
   banners: "all",
@@ -99,14 +75,6 @@ export function parseSettings(json: string | null): Settings {
       profile: { ...DEFAULT_SETTINGS.profile, ...saved.profile },
       graph: { ...DEFAULT_SETTINGS.graph, ...saved.graph },
     };
-    merged.avatar = normalizeLook(saved.avatar);
-    merged.pets = saved.pets === undefined ? DEFAULT_PETS : normalizePets(saved.pets);
-    merged.hubPanels = normalizePanels(saved.hubPanels);
-    merged.boardPictures = Array.isArray(saved.boardPictures)
-      ? saved.boardPictures.filter((p: unknown) => typeof p === "string")
-      : [];
-    merged.place = normalizePlace(saved.place);
-    merged.room = normalizeRoom(saved.room);
     merged.planner = normalizePlanner(saved.planner);
     merged.github = normalizeGitHub(saved.github);
     if (!isPalette(merged.folderColors)) merged.folderColors = DEFAULT_SETTINGS.folderColors;
@@ -117,7 +85,7 @@ export function parseSettings(json: string | null): Settings {
   }
 }
 
-/** Gives the profile a stable id the first time, so rooms can tell people apart later. */
+/** Gives the profile a stable id the first time. */
 function withProfileId(settings: Settings): Settings {
   if (settings.profile.id) return settings;
   const id = globalThis.crypto?.randomUUID?.() ?? `p-${Date.now().toString(36)}`;

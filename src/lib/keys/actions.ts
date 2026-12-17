@@ -11,15 +11,9 @@ import { insertStamp } from "../vault/daily";
 import { diaryDay } from "../vault/tasks";
 import { addDays } from "../dashboard/calendar";
 import { music } from "../music/player.svelte";
-import { openHubWindow } from "../hub/window/host.svelte";
 import { board } from "../projects/openBoard";
 import { workspace } from "../workspace/workspace.svelte";
 import { graphState } from "../graph/graphStore.svelte";
-
-/** Opens the hub in its own window; in a browser, where there are no windows, it fills the page. */
-async function openHub() {
-  if (!(await openHubWindow())) await app.updateSettings({ mode: "hub" });
-}
 
 /** Opens the graph page: of the whole vault, or around one note. */
 function openGraph(focus: string | null) {
@@ -123,7 +117,6 @@ export const ACTIONS: Action[] = [
   { id: "view.tasks", desc: "Tasks", run: () => app.go("tasks") },
   { id: "view.music", desc: "Music page", run: () => app.go("music") },
   { id: "view.settings", desc: "Settings", run: () => app.go("settings") },
-  { id: "view.hub", desc: "3D hub", run: openHub },
   { id: "view.graph", desc: "Graph of all notes", run: () => openGraph(null) },
   { id: "view.map", desc: "Map of your places", run: () => app.go("map") },
   { id: "view.planner", desc: "Timetable", run: () => app.go("planner") },

@@ -11,6 +11,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    include: ["src/**/*.test.ts", "tools/**/*.test.js"],
+    include: ["src/**/*.test.ts"],
   },
 });

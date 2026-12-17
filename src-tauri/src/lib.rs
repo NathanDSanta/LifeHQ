@@ -2,12 +2,8 @@
 
 mod commands;
 mod device;
-mod games;
 mod github;
 mod google;
-mod graphics;
-mod hub_child;
-mod hub_process;
 mod places;
 mod popouts;
 mod settings;
@@ -27,9 +23,6 @@ pub struct AppState {
 
 pub fn run() {
     let context = tauri::generate_context!();
-    if hub_child::wanted() {
-        return hub_child::run(context);
-    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -38,10 +31,6 @@ pub fn run() {
             app.manage(AppState {
                 vault: Mutex::new(Vault::new(vault_path)),
             });
-            let hub_graphics = graphics::load(app.handle());
-            app.manage(graphics::GraphicsState(Mutex::new(hub_graphics)));
-            app.manage(hub_process::HubProcess::default());
-            hub_process::relay_events(app.handle());
             app.manage(sync::Hub::default());
             app.manage(google::GoogleState::default());
             app.manage(github::GitHubState::default());
@@ -91,7 +80,6 @@ pub fn run() {
             commands::vault_read_bytes,
             commands::vault_write_bytes,
             commands::music_scan,
-            windows::hub_open,
             github::github_status,
             github::github_sign_in_start,
             github::github_sign_in_poll,
@@ -120,12 +108,8 @@ pub fn run() {
             popouts::dashboard_window_screens,
             popouts::dashboard_window_place,
             popouts::main_focus,
-            windows::companion_open,
-            windows::companion_close,
             windows::youtube_open,
             windows::youtube_control,
-            graphics::hub_graphics_get,
-            graphics::hub_graphics_set,
         ])
         .run(context)
         .expect("error while running LifeHQ");

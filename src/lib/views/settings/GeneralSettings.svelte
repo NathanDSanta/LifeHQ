@@ -29,7 +29,7 @@
   {#if desktop}<button onclick={chooseVault}>Change…</button>{/if}
 </Row>
 
-<Row label="Your name" hint="For your profile; rooms will use it later.">
+<Row label="Your name" hint="Its first letter is on your profile button, top right.">
   <input
     type="text"
     value={profile.name}

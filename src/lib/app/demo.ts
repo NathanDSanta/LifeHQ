@@ -11,7 +11,7 @@ export function welcomeNotes(today: Date): Record<string, string> {
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
     "Projects/LifeHQ.md":
-      "---\ntype: project\nkey: LIF\nrepo: NathanDSanta/LifeHQ\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\nTasks get ids (LIF-4): name one in a commit, a branch or a pull request and it moves on the board.\n\n- [x] Install LifeHQ LIF-1\n- [ ] Pop-out dashboards LIF-2\n- [/] Decorate my room LIF-3\n- [ ] Places and a map LIF-4\n- [ ] Timetable LIF-5\n- [ ] Hobbies page LIF-6\n- [ ] Add a pet LIF-7\n- [ ] Sync status in the tray LIF-9\n",
+      "---\ntype: project\nkey: LIF\nrepo: NathanDSanta/LifeHQ\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\nTasks get ids (LIF-4): name one in a commit, a branch or a pull request and it moves on the board.\n\n- [x] Install LifeHQ LIF-1\n- [ ] Pop-out dashboards LIF-2\n- [/] Weekly review template LIF-3\n- [ ] Places and a map LIF-4\n- [ ] Timetable LIF-5\n- [ ] Hobbies page LIF-6\n- [ ] Reading list LIF-7\n- [ ] Sync status in the tray LIF-9\n",
     "Places/Home.md": place(
       "home",
       "Plaça de la Independència, Girona",
@@ -101,7 +101,8 @@ Everything you write is a plain Markdown file in your vault folder, so Obsidian 
 - **Links**: type \`[[\` and a note's name to link notes together.
 - **Places**: \`:Place Name\` makes a note for a place; the **map** in the top bar shows them all.
 - **Jump**: press **s** and a letter, then the red label, to jump anywhere on screen.
-- **Hub**: switch to the 3D hub in the top bar and walk to furniture to use the app like a game.
+- **Timetable**: the planner fits your tasks, hobbies and projects around your week (**Space a p**).
+- **GitHub**: a project can follow a repository, and its tasks move as you commit (Settings → GitHub).
 
 - [ ] Write my first diary entry
 `;

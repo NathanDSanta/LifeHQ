@@ -1,8 +1,6 @@
 import type { Component } from "svelte";
-import { isTauri } from "../../fs/tauriStore";
 import AppearanceSettings from "./AppearanceSettings.svelte";
 import DangerZone from "./DangerZone.svelte";
-import DesktopSettings from "./DesktopSettings.svelte";
 import EditorSettings from "./EditorSettings.svelte";
 import GeneralSettings from "./GeneralSettings.svelte";
 import KeymapSettings from "./KeymapSettings.svelte";
@@ -90,15 +88,6 @@ export function categories(): Category[] {
       component: ServerSettings,
     },
   ];
-  if (isTauri()) {
-    list.push({
-      id: "desktop",
-      label: "Desktop",
-      icon: "monitor-smartphone",
-      blurb: "Things that live outside the window.",
-      component: DesktopSettings,
-    });
-  }
   list.push({
     id: "danger",
     label: "Danger zone",
