@@ -49,9 +49,6 @@
   <button class="ghost icon" onclick={() => app.go("map")} title="Map">
     <Icon name="map" size={17} />
   </button>
-  <button class="ghost icon" onclick={() => runAction("view.hub")} title="Open the 3D hub">
-    <Icon name="hub" size={17} />
-  </button>
   <button class="ghost icon" onclick={() => app.go("settings")} title="Settings">
     <Icon name="settings" size={17} />
   </button>

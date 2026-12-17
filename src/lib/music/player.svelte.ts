@@ -20,7 +20,7 @@ interface YoutubeState {
 
 /**
  * One music player for the whole app. It plays local files itself and
- * remote-controls the YouTube Music window. The hub's speakers read `level`.
+ * remote-controls the YouTube Music window.
  */
 class MusicPlayer {
   source = $state<"local" | "youtube">("local");
@@ -29,8 +29,6 @@ class MusicPlayer {
   playing = $state(false);
   title = $state("");
   artist = $state("");
-  /** 0..1, pulses while music plays; drives furniture animation. */
-  level = $state(0);
 
   private audio = typeof Audio === "undefined" ? null : new Audio();
 
@@ -91,12 +89,6 @@ class MusicPlayer {
     this.source = "youtube";
     if (isTauri()) await invoke("youtube_open");
     else window.open("https://music.youtube.com", "_blank");
-  }
-
-  /** Called every animation frame by whoever shows the music (the hub). */
-  tick(time: number) {
-    const beat = Math.max(0, Math.sin(time * 0.0075)) ** 4;
-    this.level = this.playing ? 0.25 + 0.75 * beat : 0;
   }
 
   private youtube(action: string) {

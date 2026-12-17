@@ -58,7 +58,7 @@ class Keys {
 
   /** The window's keydown handler, in the capture phase so it runs before the editor. */
   handle = (event: KeyboardEvent) => {
-    if (app.settings.mode !== "normal" || isModifierOnly(event)) return;
+    if (isModifierOnly(event)) return;
     if (flash.key(event)) return stop(event);
     // Open menus, dialogs and the cmdline handle their own keys.
     if (cmdline.open || contextMenu.current || dialog.current || ui.settingsOpen) return;

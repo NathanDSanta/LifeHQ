@@ -30,7 +30,7 @@
     "active": true,
     "targets": ["appimage", "deb", "rpm", "nsis", "msi"],
     "category": "Productivity",
-    "shortDescription": "Your life's headquarters: notes, diary, dashboard and a cozy 3D hub.",
+    "shortDescription": "Your life's headquarters: notes, diary, tasks, a planner, a map and GitHub projects.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

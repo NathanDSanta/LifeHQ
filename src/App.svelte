@@ -76,11 +76,6 @@
     <img src="/logo.svg" alt="" width="96" height="96" />
     <p class="muted">Opening your vault…</p>
   </main>
-{:else if app.settings.mode === "hub"}
-  <!-- Loaded on demand: the 3D hub lives in its own chunk with Three.js. -->
-  {#await import("./lib/hub/HubView.svelte") then { default: HubView }}
-    <div class="full" in:fade={{ duration: 240 }}><HubView /></div>
-  {/await}
 {:else}
   <div class="shell" in:fade={{ duration: 240 }}>
     <TopBar />
@@ -106,11 +101,8 @@
     gap: 0.5rem;
     height: 100vh;
   }
-  .full,
   .shell {
     height: 100vh;
-  }
-  .shell {
     display: flex;
     flex-direction: column;
   }

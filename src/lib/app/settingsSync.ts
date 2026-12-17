@@ -3,8 +3,8 @@ import { isTauri } from "../fs/tauriStore";
 import type { Settings } from "./settings";
 
 /**
- * Tells the other LifeHQ windows (like the desktop companion) that settings
- * changed, so your new outfit or room shows up there straight away.
+ * Tells the other LifeHQ windows (popped-out dashboards) that settings changed,
+ * so a new theme or palette shows up there straight away.
  */
 const EVENT = "lifehq://settings-changed";
 
