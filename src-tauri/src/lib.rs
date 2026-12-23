@@ -6,6 +6,7 @@ mod github;
 mod google;
 mod places;
 mod popouts;
+mod repos;
 mod settings;
 mod sync;
 mod tray;
@@ -92,6 +93,12 @@ pub fn run() {
             github::github_commits,
             github::github_release,
             github::github_pull_pictures,
+            repos::repos_settings,
+            repos::repos_set_folder,
+            repos::repos_leave_alone,
+            repos::repos_list,
+            repos::repos_update,
+            repos::repos_reveal,
             google::google_status,
             google::google_set_client,
             google::google_connect,

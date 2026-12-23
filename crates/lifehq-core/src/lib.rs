@@ -10,6 +10,7 @@ pub mod geocode;
 pub mod github;
 pub mod google;
 mod music;
+pub mod repos;
 pub mod server;
 pub mod sync;
 mod vault;
