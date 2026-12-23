@@ -2,7 +2,7 @@ import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 
 /**
- * Vim's scrolloff: keeps a few lines visible above and below the cursor.
+ * Keeps a few lines visible above and below the cursor.
  * The note scrolls in the page around the editor, not in the editor itself, so this
  * scrolls that page. (CodeMirror's scrollMargins would also hide popups, like the
  * [[link]] suggestions, near the top and bottom of a note.)

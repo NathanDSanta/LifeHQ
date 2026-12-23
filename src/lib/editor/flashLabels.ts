@@ -61,7 +61,7 @@ export function blockStarts(text: string, offset = 0): { from: number; to: numbe
   return starts;
 }
 
-/** The next match after the cursor (or before it, going back), wrapping around like Vim's n and N. */
+/** The next match after the cursor (or before it, going back), wrapping around the ends. */
 export function nextMatch(
   text: string,
   pattern: string,

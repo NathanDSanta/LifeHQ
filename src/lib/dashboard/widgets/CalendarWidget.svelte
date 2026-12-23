@@ -3,7 +3,7 @@
   import type { CalendarView } from "../../app/settings";
   import { noteIndex } from "../../app/noteIndex.svelte";
   import { isoDate } from "../../vault/daily";
-  import Icon from "../../ui/Icon.svelte";
+  import LucideIcon from "../../ui/icons/LucideIcon.svelte";
   import {
     eventsByDay,
     minutesOf,
@@ -57,7 +57,7 @@
       onclick={() => (anchor = shiftAnchor(view, anchor, -1))}
       aria-label="Back"
     >
-      <Icon name="prev" size={14} />
+      <LucideIcon name="chevron-left" size={14} />
     </button>
     <button class="ghost nav" onclick={() => (anchor = new Date())}>Today</button>
     <button
@@ -65,7 +65,7 @@
       onclick={() => (anchor = shiftAnchor(view, anchor, 1))}
       aria-label="Forward"
     >
-      <Icon name="next" size={14} />
+      <LucideIcon name="chevron-right" size={14} />
     </button>
     <strong class="title">{viewTitle(view, anchor)}</strong>
     <div class="switch" role="tablist">
@@ -151,22 +151,22 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.85rem;
+    gap: 6px;
+    font-size: 13px;
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 4px;
     flex-wrap: wrap;
   }
   .nav {
-    padding: 0.15rem 0.4rem;
+    padding: 2px 6px;
     display: inline-flex;
     align-items: center;
   }
   .title {
-    margin: 0 auto 0 0.4rem;
+    margin: 0 auto 0 6px;
   }
   .switch {
     display: flex;
@@ -175,13 +175,14 @@
     padding: 2px;
   }
   .switch button {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.78rem;
+    padding: 2px 8px;
+    min-height: 24px;
+    font-size: 13px;
     color: var(--muted);
   }
   .switch button.on {
-    background: var(--accent);
-    color: #fff;
+    background: var(--panel);
+    color: var(--text);
   }
   .month {
     flex: 1;
@@ -193,14 +194,15 @@
   }
   .head {
     text-align: center;
-    font-size: 0.72rem;
+    font-size: 12px;
   }
   .cell {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
     gap: 1px;
-    padding: 0.15rem 0.25rem;
+    padding: 2px 4px;
     border-radius: 6px;
     background: var(--panel-2);
     overflow: hidden;
@@ -211,21 +213,19 @@
     opacity: 0.45;
   }
   .cell.today .num {
-    background: var(--accent);
-    color: #fff;
-    border-radius: 999px;
-    padding: 0 0.35rem;
-    align-self: flex-start;
+    color: var(--accent);
   }
   .num {
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
   }
   .pill {
-    font-size: 0.68rem;
-    padding: 0 0.3rem;
+    font-size: 12px;
+    padding: 0 4px;
     border-radius: 4px;
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    display: block;
+    min-height: 0;
+    background: var(--accent-bg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -233,32 +233,32 @@
   }
   .pill.task {
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--soft);
   }
   .pill.done {
     text-decoration: line-through;
     opacity: 0.6;
   }
   .more {
-    font-size: 0.68rem;
+    font-size: 12px;
   }
   .week {
     display: grid;
-    grid-template-columns: 3rem repeat(var(--cols), 1fr);
+    grid-template-columns: 48px repeat(var(--cols), 1fr);
     gap: 2px;
   }
   .dayhead {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0.1rem;
+    padding: 2px;
     line-height: 1.2;
   }
   .dayhead.today strong {
     color: var(--accent);
   }
   .small {
-    font-size: 0.65rem;
+    font-size: 12px;
     align-self: center;
   }
   .allday {
@@ -275,7 +275,7 @@
   .timetable {
     position: relative;
     display: grid;
-    grid-template-columns: 3rem repeat(var(--cols), 1fr);
+    grid-template-columns: 48px repeat(var(--cols), 1fr);
     gap: 2px;
   }
   .hours {
@@ -283,8 +283,8 @@
   }
   .hours span {
     position: absolute;
-    right: 0.3rem;
-    font-size: 0.68rem;
+    right: 4px;
+    font-size: 12px;
     color: var(--muted);
     transform: translateY(-50%);
   }
@@ -302,17 +302,17 @@
     border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   }
   .event {
+    display: block;
     position: absolute;
     left: 2px;
     right: 2px;
     height: 40px;
-    padding: 0.15rem 0.35rem;
-    font-size: 0.72rem;
+    padding: 2px 6px;
+    font-size: 12px;
     line-height: 1.25;
     text-align: left;
     overflow: hidden;
     border-radius: 6px;
-    background: color-mix(in srgb, var(--accent) 28%, var(--panel));
-    border-left: 3px solid var(--accent);
+    background: var(--accent-bg);
   }
 </style>

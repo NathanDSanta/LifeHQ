@@ -1,187 +1,230 @@
 <script lang="ts">
+  import { slide } from "svelte/transition";
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
+  import { ui } from "../app/ui.svelte";
   import { noteTitle } from "../fs/path";
-  import Icon from "../ui/Icon.svelte";
-  import { findTasks, groupTasks, toggleTaskLine, type Task } from "../vault/tasks";
+  import { keys } from "../keys/keys.svelte";
+  import { NORMAL, priorityLabel, taskMeta, taskTitle } from "../planner/items";
+  import { changeNote, taskMenu } from "../planner/taskMenu";
   import { stateLabel } from "../projects/states";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { contextMenu } from "../ui/menu.svelte";
+  import { ease } from "../ui/motion";
+  import { dayLabel, isoDate } from "../vault/daily";
+  import { formatDuration } from "../vault/duration";
+  import { plainLinks } from "../vault/links";
+  import { diaryDay, findTasks, groupTasks, toggleTaskLine, type Task } from "../vault/tasks";
 
   /**
-   * Read-only: tasks are written in project notes and the diary. Here you only see
-   * what is due and tick things off.
+   * Every task in every note, by when it is due. Tasks are lines in notes, so ticking one
+   * here ticks it there.
    */
   let showDone = $state(false);
+  /** Just ticked: they stay a moment, crossed out, before they leave. */
+  let settling = $state<string[]>([]);
 
-  const groups = $derived(groupTasks(noteIndex.notes.flatMap(findTasks), new Date()));
-  const sections = $derived([
-    { title: "Overdue", tasks: groups.overdue, tone: "danger" },
-    { title: "Today", tasks: groups.today, tone: "accent" },
-    { title: "Upcoming", tasks: groups.upcoming, tone: "" },
-    { title: "Someday", tasks: groups.other, tone: "" },
-    ...(showDone ? [{ title: "Done", tasks: groups.done, tone: "" }] : []),
-  ]);
+  const key = (t: Task) => `${t.path}:${t.line}`;
+  const today = $derived(isoDate(new Date()));
+  const groups = $derived(
+    groupTasks(
+      noteIndex.notes
+        .flatMap(findTasks)
+        .map((t) => (settling.includes(key(t)) ? { ...t, done: false } : t)),
+      new Date(),
+    ),
+  );
+  const sections = $derived(
+    [
+      { title: "Late", tasks: groups.overdue },
+      { title: "Today", tasks: groups.today },
+      { title: "Coming up", tasks: groups.upcoming },
+      { title: "Someday", tasks: groups.other },
+      { title: "Done", tasks: showDone ? groups.done.toReversed().slice(0, 100) : [] },
+    ].filter((s) => s.tasks.length),
+  );
+  const open = $derived(groups.overdue.length + groups.today.length);
 
   async function toggle(task: Task) {
-    const content = await app.vault!.read(task.path);
-    await app.vault!.save(task.path, toggleTaskLine(content, task.line));
-    await noteIndex.reload();
+    const id = key(task);
+    const ticking = !task.done && !settling.includes(id);
+    if (ticking) {
+      settling = [...settling, id];
+      setTimeout(() => (settling = settling.filter((k) => k !== id)), 900);
+    } else settling = settling.filter((k) => k !== id);
+    await changeNote(task.path, (content) => toggleTaskLine(content, task.line));
+  }
+
+  /** "Friday", "2h", "High priority": what the task's signs say, in words. */
+  function details(task: Task): string[] {
+    const meta = taskMeta(task.text);
+    return [
+      task.mark !== " " && !/x/i.test(task.mark) ? stateLabel(task.mark) : "",
+      task.due && task.due !== today ? dayLabel(task.due) : "",
+      meta.on ? `Do ${dayLabel(meta.on).toLowerCase()}` : "",
+      meta.minutes ? formatDuration(meta.minutes) : "",
+      meta.priority !== NORMAL ? `${priorityLabel(meta.priority)} priority` : "",
+      meta.skippable ? "Skippable" : "",
+    ].filter(Boolean);
+  }
+
+  function source(path: string): string {
+    const day = diaryDay(path);
+    return day ? dayLabel(day) : noteTitle(path);
   }
 </script>
 
-<section class="tasks">
-  <header>
-    <div>
-      <h1>Tasks</h1>
-      <p class="muted">
-        Write tasks as <code>- [ ] something</code> in any note; add <code>📅 2026-12-24</code> for a
-        due date.
-      </p>
-    </div>
-    <label>
-      <input type="checkbox" bind:checked={showDone} /> Show done ({groups.done.length})
-    </label>
-  </header>
+<div class="view">
+  <div class="page">
+    <header class="view-head">
+      <div>
+        <h1>Tasks</h1>
+        <p>{open ? `${open} to do today` : "Nothing left for today"}</p>
+      </div>
+      {#if groups.done.length}
+        <button class="ghost" onclick={() => (showDone = !showDone)}>
+          {showDone ? "Hide done" : "Show done"}
+        </button>
+      {/if}
+    </header>
 
-  <div class="summary">
-    <div class="stat today"><strong>{groups.today.length}</strong> today</div>
-    <div class="stat danger"><strong>{groups.overdue.length}</strong> overdue</div>
-    <div class="stat"><strong>{groups.upcoming.length}</strong> upcoming</div>
+    <button class="add" onclick={() => (ui.quickAdd = "")}>
+      <LucideIcon name="plus" />
+      <span>Add a task</span>
+      <kbd>{keys.hint("quickadd.open")}</kbd>
+    </button>
+
+    {#each sections as section (section.title)}
+      <section transition:slide={{ duration: 240, easing: ease }}>
+        <h3 class:late={section.title === "Late"}>{section.title}</h3>
+        <ul>
+          {#each section.tasks as task (key(task))}
+            {@const ticked = task.done || settling.includes(key(task))}
+            <li
+              class:done={ticked}
+              out:slide={{ duration: 260, easing: ease }}
+              oncontextmenu={(e) => contextMenu.show(e, taskMenu(task))}
+            >
+              <input
+                type="checkbox"
+                checked={ticked}
+                aria-label={taskTitle(task.text)}
+                onchange={() => toggle(task)}
+              />
+              <button class="words" onclick={() => app.open(task.path, task.line)}>
+                <span class="title">{plainLinks(taskTitle(task.text))}</span>
+                {#each details(task) as detail, i (i)}
+                  <span class="detail" class:late={section.title === "Late" && i === 0}>
+                    {detail}
+                  </span>
+                {/each}
+              </button>
+              <span class="source">{source(task.path)}</span>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/each}
   </div>
-
-  {#each sections as section (section.title)}
-    {#if section.tasks.length}
-      <h2 class={section.tone}>
-        {section.title} <span class="muted">{section.tasks.length}</span>
-      </h2>
-      <ul>
-        {#each section.tasks as task (task.path + task.line)}
-          <li class:done={task.done}>
-            <input
-              type="checkbox"
-              checked={task.done}
-              aria-label="Done"
-              onchange={() => toggle(task)}
-            />
-            <span class="text">{task.text}</span>
-            {#if task.mark !== " " && !task.done}<span class="state">
-                {stateLabel(task.mark)}
-              </span>{/if}
-            {#if task.due}<span class="due"><Icon name="calendar" size={13} />{task.due}</span>{/if}
-            <button class="ghost source" onclick={() => app.open(task.path, task.line)}>
-              {noteTitle(task.path)}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  {/each}
-  {#if !groups.today.length && !groups.overdue.length}
-    <p class="muted empty">Nothing due today. Enjoy it.</p>
-  {/if}
-</section>
+</div>
 
 <style>
-  .state {
-    flex: none;
-    padding: 0.05rem 0.5rem;
-    border-radius: 999px;
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .add {
+    width: calc(100% + 24px);
+    height: 40px;
+    margin: 0 -12px 8px;
+    padding: 0 12px;
+    gap: 12px;
+    justify-content: flex-start;
+    background: none;
+    color: var(--muted);
+  }
+  .add:hover:not(:disabled) {
     background: var(--panel-2);
-    font-size: 0.76rem;
-    color: var(--muted);
-  }
-  .tasks {
-    padding: 1.5rem max(2rem, calc((100% - 46rem) / 2));
-    overflow: auto;
-    height: 100%;
-  }
-  header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  h1 {
-    margin: 0;
-  }
-  header p {
-    margin: 0.3rem 0 0;
-    font-size: 0.85rem;
-  }
-  header label {
-    white-space: nowrap;
-    color: var(--muted);
-  }
-  .summary {
-    display: flex;
-    gap: 0.6rem;
-    margin: 1.2rem 0 0.5rem;
-  }
-  .stat {
-    flex: 1;
-    padding: 0.7rem 0.9rem;
-    border-radius: var(--radius-sm);
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-  .stat strong {
-    display: block;
-    font-size: 1.5rem;
     color: var(--text);
   }
-  .stat.today strong,
-  h2.accent {
-    color: var(--accent);
+  .add kbd {
+    margin-left: auto;
+    background: none;
+    opacity: 0;
+    transition: opacity var(--quick);
   }
-  .stat.danger strong,
-  h2.danger {
-    color: var(--danger);
+  .add:hover kbd {
+    opacity: 1;
   }
-  h2 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin: 1.4rem 0 0.3rem;
+  section {
+    padding-bottom: 24px;
+  }
+  h3 {
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .late {
+    color: var(--danger) !important;
   }
   ul {
-    list-style: none;
+    margin: 0 -12px;
     padding: 0;
-    margin: 0;
+    list-style: none;
   }
   li {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.35rem 0.2rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--quick);
   }
-  .text {
+  li:hover {
+    background: color-mix(in srgb, var(--panel-2) 60%, transparent);
+  }
+  .words {
+    display: block;
     flex: 1;
+    min-width: 0;
+    padding: 6px 0;
+    background: none;
+    text-align: left;
+    font-size: 15px;
   }
-  li.done .text {
+  .words:hover:not(:disabled) {
+    background: none;
+  }
+  .words:active:not(:disabled) {
+    transform: none;
+  }
+  .title {
+    text-decoration: line-through transparent;
+    transition:
+      color var(--move),
+      text-decoration-color var(--move);
+  }
+  .done .title {
     color: var(--muted);
-    text-decoration: line-through;
+    text-decoration-color: currentColor;
   }
-  .due {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.8rem;
+  .detail {
+    margin-left: 10px;
+    font-size: 13px;
     color: var(--muted);
   }
   .source {
-    font-size: 0.8rem;
+    flex: none;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
     color: var(--muted);
-    padding: 0.1rem 0.4rem;
+    opacity: 0;
+    transition: opacity var(--quick);
   }
-  .source:hover {
-    color: var(--accent);
-  }
-  input[type="checkbox"] {
-    accent-color: var(--accent);
-  }
-  .empty {
-    margin-top: 2rem;
-    text-align: center;
+  li:hover .source {
+    opacity: 1;
   }
 </style>

@@ -1,17 +1,21 @@
 import { dailyPath, dailyTemplate, isoDate } from "../vault/daily";
 
-/** Notes written into a brand new vault, so the first launch is not empty. */
+/** Made-up notes for the browser preview. The desktop app starts with whatever is in its folder. */
 export function welcomeNotes(today: Date): Record<string, string> {
   const inDays = (n: number) =>
     isoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
   return {
     "Hobbies.md": HOBBIES,
-    "Uni/Cybersecurity.md": `# Cybersecurity\n\n- [ ] Research project proposal 📅 ${inDays(4)} ⏫ ⏱ 3h\n- [ ] Read the TLS chapter 📅 ${inDays(2)} ⏱ 1h\n`,
+    "Uni/Cybersecurity.md": `Notes for the [[Networks]] half of the course are in their own note.\n\n- [ ] Research project proposal 📅 ${inDays(4)} ⏫ ⏱ 3h\n- [ ] Read the TLS chapter 📅 ${inDays(2)} ⏱ 1h\n`,
     "Welcome.md": WELCOME,
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
-    "Projects/LifeHQ.md":
-      "---\ntype: project\nkey: LIF\nrepo: NathanDSanta/LifeHQ\nweekly: 3h\npriority: medium\n---\n# LifeHQ\n\nTasks get ids (LIF-4): name one in a commit, a branch or a pull request and it moves on the board.\n\n- [x] Install LifeHQ LIF-1\n- [ ] Pop-out dashboards LIF-2\n- [/] Weekly review template LIF-3\n- [ ] Places and a map LIF-4\n- [ ] Timetable LIF-5\n- [ ] Hobbies page LIF-6\n- [ ] Reading list LIF-7\n- [ ] Sync status in the tray LIF-9\n",
+    "Projects/Tidepool.md":
+      "---\ntype: project\nkey: TID\nrepo: demo/tidepool\nweekly: 3h\npriority: medium\n---\nAn app that says when the water is right. [[Ana Ruiz|Ana]] draws the screens.\n\n- [x] Read the tide tables TID-1\n- [ ] Tide chart for the week TID-2\n- [/] Saved spots TID-3\n- [ ] Map of swimming spots TID-4\n- [ ] Alert before low tide TID-5\n- [ ] Quiet hours for alerts TID-6\n- [ ] Water temperature TID-7\n",
+    "Projects/Kitchen shelves.md":
+      "---\ntype: project\nstatus: active\n---\n- [x] Measure the wall\n- [ ] Buy the brackets\n- [ ] Borrow a drill\n",
+    "Uni/Networks.md":
+      "# Networks\n\nThe handshake finally clicked: the certificate only proves **who** you are talking to. The keys come from somewhere else.\n\nSee also [[Cybersecurity]].\n",
     "Places/Home.md": place(
       "home",
       "Plaça de la Independència, Girona",
@@ -49,7 +53,7 @@ export function welcomeNotes(today: Date): Record<string, string> {
     ),
     [dailyPath(today)]:
       dailyTemplate(today) +
-      `## 09:14\nCoffee with [[Ana Ruiz|Ana]] at [Café Le Bistrot](geo:41.98606,2.82491). She suggested a trip to Lisbon.\n\n- [ ] Book train tickets 📅 ${inDays(3)} ⏱ 30m #skippable\n`,
+      `## 09:14\nCoffee with [[Ana Ruiz|Ana]] at [Café Le Bistrot](geo:41.98606,2.82491) before class. She thinks Lisbon in March is cheaper than waiting for summer.\n\n- [ ] Book the train tickets 📅 ${inDays(3)} ⏱ 30m #skippable\n\n## 17:40\nWalked home the long way, past the [[Cathedral]].\n`,
   };
 }
 
@@ -63,8 +67,6 @@ const HOBBIES = `---
 type: hobbies
 ---
 # Hobbies
-
-One heading per hobby. The planner finds time for each one every week.
 
 ## Guitar
 Fingerstyle: the songs from the book, then my own.
@@ -91,18 +93,15 @@ Bouldering with Ana.
 - skippable: yes
 `;
 
-const WELCOME = `# Welcome to LifeHQ
+const WELCOME = `This is a preview, with made-up notes that are gone when you close it.
 
-Everything you write is a plain Markdown file in your vault folder, so Obsidian or any text editor can open it too.
+Everything you write is a plain Markdown file in a folder of yours, so any text editor can open it too.
 
-- **Keys**: press **Space** to see what you can do. Vim keys work in notes (**i** to type, **Esc** to stop). Prefer Ctrl shortcuts? Run \`:set novim\`.
-- **Find anything**: **Space Space** searches your notes; **:** runs commands like \`:Today\` or \`:vs Ana Ruiz\`.
-- **Diary**: **Space d d** opens today. Press **Ctrl+T** to stamp the time when you start writing.
-- **Links**: type \`[[\` and a note's name to link notes together.
-- **Places**: \`:Place Name\` makes a note for a place; the **map** in the top bar shows them all.
-- **Jump**: press **s** and a letter, then the red label, to jump anywhere on screen.
-- **Timetable**: the planner fits your tasks, hobbies and projects around your week (**Space a p**).
-- **GitHub**: a project can follow a repository, and its tasks move as you commit (Settings → GitHub).
+- **Ctrl+K** finds a note, a day or anything the app can do
+- **Ctrl+Shift+N** adds a task from one line: try \`call the dentist friday 15m\`
+- Type \`[[\` to link a note, and rest the pointer on a link to peek at it
+- **Right-click** anything to see what you can do with it
+- **Ctrl+J**, a letter or two and then the label jumps anywhere on screen
 
-- [ ] Write my first diary entry
+- [ ] Write something in today's diary
 `;

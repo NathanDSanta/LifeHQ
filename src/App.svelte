@@ -5,24 +5,38 @@
   import { noteIndex } from "./lib/app/noteIndex.svelte";
   import { createStore } from "./lib/app/backend";
   import { keys } from "./lib/keys/keys.svelte";
-  import TopBar from "./lib/ui/TopBar.svelte";
-  import Sidebar from "./lib/sidebar/Sidebar.svelte";
-  import Workspace from "./lib/workspace/WorkspaceView.svelte";
-  import Cmdline from "./lib/cmdline/CmdlineBar.svelte";
-  import Notifications from "./lib/cmdline/Notifications.svelte";
-  import WhichKey from "./lib/keys/WhichKey.svelte";
+  import { ui } from "./lib/app/ui.svelte";
   import KeyHelp from "./lib/keys/KeyHelp.svelte";
+  import MusicPopover from "./lib/music/MusicPopover.svelte";
+  import Palette from "./lib/palette/Palette.svelte";
+  import QuickAdd from "./lib/palette/QuickAdd.svelte";
+  import Sidebar from "./lib/sidebar/Sidebar.svelte";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
   import Dialog from "./lib/ui/DialogHost.svelte";
-  import SettingsModal from "./lib/views/SettingsModal.svelte";
+  import Notifications from "./lib/ui/Notifications.svelte";
+  import Sheet from "./lib/ui/Sheet.svelte";
+  import TopBar from "./lib/ui/TopBar.svelte";
+  import GraphView from "./lib/views/GraphView.svelte";
+  import HobbiesView from "./lib/views/HobbiesView.svelte";
+  import SettingsView from "./lib/views/SettingsView.svelte";
+  import Workspace from "./lib/workspace/WorkspaceView.svelte";
   import { boards } from "./lib/dashboard/boardStore.svelte";
   import { listenForNavigation } from "./lib/dashboard/remote";
   import { sync } from "./lib/sync/sync.svelte";
   import { onOtherWindowWrote } from "./lib/app/windowWrites";
   import { planner } from "./lib/planner/plannerStore.svelte";
   import { github } from "./lib/github/githubStore.svelte";
+  import { localRepos } from "./lib/repos/repoStore.svelte";
   import { useStates } from "./lib/projects/states";
+
+  const SHEETS = {
+    settings: { label: "Settings", width: 920, height: 680, view: SettingsView },
+    hobbies: { label: "Hobbies", width: 880, height: 680, view: HobbiesView },
+    graph: { label: "Graph", width: 1280, height: 860, view: GraphView },
+    keys: { label: "Keyboard shortcuts", width: 800, height: 680, view: KeyHelp },
+  };
+  const sheet = $derived(ui.sheet ? SHEETS[ui.sheet] : null);
 
   let ready = $state(false);
 
@@ -37,6 +51,7 @@
     void onOtherWindowWrote(() => app.changed());
     void planner.start();
     void github.start();
+    void localRepos.start();
     ready = true;
   });
 
@@ -71,49 +86,47 @@
 
 <svelte:window onkeydowncapture={keys.handle} />
 
-{#if !ready}
-  <main class="splash" out:fade={{ duration: 160 }}>
-    <img src="/logo.svg" alt="" width="96" height="96" />
-    <p class="muted">Opening your vault…</p>
-  </main>
-{:else}
-  <div class="shell" in:fade={{ duration: 240 }}>
-    <TopBar />
-    <div class="body">
-      {#if app.settings.sidebarOpen}<Sidebar />{/if}
-      <main><Workspace /></main>
-    </div>
+{#if ready}
+  <div class="shell" in:fade={{ duration: 200 }}>
+    {#if app.settings.sidebarOpen}<Sidebar />{/if}
+    <main>
+      <TopBar />
+      <div class="body"><Workspace /></div>
+    </main>
   </div>
-  <Cmdline />
-  <WhichKey />
-  <KeyHelp />
-  <SettingsModal />
+  {#if sheet}
+    {#key sheet}
+      <Sheet
+        label={sheet.label}
+        width={sheet.width}
+        height={sheet.height}
+        onclose={() => (ui.sheet = null)}
+      >
+        <sheet.view />
+      </Sheet>
+    {/key}
+  {/if}
+  {#if ui.music}<MusicPopover />{/if}
+  {#if ui.palette !== null}{#key ui.palette}<Palette />{/key}{/if}
+  {#if ui.quickAdd !== null}{#key ui.quickAdd}<QuickAdd />{/key}{/if}
   <Notifications />
   <ContextMenu />
   <Dialog />
 {/if}
 
 <style>
-  .splash {
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 0.5rem;
+  .shell {
+    display: flex;
     height: 100vh;
   }
-  .shell {
-    height: 100vh;
+  main {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
   }
   .body {
     flex: 1;
     min-height: 0;
-    display: flex;
-  }
-  main {
-    flex: 1;
-    min-width: 0;
-    padding: 0 0.5rem 0.5rem 0;
   }
 </style>

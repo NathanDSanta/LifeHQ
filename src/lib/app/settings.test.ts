@@ -2,18 +2,26 @@ import { DEFAULT_SETTINGS, parseSettings } from "./settings";
 
 describe("settings", () => {
   it("fills in what's missing", () => {
-    const s = parseSettings(JSON.stringify({ theme: "light" }));
+    const s = parseSettings(
+      JSON.stringify({ design: 2, theme: "light", keymaps: { "<C-y>": "x" } }),
+    );
     expect(s.theme).toBe("light");
-    expect(s.vimMode).toBe(DEFAULT_SETTINGS.vimMode);
-    expect(s.profile.id).not.toBe("");
+    expect(s.keymaps).toEqual({ "<C-y>": "x" });
+    expect(s.planner).toEqual(DEFAULT_SETTINGS.planner);
   });
 
-  it("still reads settings written by the 3D hub's versions", () => {
+  it("reads settings from before the redesign, dropping their keys and folder colours", () => {
     const s = parseSettings(
-      JSON.stringify({ mode: "hub", room: { theme: "cabin" }, pets: [], theme: "dark" }),
+      JSON.stringify({
+        vimMode: true,
+        theme: "light",
+        folderColors: "aurora",
+        keymaps: { leader: { "<leader>w": "x" }, ctrl: {} },
+        planner: { gap: 25 },
+      }),
     );
-    expect(s.theme).toBe("dark");
-    expect(s.planner).toEqual(DEFAULT_SETTINGS.planner);
+    expect(s).toMatchObject({ theme: "light", folderColors: "off", keymaps: {} });
+    expect(s.planner.gap).toBe(25);
   });
 
   it("falls back to defaults on broken JSON", () => {

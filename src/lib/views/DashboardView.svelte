@@ -9,7 +9,6 @@
   import type { Layout } from "../dashboard/grid";
   import { dialog } from "../ui/dialog.svelte";
   import { contextMenu, type MenuEntry } from "../ui/menu.svelte";
-  import Icon from "../ui/Icon.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import type { Tab } from "../workspace/panes";
   import { workspace } from "../workspace/workspace.svelte";
@@ -32,7 +31,6 @@
   async function create(copy: boolean) {
     const name = await dialog.prompt({
       title: copy ? "Duplicate dashboard" : "New dashboard",
-      body: copy ? undefined : "It starts empty: add widgets with Edit.",
       confirm: "Create",
       value: copy && board ? `${board.name} copy` : "",
       placeholder: "Kitchen screen",
@@ -68,9 +66,9 @@
     show(boards.list[0].id);
   }
 
-  /** The name button: switch to another dashboard, or manage this one. */
-  function boardMenu(event: MouseEvent) {
-    if (!board) return;
+  /** The name button, or a right-click: switch to another dashboard, or change this one. */
+  function boardEntries(): MenuEntry[] {
+    if (!board) return [];
     const current = board;
     const others: MenuEntry[] = boards.list.map((b) => ({
       label: b.name,
@@ -79,8 +77,15 @@
     }));
     const last = boards.list.length === 1;
     const at = boards.list.findIndex((b) => b.id === current.id);
-    contextMenu.showBelow(event.currentTarget as Element, [
-      ...others,
+    return [
+      ...(last ? [] : others),
+      "-",
+      { label: "Edit the layout", icon: "pencil", run: () => (editing = true) },
+      {
+        label: "Open in its own window",
+        icon: "external-link",
+        run: () => popOut(current.id),
+      },
       "-",
       { label: "New dashboard…", icon: "file-plus", run: () => create(false) },
       { label: "Duplicate this one…", icon: "copy-plus", run: () => create(true) },
@@ -103,7 +108,7 @@
             "-" as const,
             { label: "Delete dashboard", icon: "trash-2", danger: true, run: remove },
           ]),
-    ]);
+    ];
   }
 
   function save(layout: Layout) {
@@ -112,23 +117,19 @@
 </script>
 
 {#if board}
-  <section class="dashboard">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <section class="dashboard" oncontextmenu={(e) => contextMenu.show(e, boardEntries())}>
     <header>
-      <button class="ghost name" title="Switch or manage dashboards" onclick={boardMenu}>
-        <h1>{board.name}</h1>
-        <LucideIcon name="chevron-down" size={18} />
-      </button>
-      <span class="spacer"></span>
       <button
-        title="Open in its own window, to put on another screen"
-        onclick={() => popOut(board.id)}
+        class="ghost name"
+        title="Switch or manage dashboards"
+        onclick={(e) => contextMenu.showBelow(e.currentTarget, boardEntries())}
       >
-        <LucideIcon name="external-link" size={15} /> Pop out
+        <h1>{board.name}</h1>
+        <LucideIcon name="chevron-down" />
       </button>
       {#if editing}
         <button class="primary" onclick={() => (editing = false)}>Done</button>
-      {:else}
-        <button onclick={() => (editing = true)}><Icon name="edit" size={16} /> Edit</button>
       {/if}
     </header>
     <DashboardBoard layout={board.layout} {editing} onchange={save} />
@@ -140,32 +141,17 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.25rem 1.5rem 1.5rem;
-    gap: 1rem;
+    padding: 24px 32px 32px;
+    gap: 16px;
   }
   header {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-  }
-  header button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  .spacer {
-    flex: 1;
+    justify-content: space-between;
   }
   .name {
-    gap: 0.4rem;
-    padding: 0.15rem 0.5rem 0.15rem 0.3rem;
+    margin-left: -8px;
+    padding: 0 8px;
     color: var(--text);
-  }
-  .name:hover {
-    background: var(--panel-2);
-  }
-  h1 {
-    font-size: 1.4rem;
-    margin: 0;
   }
 </style>

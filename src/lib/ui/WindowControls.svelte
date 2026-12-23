@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-  import Icon from "./Icon.svelte";
+  import LucideIcon from "./icons/LucideIcon.svelte";
 
   /** Our own minimize, maximize and close, so the title bar sits flush with the app. */
   const win = getCurrentWindow();
@@ -16,41 +16,28 @@
 </script>
 
 <div class="controls">
-  <button class="ghost" title="Minimize" onclick={() => win.minimize()}>
-    <Icon name="minimize" size={14} />
+  <button class="ghost icon" title="Minimize" onclick={() => win.minimize()}>
+    <LucideIcon name="minus" size={14} />
   </button>
   <button
-    class="ghost"
+    class="ghost icon"
     title={maximized ? "Restore" : "Maximize"}
     onclick={() => win.toggleMaximize()}
   >
-    <Icon name={maximized ? "restore" : "maximize"} size={13} />
+    <LucideIcon name={maximized ? "layers" : "square"} size={12} />
   </button>
-  <button class="ghost close" title="Close" onclick={() => win.close()}>
-    <Icon name="x" size={14} />
+  <button class="ghost icon close" title="Close" onclick={() => win.close()}>
+    <LucideIcon name="x" size={14} />
   </button>
 </div>
 
 <style>
   .controls {
     display: flex;
-    align-items: center;
-    gap: 0.15rem;
-    margin-left: 0.4rem;
+    margin-left: auto;
   }
-  button {
-    display: inline-flex;
-    padding: 0.45rem;
-    border: none;
-    border-radius: 999px;
-    color: var(--muted);
-  }
-  button:hover {
-    color: var(--text);
-    background: var(--panel-2);
-  }
-  .close:hover {
+  .close:hover:not(:disabled) {
     color: #fff;
-    background: var(--danger);
+    background: #c4323a;
   }
 </style>

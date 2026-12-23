@@ -2,7 +2,6 @@ import {
   acceptCompletion,
   autocompletion,
   closeCompletion,
-  completionStatus,
   moveCompletionSelection,
   type Completion,
   type CompletionContext,
@@ -15,9 +14,7 @@ import { suggestHeadings, suggestTargets, type LinkSources, type LinkTarget } fr
 /**
  * Typing [[ (or ![[ for an embed) lists what you can link to, so you never have to
  * guess a note's exact name. [[Note# lists that note's headings.
- * Keys: arrows or Ctrl+N / Ctrl+P to move, Enter or Tab to pick, Esc to close.
- * Put this before the Vim extension so these keys reach the popup first; Esc still
- * reaches Vim too, so it closes the popup and leaves insert mode, as nvim-cmp does.
+ * Keys: arrows to move, Enter or Tab to pick, Esc to close.
  */
 export function linkCompletion(
   sources: () => LinkSources,
@@ -50,13 +47,11 @@ export function linkCompletion(
       keymap.of([
         { key: "ArrowDown", run: moveCompletionSelection(true) },
         { key: "ArrowUp", run: moveCompletionSelection(false) },
-        { key: "Ctrl-n", run: moveCompletionSelection(true) },
-        { key: "Ctrl-p", run: moveCompletionSelection(false) },
         { key: "PageDown", run: moveCompletionSelection(true, "page") },
         { key: "PageUp", run: moveCompletionSelection(false, "page") },
         { key: "Enter", run: acceptCompletion },
         { key: "Tab", run: acceptCompletion },
-        { key: "Escape", run: closeAndPassOn },
+        { key: "Escape", run: closeCompletion },
       ]),
     ),
     autocompletion({
@@ -69,12 +64,6 @@ export function linkCompletion(
     tooltips({ parent: document.body }),
     completionTheme,
   ];
-}
-
-/** Closes the popup but lets Esc carry on to Vim. */
-function closeAndPassOn(view: EditorView): boolean {
-  if (completionStatus(view.state)) closeCompletion(view);
-  return false;
 }
 
 function toCompletion(target: LinkTarget): Completion {
@@ -99,34 +88,32 @@ function insertLink(view: EditorView, text: string, from: number, to: number) {
 const completionTheme = EditorView.theme({
   ".cm-tooltip.cm-tooltip-autocomplete": {
     background: "var(--panel)",
-    border: "1px solid var(--line)",
-    borderRadius: "var(--radius-sm)",
+    border: "0",
+    borderRadius: "12px",
     boxShadow: "var(--shadow)",
-    padding: "0.25rem",
-    fontFamily: "var(--font)",
+    padding: "6px",
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul": {
-    maxHeight: "16rem",
-    minWidth: "16rem",
+    maxHeight: "272px",
+    minWidth: "280px",
     fontFamily: "var(--font)",
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul > li": {
     display: "flex",
-    gap: "0.8rem",
-    padding: "0.25rem 0.5rem",
-    borderRadius: "6px",
-    lineHeight: "1.5",
+    gap: "12px",
+    padding: "6px 10px",
+    borderRadius: "7px",
+    lineHeight: "20px",
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
     background: "var(--panel-2)",
     color: "var(--text)",
-    boxShadow: "inset 3px 0 0 var(--accent)",
   },
   ".cm-completionLabel": { flex: "1" },
   ".cm-completionDetail": {
     color: "var(--muted)",
     fontStyle: "normal",
-    fontSize: "0.8em",
+    fontSize: "13px",
     marginLeft: "0",
   },
   ".cm-completionMatchedText": { textDecoration: "none", color: "var(--accent)" },

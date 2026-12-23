@@ -86,8 +86,8 @@
 <style>
   .knob {
     position: relative;
-    width: 3.6rem;
-    height: 3.6rem;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
     cursor: ns-resize;
@@ -118,8 +118,6 @@
   }
   span {
     position: relative;
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-weight: 500;
   }
 </style>

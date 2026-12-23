@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { fly } from "svelte/transition";
+  import { flip } from "svelte/animate";
   import { notify } from "./notify.svelte";
+  import { rise } from "./motion";
 </script>
 
-<!-- noice.nvim-style messages, top right. <C-k> dismisses them all. -->
+<!-- One line at the bottom, out of the way of the writing. Click it to dismiss it. -->
 <div class="stack" aria-live="polite">
   {#each notify.messages as message (message.id)}
-    <div class="message {message.level}" transition:fly={{ x: 24, duration: 160 }}>
+    <div class="message float {message.level}" transition:rise animate:flip={{ duration: 200 }}>
       <button class="ghost text" onclick={() => notify.dismiss(message.id)}>{message.text}</button>
       {#if message.action}
         {@const action = message.action}
@@ -21,42 +22,38 @@
 <style>
   .stack {
     position: fixed;
-    z-index: 55; /* above the settings overlay */
-    top: 3.3rem;
-    right: 0.8rem;
+    z-index: 65;
+    bottom: 24px;
+    left: 0;
+    right: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    align-items: flex-end;
+    gap: 8px;
+    align-items: center;
     pointer-events: none;
   }
   .message {
     pointer-events: auto;
     display: flex;
     align-items: center;
-    max-width: 26rem;
-    font-size: 0.85rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow);
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 4px;
+    border-radius: 12px;
   }
   .text {
+    min-height: 32px;
+    padding: 4px 12px;
     text-align: left;
-    padding: 0.5rem 0.8rem;
-    border: none;
+    color: var(--text);
+  }
+  .text:hover:not(:disabled) {
+    background: none;
   }
   .act {
     color: var(--accent);
-    font-weight: 600;
-    padding: 0.5rem 0.8rem 0.5rem 0.2rem;
-    border: none;
+    font-weight: 500;
   }
-  .message.warn {
-    border-left-color: var(--muted);
-  }
-  .message.error {
-    border-left-color: var(--danger);
+  .error .text {
+    color: var(--danger);
   }
 </style>

@@ -8,7 +8,7 @@ export interface Message {
   action?: { label: string; run: () => unknown };
 }
 
-/** Small messages in the corner, like noice.nvim's notifications. <C-k> dismisses them. */
+/** Small messages at the bottom of the window. */
 class Notify {
   messages = $state<Message[]>([]);
   private next = 1;

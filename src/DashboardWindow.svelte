@@ -15,8 +15,8 @@
   import type { Layout } from "./lib/dashboard/grid";
   import { noteIcons } from "./lib/sidebar/icons.svelte";
   import { isTauri } from "./lib/fs/tauriStore";
-  import Notifications from "./lib/cmdline/Notifications.svelte";
-  import { notify } from "./lib/cmdline/notify.svelte";
+  import Notifications from "./lib/ui/Notifications.svelte";
+  import { notify } from "./lib/ui/notify.svelte";
   import ContextMenu from "./lib/ui/ContextMenu.svelte";
   import Dialog from "./lib/ui/DialogHost.svelte";
   import { contextMenu, type MenuEntry } from "./lib/ui/menu.svelte";
@@ -180,38 +180,39 @@
 <main class="popout" class:sleepy={!showControls}>
   {#if board}
     <header class:hidden={!showControls}>
-      <h1>{board.name}</h1>
+      <h2>{board.name}</h2>
       <span class="spacer"></span>
       {#if editing}
         <button class="primary" onclick={() => (editing = false)}>Done</button>
       {:else}
-        <button title="Edit this dashboard (E)" onclick={() => (editing = true)}>
-          <LucideIcon name="pencil" size={15} /> Edit
+        <button class="ghost" title="Edit this dashboard (E)" onclick={() => (editing = true)}>
+          <LucideIcon name="pencil" /> Edit
         </button>
       {/if}
-      <button title="Move to another screen" onclick={screenMenu}>
-        <LucideIcon name="monitor" size={15} /> Screen
+      <button class="ghost" title="Move to another screen" onclick={screenMenu}>
+        <LucideIcon name="monitor" /> Screen
       </button>
       <button
+        class="ghost"
         title={fullscreen ? "Leave fullscreen (F11 or Esc)" : "Fullscreen (F11)"}
         onclick={() => toggleFullscreen()}
       >
-        <LucideIcon name={fullscreen ? "minimize" : "maximize"} size={15} />
+        <LucideIcon name={fullscreen ? "minimize" : "maximize"} />
         {fullscreen ? "Exit fullscreen" : "Fullscreen"}
       </button>
       <button
-        class="icon"
+        class="ghost icon"
         title="Bring the LifeHQ window forward"
         onclick={() => desktop && invoke("main_focus")}
       >
-        <LucideIcon name="app-window" size={16} />
+        <LucideIcon name="app-window" />
       </button>
       <button
-        class="icon"
+        class="ghost icon"
         title="Close this window"
         onclick={() => desktop && getCurrentWindow().close()}
       >
-        <LucideIcon name="x" size={16} />
+        <LucideIcon name="x" />
       </button>
     </header>
     <section class="board" class:editing>
@@ -230,7 +231,7 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 16px 20px 20px;
     background: var(--bg);
   }
   .popout.sleepy {
@@ -238,18 +239,16 @@
   }
   header {
     position: absolute;
-    top: 0.6rem;
-    left: 0.75rem;
-    right: 0.75rem;
+    top: 10px;
+    left: 12px;
+    right: 12px;
     z-index: 5;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.6rem 0.45rem 0.9rem;
-    border: 1px solid var(--line);
+    gap: 8px;
+    padding: 8px 10px 8px 14px;
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
-    backdrop-filter: blur(8px);
+    background: var(--panel);
     box-shadow: var(--shadow);
     transition:
       opacity var(--quick),
@@ -257,20 +256,8 @@
   }
   header.hidden {
     opacity: 0;
-    transform: translateY(-0.4rem);
+    transform: translateY(-6px);
     pointer-events: none;
-  }
-  header button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  header .icon {
-    padding: 0.3rem;
-  }
-  h1 {
-    margin: 0;
-    font-size: 1.05rem;
   }
   .spacer {
     flex: 1;
@@ -284,6 +271,6 @@
   }
   /* While editing, the controls stay up: keep the edit bar below them. */
   .board.editing {
-    padding-top: 3.4rem;
+    padding-top: 56px;
   }
 </style>

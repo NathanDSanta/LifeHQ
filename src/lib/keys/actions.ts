@@ -1,19 +1,19 @@
 import type { EditorView } from "@codemirror/view";
+import { newContact, newNote, newPlaceNote, newProject } from "../app/create";
+import { noteIndex } from "../app/noteIndex.svelte";
 import { app } from "../app/state.svelte";
 import { ui } from "../app/ui.svelte";
-import { noteIndex } from "../app/noteIndex.svelte";
-import { cmdline } from "../cmdline/cmdline.svelte";
-import { notify } from "../cmdline/notify.svelte";
+import { addDays } from "../dashboard/calendar";
 import { activeEditor, saveEditor } from "../editor/editors";
 import { flash, type FlashMode } from "../editor/flash.svelte";
 import { toggleCheckbox } from "../editor/livePreview";
+import { parentOf } from "../fs/path";
+import { graphState } from "../graph/graphStore.svelte";
+import { music } from "../music/player.svelte";
+import { notify } from "../ui/notify.svelte";
 import { insertStamp } from "../vault/daily";
 import { diaryDay } from "../vault/tasks";
-import { addDays } from "../dashboard/calendar";
-import { music } from "../music/player.svelte";
-import { board } from "../projects/openBoard";
 import { workspace } from "../workspace/workspace.svelte";
-import { graphState } from "../graph/graphStore.svelte";
 
 /** Opens the graph page: of the whole vault, or around one note. */
 function openGraph(focus: string | null) {
@@ -21,10 +21,11 @@ function openGraph(focus: string | null) {
   app.go("graph");
 }
 
-/** Something you can bind to a key, a leader map or a Ctrl shortcut. */
+/** Something the app can do: listed in "Find or do", and free to have a shortcut. */
 export interface Action {
   id: string;
   desc: string;
+  icon: string;
   run: () => unknown;
 }
 
@@ -52,28 +53,6 @@ function shiftDay(step: number) {
   };
 }
 
-async function newNote() {
-  cmdline.openEx("enew ");
-}
-
-function selectionText(view: EditorView): string {
-  const { from, to } = view.state.selection.main;
-  if (from !== to) return view.state.sliceDoc(from, to);
-  return view.state.doc.lineAt(from).text + "\n";
-}
-
-async function copy(text: string) {
-  await navigator.clipboard.writeText(text);
-  notify.show(`Copied ${text.split("\n").filter(Boolean).length || 1} line(s)`);
-}
-
-/** "_dP: paste over the selection without losing what you copied. */
-async function pasteOver(view: EditorView) {
-  const text = await navigator.clipboard.readText();
-  const { from, to } = view.state.selection.main;
-  view.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length } });
-}
-
 function stamp(view: EditorView) {
   const head = view.state.selection.main.head;
   const doc = view.state.doc.toString();
@@ -85,85 +64,133 @@ function stamp(view: EditorView) {
   view.focus();
 }
 
+/** The folder of the open note, where a new one goes; diary folders are only for days. */
+function here(): string {
+  const path = workspace.active?.kind === "note" ? (workspace.active.path ?? "") : "";
+  return diaryDay(path) ? "" : parentOf(path);
+}
+
 export const ACTIONS: Action[] = [
-  { id: "cmdline.open", desc: "Command line", run: () => cmdline.openEx() },
-  { id: "search.notes", desc: "Find a note", run: () => cmdline.openSearch() },
-  { id: "help.keys", desc: "All keymaps", run: () => (ui.helpOpen = !ui.helpOpen) },
-  { id: "notify.dismiss", desc: "Dismiss messages", run: () => notify.dismiss() },
-  { id: "file.save", desc: "Save file", run: withEditor(async (v) => save(v)) },
-  { id: "file.saveAs", desc: "Save as…", run: () => cmdline.openEx("saveas ") },
-  { id: "note.new", desc: "New note", run: newNote },
-  { id: "tab.close", desc: "Close tab", run: () => workspace.close() },
-  { id: "tab.next", desc: "Next tab", run: () => workspace.cycle(1) },
-  { id: "tab.prev", desc: "Previous tab", run: () => workspace.cycle(-1) },
-  { id: "pane.vsplit", desc: "Vertical split", run: () => workspace.split("vertical") },
-  { id: "pane.hsplit", desc: "Horizontal split", run: () => workspace.split("horizontal") },
-  { id: "pane.left", desc: "Focus left window", run: () => workspace.move("left") },
-  { id: "pane.right", desc: "Focus right window", run: () => workspace.move("right") },
-  { id: "pane.up", desc: "Focus upper window", run: () => workspace.move("up") },
-  { id: "pane.down", desc: "Focus lower window", run: () => workspace.move("down") },
-  { id: "pane.close", desc: "Close window", run: () => workspace.closePane() },
-  { id: "sidebar.toggle", desc: "Toggle sidebar", run: toggleSidebar },
+  { id: "palette.open", desc: "Find or do", icon: "search", run: () => (ui.palette = "") },
   {
-    id: "sidebar.files",
-    desc: "Vault files",
-    run: () => app.updateSettings({ sidebarOpen: true }),
+    id: "quickadd.open",
+    desc: "Add a task or a thought",
+    icon: "plus",
+    run: () => (ui.quickAdd = ""),
   },
-  { id: "diary.today", desc: "Today's diary", run: () => app.openDay(new Date()) },
-  { id: "diary.next", desc: "Next day", run: shiftDay(1) },
-  { id: "diary.prev", desc: "Previous day", run: shiftDay(-1) },
-  { id: "diary.stamp", desc: "Stamp the time", run: withEditor(stamp) },
-  { id: "view.dashboard", desc: "Dashboard", run: () => app.go("dashboard") },
-  { id: "view.tasks", desc: "Tasks", run: () => app.go("tasks") },
-  { id: "view.music", desc: "Music page", run: () => app.go("music") },
-  { id: "view.settings", desc: "Settings", run: () => app.go("settings") },
-  { id: "view.graph", desc: "Graph of all notes", run: () => openGraph(null) },
-  { id: "view.map", desc: "Map of your places", run: () => app.go("map") },
-  { id: "view.planner", desc: "Timetable", run: () => app.go("planner") },
-  { id: "view.hobbies", desc: "Hobbies", run: () => app.go("hobbies") },
+  { id: "note.new", desc: "New note", icon: "file-plus", run: () => newNote(here()) },
+  { id: "contact.new", desc: "New person", icon: "user-round", run: () => newContact() },
+  { id: "place.new", desc: "New place", icon: "map-pin", run: () => newPlaceNote() },
+  { id: "project.new", desc: "New project", icon: "folder-kanban", run: () => newProject() },
+  { id: "view.today", desc: "Today", icon: "sun", run: () => app.go("today") },
+  { id: "view.tasks", desc: "Tasks", icon: "square-check", run: () => app.go("tasks") },
+  { id: "view.planner", desc: "Week", icon: "calendar-days", run: () => app.go("planner") },
+  { id: "view.map", desc: "Map", icon: "map", run: () => app.go("map") },
+  { id: "view.projects", desc: "Projects", icon: "kanban", run: () => app.go("projects") },
   {
-    id: "view.board",
-    desc: "Project board",
-    run: () => board(),
+    id: "view.dashboard",
+    desc: "Dashboard",
+    icon: "layout-dashboard",
+    run: () => app.go("dashboard"),
   },
-  { id: "graph.local", desc: "Graph around this note", run: () => openGraph(workspace.activePath) },
-  { id: "profile.open", desc: "Profile", run: () => (ui.profileOpen = !ui.profileOpen) },
-  { id: "flash.jump", desc: "Flash jump", run: startFlash("jump") },
-  { id: "flash.blocks", desc: "Flash to a block", run: startFlash("blocks") },
-  { id: "flash.search", desc: "Search in note", run: startFlash("search") },
-  { id: "clip.copy", desc: "Copy to clipboard", run: withEditor((v) => copy(selectionText(v))) },
+  { id: "view.hobbies", desc: "Hobbies", icon: "sprout", run: () => app.go("hobbies") },
+  { id: "view.music", desc: "Music", icon: "music", run: () => app.go("music") },
+  { id: "view.graph", desc: "Graph of all notes", icon: "waypoints", run: () => openGraph(null) },
   {
-    id: "clip.copyLine",
-    desc: "Copy line to clipboard",
-    run: withEditor((v) => copy(v.state.doc.lineAt(v.state.selection.main.head).text + "\n")),
+    id: "graph.local",
+    desc: "Graph around this note",
+    icon: "waypoints",
+    run: () => openGraph(workspace.activePath),
   },
-  { id: "clip.paste", desc: "Paste, keep clipboard", run: withEditor(pasteOver) },
+  { id: "view.settings", desc: "Settings", icon: "settings", run: () => app.go("settings") },
+  { id: "view.keys", desc: "Keyboard shortcuts", icon: "keyboard", run: () => app.go("keys") },
+  { id: "nav.back", desc: "Back", icon: "arrow-left", run: () => workspace.travel(-1) },
+  { id: "nav.forward", desc: "Forward", icon: "arrow-right", run: () => workspace.travel(1) },
+  {
+    id: "diary.today",
+    desc: "Write in today's diary",
+    icon: "notebook-pen",
+    run: () => app.openDay(new Date()),
+  },
+  { id: "diary.prev", desc: "Previous day", icon: "chevron-left", run: shiftDay(-1) },
+  { id: "diary.next", desc: "Next day", icon: "chevron-right", run: shiftDay(1) },
+  { id: "diary.stamp", desc: "Stamp the time", icon: "clock", run: withEditor(stamp) },
   {
     id: "task.toggle",
-    desc: "Tick task on this line",
+    desc: "Tick the task on this line",
+    icon: "square-check",
     run: withEditor((v) => toggleCheckbox(v, v.state.selection.main.head)),
   },
-  { id: "music.toggle", desc: "Play / pause", run: () => music.toggle() },
-  { id: "music.next", desc: "Next track", run: () => music.next() },
-  { id: "music.prev", desc: "Previous track", run: () => music.previous() },
-  { id: "vim.toggle", desc: "Vim mode on/off", run: toggleVim },
-  { id: "editor.numbers", desc: "Line numbers", run: cycleNumbers },
-  { id: "editor.banners", desc: "Banners", run: cycleBanners },
-  { id: "theme.toggle", desc: "Light / dark", run: toggleTheme },
+  { id: "flash.jump", desc: "Jump to a word", icon: "crosshair", run: startFlash("jump") },
+  { id: "flash.blocks", desc: "Jump to a paragraph", icon: "crosshair", run: startFlash("blocks") },
+  { id: "flash.search", desc: "Find in this note", icon: "search", run: startFlash("search") },
+  {
+    id: "flash.next",
+    desc: "Next match",
+    icon: "arrow-down",
+    run: withEditor((v) => flash.repeat(v, false)),
+  },
+  {
+    id: "flash.prev",
+    desc: "Previous match",
+    icon: "arrow-up",
+    run: withEditor((v) => flash.repeat(v, true)),
+  },
+  { id: "file.save", desc: "Save now", icon: "hard-drive", run: withEditor(save) },
+  { id: "tab.close", desc: "Close this tab", icon: "x", run: () => workspace.close() },
+  { id: "tab.next", desc: "Next tab", icon: "arrow-right", run: () => workspace.cycle(1) },
+  { id: "tab.prev", desc: "Previous tab", icon: "arrow-left", run: () => workspace.cycle(-1) },
+  {
+    id: "pane.vsplit",
+    desc: "Split to the right",
+    icon: "panel-right",
+    run: () => workspace.split("vertical"),
+  },
+  {
+    id: "pane.hsplit",
+    desc: "Split below",
+    icon: "panel-bottom",
+    run: () => workspace.split("horizontal"),
+  },
+  {
+    id: "pane.left",
+    desc: "Go to the left pane",
+    icon: "arrow-left",
+    run: () => workspace.move("left"),
+  },
+  {
+    id: "pane.right",
+    desc: "Go to the right pane",
+    icon: "arrow-right",
+    run: () => workspace.move("right"),
+  },
+  {
+    id: "pane.up",
+    desc: "Go to the upper pane",
+    icon: "arrow-up",
+    run: () => workspace.move("up"),
+  },
+  {
+    id: "pane.down",
+    desc: "Go to the lower pane",
+    icon: "arrow-down",
+    run: () => workspace.move("down"),
+  },
+  { id: "pane.close", desc: "Close this pane", icon: "x", run: () => workspace.closePane() },
+  {
+    id: "sidebar.toggle",
+    desc: "Show or hide the sidebar",
+    icon: "panel-left",
+    run: () => app.updateSettings({ sidebarOpen: !app.settings.sidebarOpen }),
+  },
+  { id: "music.toggle", desc: "Play or pause", icon: "play", run: () => music.toggle() },
+  { id: "music.next", desc: "Next track", icon: "skip-forward", run: () => music.next() },
+  { id: "music.prev", desc: "Previous track", icon: "skip-back", run: () => music.previous() },
+  { id: "theme.toggle", desc: "Switch light and dark", icon: "moon", run: toggleTheme },
 ];
 
-const byId = new Map(ACTIONS.map((a) => [a.id, a]));
-
-export function describe(id: string): string {
-  return byId.get(id)?.desc ?? id;
-}
-
-export function hasAction(id: string): boolean {
-  return byId.has(id);
-}
-
 export function runAction(id: string) {
-  const action = byId.get(id);
+  const action = ACTIONS.find((a) => a.id === id);
   if (!action) return notify.show(`Unknown action: ${id}`, "error");
   void action.run();
 }
@@ -171,31 +198,7 @@ export function runAction(id: string) {
 async function save(view: EditorView) {
   await saveEditor(view);
   await noteIndex.reload();
-  notify.show(`"${workspace.activePath}" written`);
-}
-
-function toggleSidebar() {
-  app.updateSettings({ sidebarOpen: !app.settings.sidebarOpen });
-}
-
-function toggleVim() {
-  const vimMode = !app.settings.vimMode;
-  app.updateSettings({ vimMode });
-  notify.show(vimMode ? "Vim mode on" : "Vim mode off: Ctrl shortcuts");
-}
-
-function cycleNumbers() {
-  const order = ["relative", "absolute", "off"] as const;
-  const next = order[(order.indexOf(app.settings.lineNumbers) + 1) % order.length];
-  app.updateSettings({ lineNumbers: next });
-  notify.show(`Line numbers: ${next}`);
-}
-
-function cycleBanners() {
-  const order = ["all", "daily", "off"] as const;
-  const next = order[(order.indexOf(app.settings.banners) + 1) % order.length];
-  app.updateSettings({ banners: next });
-  notify.show(`Banners: ${next}`);
+  notify.show("Saved");
 }
 
 function toggleTheme() {

@@ -1,4 +1,4 @@
-import { setField } from "../notes/banner";
+import { setField } from "../notes/fields";
 import { parseNote } from "../vault/frontmatter";
 
 /**

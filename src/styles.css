@@ -1,50 +1,74 @@
-/* Design tokens. Everything else uses these variables. */
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/newsreader/wght.css";
+
+/* Design tokens. Neutral greys, one ink blue; colour belongs to the week and the map. */
 :root {
   color-scheme: dark;
-  /* Neutral surfaces and one accent, so the note stays the focus. */
-  --bg: #121316;
-  --panel: #18191d;
-  --panel-2: #212328;
-  --line: #2c2e34;
-  --text: #e4e4e8;
-  --muted: #8b8d96;
-  --accent: #a497ff;
-  --danger: #f2727f;
+  --deep: #0f0f10;
+  --bg: #141415;
+  --panel: #19191b;
+  --panel-2: #232325;
+  --line: rgb(237 237 237 / 0.09);
+  --text: #ededed;
+  --soft: #a1a1a6;
+  --muted: #85858b;
+  --accent: #8fb0ff;
+  --accent-bg: rgb(143 176 255 / 0.14);
+  --on-accent: #10182b;
+  --danger: #f0787c;
+  --good: #7fc8a0;
+  --hobby: #7fc8a0;
+  --project: #d9b36c;
   /* Lightness and chroma of the folder gradient (see folderColors.ts). */
-  --folder-l: 0.78;
-  --folder-c: 0.12;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 12px 32px rgb(0 0 0 / 0.4);
-  /* Motion tokens from the design doc. */
-  --instant: 80ms;
-  --quick: 160ms;
-  --move: 240ms cubic-bezier(0.2, 0.8, 0.2, 1.1);
-  --font: Inter, "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  --folder-l: 0.76;
+  --folder-c: 0.09;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 0 0 1px var(--line), 0 24px 64px rgb(0 0 0 / 0.5);
+  --lift: 0 0 0 1px var(--line), 0 12px 28px rgb(0 0 0 / 0.4);
+  /* Motion: one curve, three speeds. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --instant: 90ms var(--ease);
+  --quick: 160ms var(--ease);
+  --move: 320ms var(--ease);
+  --font: "Instrument Sans Variable", system-ui, sans-serif;
+  --title: "Newsreader Variable", Georgia, serif;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", monospace;
   font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f5f3;
+  --deep: #f4f4f3;
+  --bg: #fcfcfb;
   --panel: #ffffff;
   --panel-2: #ececea;
-  --line: #deded9;
-  --text: #1b1c20;
-  --muted: #696b73;
-  --accent: #6656e0;
-  --danger: #d6404f;
-  --folder-l: 0.56;
-  --folder-c: 0.15;
-  --shadow: 0 12px 32px rgb(0 0 0 / 0.08);
+  --line: rgb(23 23 23 / 0.1);
+  --text: #1b1b1a;
+  --soft: #55554f;
+  --muted: #6f6f69;
+  --accent: #2f55c8;
+  --accent-bg: rgb(47 85 200 / 0.1);
+  --on-accent: #ffffff;
+  --danger: #c4323a;
+  --good: #1d7a4a;
+  --hobby: #1d7a4a;
+  --project: #8a5f12;
+  --folder-l: 0.54;
+  --folder-c: 0.1;
+  --shadow: 0 0 0 1px var(--line), 0 24px 64px rgb(0 0 0 / 0.14);
+  --lift: 0 0 0 1px var(--line), 0 12px 28px rgb(0 0 0 / 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --instant: 0ms;
-    --quick: 0ms;
-    --move: 0ms;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
   }
 }
 
@@ -60,37 +84,96 @@ body {
   color: var(--text);
 }
 
-body.transparent {
-  background: transparent;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font: 400 32px/40px var(--title);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+h3 {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 button {
   font: inherit;
   color: inherit;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--radius-sm);
-  padding: 0.4rem 0.8rem;
+  background: var(--panel-2);
   cursor: pointer;
   transition:
-    background var(--instant),
-    transform var(--instant),
-    border-color var(--instant);
+    background-color var(--quick),
+    color var(--quick),
+    opacity var(--quick),
+    transform var(--instant);
 }
-button:hover {
-  border-color: var(--accent);
+button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--panel-2) 88%, var(--text));
 }
-button:active {
+button:active:not(:disabled) {
   transform: scale(0.97);
 }
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 88%, var(--bg));
 }
 button.ghost {
   background: transparent;
-  border-color: transparent;
+  color: var(--soft);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--panel-2);
+  color: var(--text);
+}
+button.link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  border-radius: 4px;
+}
+button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.icon {
+  width: 32px;
+  padding: 0;
+}
+button.danger {
+  color: var(--danger);
 }
 
 input,
@@ -98,29 +181,217 @@ textarea,
 select {
   font: inherit;
   color: inherit;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
   border-radius: var(--radius-sm);
-  padding: 0.45rem 0.6rem;
+  background: var(--panel-2);
+  transition:
+    background-color var(--quick),
+    box-shadow var(--quick);
+}
+textarea {
+  padding: 8px 10px;
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 input:focus,
 textarea:focus,
 select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* A tick that draws itself: the box fills with ink, then the stroke runs left to right. */
+input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    box-shadow var(--quick),
+    transform var(--instant);
+}
+input[type="checkbox"]:hover {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+input[type="checkbox"]:active {
+  transform: scale(0.88);
+}
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3.5px;
+  width: 10px;
+  height: 6px;
+  border: solid var(--on-accent);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) scale(0.9);
+  transform-origin: center;
+  clip-path: inset(-2px 100% -2px -2px);
+  transition: clip-path 220ms var(--ease) 60ms;
+}
+input[type="checkbox"]:checked::before {
+  clip-path: inset(-2px -2px -2px -2px);
+}
+input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -1px;
+  outline-offset: 2px;
+}
+
+/* The same input as a switch, for settings. */
+input[type="checkbox"].switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+input[type="checkbox"].switch::before {
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  transform: none;
+  clip-path: none;
+  transition:
+    transform var(--quick),
+    background-color var(--quick);
+}
+input[type="checkbox"].switch:checked {
+  background: var(--accent);
+}
+input[type="checkbox"].switch:checked::before {
+  transform: translateX(16px);
+  background: var(--on-accent);
 }
 
 .muted {
   color: var(--muted);
+}
+.small {
+  font-size: 13px;
 }
 
 a {
   color: var(--accent);
 }
 
-.card {
+kbd {
+  font: 12px/18px var(--font);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--panel-2);
+}
+
+/* Anything floating: menus, popovers, sheets. */
+.float {
   background: var(--panel);
-  border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 40%, transparent) transparent;
+}
+
+/* Fields in a pop-up: quiet labels, and inputs that only show themselves when used. */
+.props {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+}
+.props dt {
+  color: var(--muted);
+}
+.props dd {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
+.props dd > :is(input:not(.switch), select) {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+.props dd > :is(input:not(.switch), select):hover {
+  background: var(--panel-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A page that isn't a note: a title, a grey line, and what it's for. */
+.view {
+  height: 100%;
+  overflow: auto;
+  padding: 24px 32px 48px;
+}
+.view-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 60px;
+  margin-bottom: 24px;
+}
+.view-head > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.view-head p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+/* How far along something is. */
+.track {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--move);
 }

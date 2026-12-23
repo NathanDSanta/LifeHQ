@@ -1,119 +1,275 @@
 <script lang="ts">
   import { app } from "../app/state.svelte";
+  import { noteEntries, openEntries, pickIconAt } from "../app/menus";
   import { noteIndex } from "../app/noteIndex.svelte";
   import Editor from "../editor/Editor.svelte";
-  import Backlinks from "./Backlinks.svelte";
-  import Banner from "./Banner.svelte";
-  import { wantsBanner } from "./banner";
-  import { isContact, readContact } from "./contact";
-  import ContactCard from "./ContactCard.svelte";
-  import ContactGallery from "./ContactGallery.svelte";
-  import PlaceCard from "./PlaceCard.svelte";
-  import ProjectCard from "./ProjectCard.svelte";
-  import RepoCard from "./RepoCard.svelte";
   import { github } from "../github/githubStore.svelte";
-  import { pictureFolder as repoPictures } from "../projects/repoNotes";
+  import { planner } from "../planner/plannerStore.svelte";
+  import { defaultNoteIcon } from "../sidebar/noteIcons";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { contextMenu, type MenuEntry } from "../ui/menu.svelte";
+  import Popover from "../ui/Popover.svelte";
   import { parseNote } from "../vault/frontmatter";
-  import { isPlace, pictureFolder, readPlace } from "../places/places";
+  import { workspace } from "../workspace/workspace.svelte";
+  import Backlinks from "./Backlinks.svelte";
+  import { addPicture, saveField } from "./contactStore";
+  import { unquote } from "./fields";
+  import Gallery from "./Gallery.svelte";
+  import { noteKind, notePictures } from "./kind";
+  import NoteTitle from "./NoteTitle.svelte";
+  import Properties from "./Properties.svelte";
+  import { noteSummary } from "./summary";
+  import { imageUrl } from "./vaultImages";
 
+  /** A note: its title, one grey line of what is known about it, and the writing. */
   let { path, focused }: { path: string; focused: boolean } = $props();
 
   const content = $derived(noteIndex.notes.find((n) => n.path === path)?.content ?? "");
-  const contact = $derived(isContact(content));
-  const photo = $derived(contact ? readContact(path, content).photo : null);
-  const place = $derived(!contact && isPlace(content));
-  const noteFields = $derived(parseNote(content).fields);
-  const kind = $derived(
-    (noteFields.type ?? "")
-      .replace(/^["']|["']$/g, "")
-      .trim()
-      .toLowerCase(),
+  const kind = $derived(noteKind(path, content));
+  const summary = $derived(
+    noteSummary(path, content, {
+      notes: noteIndex.notes,
+      plan: planner.plan,
+      fixed: planner.fixed,
+    }),
   );
-  const repo = $derived(kind === "repo" && noteFields.repo ? noteFields.repo : null);
-  /** A project shows its repository's pull request pictures. */
-  const gallery = $derived(
-    repo ?? (kind === "project" && noteFields.repo ? noteFields.repo.trim() : null),
-  );
-  const hobbies = $derived(/^---\n(?:.*\n)*?type:\s*hobbies\s*\n/m.test(content));
-  const picture = $derived(place ? readPlace(path, content).picture : null);
-  const showBanner = $derived(
-    !contact && !place && !repo && wantsBanner(app.settings.banners, path, content),
-  );
+  const pictures = $derived(notePictures(path, content));
+  const cover = $derived(unquote(parseNote(content).fields.banner ?? ""));
+
+  let coverUrl = $state<string | null>(null);
+  let photoUrl = $state<string | null>(null);
+  let line = $state<HTMLElement>();
+  let picker = $state<HTMLInputElement>();
+  let details = $state(false);
+  let words = $state(0);
+  let added = $state(0);
+  let dropping = $state(false);
+
+  $effect(() => {
+    const image = cover;
+    coverUrl = null;
+    if (image) void imageUrl(image).then((url) => image === cover && (coverUrl = url));
+  });
+  $effect(() => {
+    const image = pictures && pictures.field !== "banner" ? pictures.current : null;
+    photoUrl = null;
+    if (image) void imageUrl(image).then((url) => (photoUrl = url));
+  });
+
+  /** Pictures dropped or pasted on the note, or picked: the first becomes its main one. */
+  async function take(files: Iterable<File>) {
+    if (!pictures) return;
+    let main = pictures.field === "banner" || !!pictures.current;
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) continue;
+      const saved = await addPicture(pictures.folder, file);
+      if (saved && !main) await saveField(path, pictures.field, saved);
+      main = true;
+    }
+    added++;
+  }
+
+  function paste(event: ClipboardEvent) {
+    if (!pictures || workspace.activePath !== path || !focused) return;
+    const files = [...(event.clipboardData?.files ?? [])];
+    if (!files.some((f) => f.type.startsWith("image/"))) return;
+    event.preventDefault();
+    void take(files);
+  }
+
+  function upload(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = "";
+    void take(files);
+  }
+
+  function menu(event: MouseEvent) {
+    const entries: MenuEntry[] = [
+      { label: "Properties", icon: "sliders", run: () => (details = true) },
+    ];
+    if (pictures)
+      entries.push({ label: "Add pictures…", icon: "image-plus", run: () => picker?.click() });
+    if (cover)
+      entries.push({
+        label: "Remove the cover",
+        icon: "image",
+        run: () => saveField(path, "banner", ""),
+      });
+    if (kind !== "day")
+      entries.push({
+        label: "Change icon…",
+        icon: "shapes",
+        run: pickIconAt(event, path, defaultNoteIcon(path)),
+      });
+    contextMenu.show(event, [...entries, "-", ...openEntries(path), "-", ...noteEntries(path)]);
+  }
 </script>
 
-<div class="note-pane">
-  <div class="scroll">
-    <div class="page">
-      {#if contact}<ContactCard {path} {content} />
-      {:else if place}<PlaceCard {path} {content} />
-      {:else if repo}<RepoCard {path} {content} />
-      {:else if showBanner}<Banner {path} {content} />{/if}
-      {#if kind === "project"}<ProjectCard {path} {content} />{/if}
-      {#if hobbies}
-        <p class="hint">
-          These hobbies also show as cards on the <button onclick={() => app.go("hobbies")}>
-            Hobbies
-          </button> page, and the planner gives each one its weekly time.
-        </p>
+<svelte:window onpaste={paste} />
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="note"
+  class:dropping
+  ondragover={(e) =>
+    pictures && e.dataTransfer?.types.includes("Files") && (e.preventDefault(), (dropping = true))}
+  ondragleave={() => (dropping = false)}
+  ondrop={(e) => {
+    if (!dropping) return;
+    e.preventDefault();
+    dropping = false;
+    void take([...(e.dataTransfer?.files ?? [])]);
+  }}
+>
+  <div class="page">
+    {#if coverUrl}<img class="cover" src={coverUrl} alt="" />{/if}
+    <header oncontextmenu={menu}>
+      <div class="text">
+        <NoteTitle {path} />
+        <div class="line" bind:this={line}>
+          {#if summary.length}
+            <button class="summary" title="Properties" onclick={() => (details = true)}>
+              {#each summary as part, i (i)}{#if i}<i>·</i>{/if}{part}{/each}
+            </button>
+          {/if}
+          {#if kind === "project"}
+            <button class="link" onclick={() => workspace.go({ kind: "project", path })}>
+              Board
+            </button>
+          {:else if kind === "hobbies"}
+            <button class="link" onclick={() => app.go("hobbies")}>Edit as cards</button>
+          {/if}
+        </div>
+      </div>
+      {#if photoUrl}
+        <button class="photo" title="Properties" onclick={() => (details = true)}>
+          <img src={photoUrl} alt="" />
+        </button>
       {/if}
-      {#key path}<Editor {path} {focused} />{/key}
-      {#if contact}<ContactGallery {path} current={photo} />{/if}
-      {#if gallery}
-        <ContactGallery
-          {path}
-          current={noteFields.banner?.replace(/^["']|["']$/g, "") ?? null}
-          folder={repoPictures(gallery)}
-          field="banner"
-          useLabel={repo ? "" : "Use as the banner"}
-          empty="Screenshots in pull requests are saved here, and you can add your own."
-          canAdd
-          wide
-          reload={github.cache.synced ? Date.parse(github.cache.synced) : 0}
-        />
-      {/if}
-      {#if place}
-        <ContactGallery
-          {path}
-          current={picture}
-          folder={pictureFolder(path)}
-          field="picture"
-          useLabel="Use as the picture"
-        />
-      {/if}
-    </div>
+    </header>
+    <Editor {path} {focused} bind:words />
+    {#if pictures}
+      <Gallery
+        {path}
+        {...pictures}
+        reload={added + (github.cache.synced ? Date.parse(github.cache.synced) : 0)}
+        onadd={() => picker?.click()}
+      />
+      <input bind:this={picker} type="file" accept="image/*" multiple hidden onchange={upload} />
+    {/if}
+    <Backlinks {path} />
   </div>
-  <Backlinks {path} />
+  {#if dropping}
+    <p class="drop"><LucideIcon name="image-plus" /> Drop to keep it with this note</p>
+  {/if}
 </div>
+{#if words}<span class="words">{words} {words === 1 ? "word" : "words"}</span>{/if}
+
+{#if details && line}
+  <Popover
+    anchor={line}
+    width={kind === "repo" ? 440 : 360}
+    label="Properties"
+    onclose={() => (details = false)}
+  >
+    <Properties {path} {content} {kind} onphoto={() => picker?.click()} />
+  </Popover>
+{/if}
 
 <style>
-  .hint {
-    margin: 0.75rem 0 0;
-    padding: 0.5rem 0.8rem;
-    border-radius: var(--radius-sm);
-    background: var(--panel-2);
-    font-size: 0.86rem;
-    color: var(--muted);
-  }
-  .hint button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-  }
-  .note-pane {
-    display: flex;
-    flex-direction: column;
+  .note {
+    container: note / inline-size;
     height: 100%;
-    min-height: 0;
-  }
-  .scroll {
-    flex: 1;
-    min-height: 0;
     overflow: auto;
+    scrollbar-gutter: stable;
   }
   .page {
-    container-type: inline-size;
-    /* Use the width, keeping comfortable side margins that grow with the pane. */
-    padding: 0.5rem clamp(1rem, 5%, 4rem) 0;
+    position: relative;
+    width: min(680px, 100% - 48px);
+    margin: 0 auto;
+    padding: 40px 0 64px;
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    height: 176px;
+    margin-bottom: 32px;
+    border-radius: var(--radius);
+    object-fit: cover;
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+  .line {
+    display: flex;
+    gap: 12px;
+    min-height: 24px;
+    margin-top: 4px;
+  }
+  .summary {
+    display: block;
+    min-height: 24px;
+    margin-left: -6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .summary:hover:not(:disabled) {
+    color: var(--soft);
+    background: var(--panel-2);
+  }
+  .summary i {
+    padding: 0 6px;
+    font-style: normal;
+  }
+  .line .link {
+    flex: none;
+  }
+  .photo {
+    width: 72px;
+    height: 72px;
+    padding: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .words {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .drop {
+    position: absolute;
+    inset: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+    pointer-events: none;
   }
 </style>

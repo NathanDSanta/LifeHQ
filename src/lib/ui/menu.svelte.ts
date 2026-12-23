@@ -22,18 +22,29 @@ interface OpenMenu {
 class ContextMenu {
   current = $state<OpenMenu | null>(null);
 
+  private last = { x: 0, y: 0 };
+
   show(event: MouseEvent, entries: MenuEntry[]) {
     event.preventDefault();
     event.stopPropagation();
-    const clean = tidy(entries);
-    this.current = clean.length ? { x: event.clientX, y: event.clientY, entries: clean } : null;
+    this.open(event.clientX, event.clientY, entries);
   }
 
   /** Opens under a button, like a dropdown, rather than at the pointer. */
   showBelow(anchor: Element, entries: MenuEntry[]) {
     const rect = anchor.getBoundingClientRect();
+    this.open(rect.left, rect.bottom + 4, entries);
+  }
+
+  /** A second step ("Priority…"): another menu where the first one was. */
+  next(entries: MenuEntry[]) {
+    this.open(this.last.x, this.last.y, entries);
+  }
+
+  private open(x: number, y: number, entries: MenuEntry[]) {
+    this.last = { x, y };
     const clean = tidy(entries);
-    this.current = clean.length ? { x: rect.left, y: rect.bottom + 4, entries: clean } : null;
+    this.current = clean.length ? { x, y, entries: clean } : null;
   }
 
   close() {

@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { notify } from "../cmdline/notify.svelte";
-import { cmdline } from "../cmdline/cmdline.svelte";
+import { notify } from "../ui/notify.svelte";
 import { saveAll } from "../editor/editors";
 import { baseName, joinPath, noteTitle, parentOf } from "../fs/path";
 import { isTauri } from "../fs/tauriStore";
@@ -13,7 +12,7 @@ import { noteIndex } from "./noteIndex.svelte";
 import { app } from "./state.svelte";
 
 /**
- * What you can do to a note or folder: the sidebar, tabs, the graph and ":" commands all
+ * What you can do to a note or folder: the sidebar, tabs, the graph and shortcuts all
  * call these, so a rename or delete behaves the same everywhere.
  */
 
@@ -107,12 +106,6 @@ export async function trashEntry(path: string, name = shownName(path, !path.ends
       await afterChange();
     },
   });
-}
-
-/** Opens the cmdline ready to name a new note in this folder. */
-export function newNoteIn(folder: string) {
-  tree.expand(folder);
-  cmdline.openEx(`enew ${folder ? folder + "/" : ""}`);
 }
 
 export async function newFolderIn(parent: string) {

@@ -14,14 +14,13 @@
 <style>
   ul {
     list-style: none;
-    margin: 0;
+    margin: 0 -8px;
     padding: 0;
-    overflow: auto;
-    height: 100%;
   }
   button {
     width: 100%;
-    text-align: left;
-    padding: 0.3rem 0.2rem;
+    min-height: 28px;
+    padding: 0 8px;
+    justify-content: flex-start;
   }
 </style>

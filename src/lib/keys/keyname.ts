@@ -1,7 +1,4 @@
-/**
- * Keys written the way Neovim writes them: "a", "<Space>", "<C-k>", "<C-S-p>", "<leader>bn".
- * A "sequence" is a list of these tokens.
- */
+/** Shortcuts written as short tokens: "<C-k>", "<C-S-p>", "<A-Left>", "<F3>". */
 
 const NAMED: Record<string, string> = {
   " ": "Space",
@@ -31,56 +28,27 @@ export function keyToken(
 ): string {
   const named = NAMED[event.key];
   const ctrl = event.ctrlKey || event.metaKey;
-  if (!ctrl && !event.altKey) return named ? `<${named}>` : event.key;
-  const mods = [ctrl && "C", event.altKey && "A", event.shiftKey && "S"].filter(Boolean).join("-");
-  const base = named ?? event.key.toLowerCase();
-  return `<${mods}-${base}>`;
+  // Shift alone only counts for keys that type nothing: Shift+F3, but not Shift+a.
+  if (!ctrl && !event.altKey && event.key.length === 1) return named ? `<${named}>` : event.key;
+  const mods = [ctrl && "C", event.altKey && "A", event.shiftKey && "S"].filter(Boolean);
+  const base = named ?? (event.key.length === 1 ? event.key.toLowerCase() : event.key);
+  return `<${[...mods, base].join("-")}>`;
 }
 
-/** Splits "<leader>bn" or "<C-w>h" into tokens: ["<leader>", "b", "n"]. */
-export function parseSequence(keys: string): string[] {
-  const tokens: string[] = [];
-  let i = 0;
-  while (i < keys.length) {
-    const close = keys[i] === "<" ? keys.indexOf(">", i) : -1;
-    const token = close > i + 1 ? keys.slice(i, close + 1) : keys[i];
-    tokens.push(normalizeToken(token));
-    i += token.length;
-  }
-  return tokens;
-}
-
-/** Makes hand-written tokens match keyToken(): "<c-K>" → "<C-k>", "<space>" → "<Space>". */
-export function normalizeToken(token: string): string {
-  if (token.length === 1 || !token.startsWith("<")) return token;
-  const inner = token.slice(1, -1);
-  const lower = inner.toLowerCase();
-  if (lower === "leader") return "<leader>";
-  const parts = inner.split("-");
-  const key = parts.pop()!;
-  const mods = parts.map((m) => m.toUpperCase().replace("D", "C").replace("M", "A"));
-  const order = ["C", "A", "S"].filter((m) => mods.includes(m));
-  const name = namedKey(key) ?? (order.length ? key.toLowerCase() : key);
-  return order.length ? `<${order.join("-")}-${name}>` : `<${name}>`;
-}
-
-function namedKey(key: string): string | undefined {
-  const wanted = key.toLowerCase();
-  return Object.values(NAMED).find((n) => n.toLowerCase() === wanted);
-}
-
-/** Readable label for the cheatsheet: "<C-S-p>" → "Ctrl+Shift+P". */
-export function prettyKeys(keys: string, leader = "Space"): string {
-  return parseSequence(keys)
-    .map((t) => (t === "<leader>" ? leader : prettyToken(t)))
-    .join(" ");
-}
-
-function prettyToken(token: string): string {
+/** Readable label: "<C-S-p>" → "Ctrl+Shift+P". */
+export function prettyKeys(token: string): string {
   if (!token.startsWith("<") || token.length === 1) return token;
-  const parts = token.slice(1, -1).split("-");
+  // "<C-->" is Ctrl and the minus key.
+  const parts = token.slice(1, -1).split(/-(?!$)/);
   const key = parts.pop()!;
-  const names: Record<string, string> = { C: "Ctrl", A: "Alt", S: "Shift" };
-  const label = key.length === 1 ? key.toUpperCase() : key === "Bslash" ? "\\" : key;
+  const names: Record<string, string> = {
+    C: "Ctrl",
+    A: "Alt",
+    S: "Shift",
+    Bslash: "\\",
+    CR: "Enter",
+    BS: "Backspace",
+  };
+  const label = names[key.length > 1 ? key : ""] ?? (key.length === 1 ? key.toUpperCase() : key);
   return [...parts.map((m) => names[m] ?? m), label].join("+");
 }

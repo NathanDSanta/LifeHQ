@@ -94,14 +94,12 @@ export const gh = {
     desktop()
       ? invoke("github_commits", { repo, branch, since })
       : Promise.resolve(
-          branch === "lif-9-tray"
-            ? [demoCommit("9f3c2a1", "wip(tray): show the sync state LIF-9", 1)]
-            : [],
+          branch === "lif-9-tray" ? [demoCommit("9f3c2a1", "wip: water temperature TID-7", 1)] : [],
         ),
   release: (repo: string): Promise<ReleaseInfo | null> =>
     desktop()
       ? invoke("github_release", { repo })
-      : Promise.resolve({ tag: "v0.2.0", name: "LifeHQ 0.2.0", published_at: ago(1), url: "" }),
+      : Promise.resolve({ tag: "v0.2.0", name: "Tidepool 0.2", published_at: ago(1), url: "" }),
   pullPictures: (repo: string, number: number): Promise<Picture[]> =>
     desktop() ? invoke("github_pull_pictures", { repo, number }) : Promise.resolve([]),
 };
@@ -112,26 +110,26 @@ function ago(days: number): string {
 
 const DEMO_REPOS: RepoInfo[] = [
   {
-    full_name: "NathanDSanta/LifeHQ",
-    name: "LifeHQ",
-    description: "A calm, local-first home for your notes, diary, tasks and week.",
-    url: "https://github.com/NathanDSanta/LifeHQ",
-    homepage: "https://nathandsanta.github.io/LifeHQ/",
+    full_name: "demo/tidepool",
+    name: "tidepool",
+    description: "Tide tables and swimming spots for the coast.",
+    url: "https://github.com/demo/tidepool",
+    homepage: "",
     language: "TypeScript",
     stars: 3,
     forks: 0,
     open_issues: 2,
     private: false,
     archived: false,
-    default_branch: "develop",
+    default_branch: "main",
     pushed_at: ago(0),
-    topics: ["tauri", "svelte", "notes"],
+    topics: ["tides", "maps"],
   },
   {
-    full_name: "NathanDSanta/dotfiles",
+    full_name: "demo/dotfiles",
     name: "dotfiles",
-    description: "niri, noctalia and Neovim setup.",
-    url: "https://github.com/NathanDSanta/dotfiles",
+    description: "Settings for every computer.",
+    url: "https://github.com/demo/dotfiles",
     homepage: "",
     language: "Lua",
     stars: 0,
@@ -155,37 +153,37 @@ function demoPulls(): Pull[] {
     {
       ...base,
       number: 41,
-      title: "feat(places): place notes and a map",
-      body: "Closes LIF-4.",
+      title: "feat: a map of swimming spots",
+      body: "Closes TID-4.",
       state: "open",
       draft: false,
       merged_at: "",
       updated_at: ago(0),
-      url: "https://github.com/NathanDSanta/LifeHQ/pull/41",
-      branch: "lif-4-map",
+      url: "https://github.com/demo/tidepool/pull/41",
+      branch: "tid-4-map",
     },
     {
       ...base,
       number: 42,
-      title: "feat(planner): timetable LIF-5 LIF-6",
+      title: "feat: tide alerts TID-5 TID-6",
       state: "open",
       draft: true,
       merged_at: "",
       updated_at: ago(0),
-      url: "https://github.com/NathanDSanta/LifeHQ/pull/42",
-      branch: "planner",
+      url: "https://github.com/demo/tidepool/pull/42",
+      branch: "alerts",
     },
     {
       ...base,
       number: 29,
-      title: "feat: pop-out dashboards (LIF-2)",
+      title: "feat: tide chart for the week (TID-2)",
       state: "closed",
       draft: false,
       merged_at: ago(5),
       closed_at: ago(5),
       updated_at: ago(5),
-      url: "https://github.com/NathanDSanta/LifeHQ/pull/29",
-      branch: "dashboards",
+      url: "https://github.com/demo/tidepool/pull/29",
+      branch: "chart",
     },
   ];
 }

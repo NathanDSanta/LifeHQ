@@ -1,7 +1,7 @@
 import type { Entry } from "../fs/types";
 import { joinPath, noteTitle } from "../fs/path";
 
-/** A folder with this file is "indexed": it becomes a hub that links to everything inside. */
+/** A folder with this file is "indexed": it links to everything inside. */
 export const INDEX_FILE = "Index.md";
 const BEGIN = "%% Begin LifeHQ index %%";
 const END = "%% End LifeHQ index %%";

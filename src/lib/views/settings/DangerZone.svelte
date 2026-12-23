@@ -22,7 +22,7 @@
   <Row label="Empty the trash" hint="Deleted notes wait in the vault's .trash until then.">
     <button class="danger" onclick={emptyTrash}>Empty trash</button>
   </Row>
-  <Row label="Reset keymaps" hint="Drop your own key changes.">
+  <Row label="Reset shortcuts" hint="Drop your own shortcuts.">
     <button class="danger" onclick={resetKeymaps}>Reset</button>
   </Row>
   <Row label="Reset the dashboards" hint="Back to the one starting dashboard.">
@@ -51,26 +51,21 @@
 </div>
 
 <style>
-  .zone {
-    border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
-    border-radius: var(--radius-sm);
-    padding: 0 1rem;
-  }
   button.danger {
-    color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
     background: transparent;
-    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 40%, transparent);
   }
-  button.danger:hover {
-    background: color-mix(in srgb, var(--danger) 12%, transparent);
+  button.danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 14%, transparent);
   }
   button.solid {
     background: var(--danger);
+    color: #1b0d0e;
+  }
+  :global([data-theme="light"]) button.solid {
     color: #fff;
   }
-  button.solid:hover {
-    background: var(--danger);
-    filter: brightness(1.08);
+  button.solid:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 88%, var(--text));
   }
 </style>

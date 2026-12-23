@@ -1,108 +1,118 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import { app } from "../../app/state.svelte";
   import { ACTIONS } from "../../keys/actions";
-  import { normalizeToken, parseSequence } from "../../keys/keyname";
-  import {
-    DEFAULT_CTRL,
-    DEFAULT_LEADER,
-    DEFAULT_VIM_GLOBAL,
-    mergeMaps,
-    type KeyMap,
-  } from "../../keys/keymap";
+  import { DEFAULT_KEYS, rebind } from "../../keys/keymap";
+  import { prettyKeys } from "../../keys/keyname";
+  import { keys } from "../../keys/keys.svelte";
+  import { contextMenu } from "../../ui/menu.svelte";
+  import { notify } from "../../ui/notify.svelte";
 
-  type Table = "leader" | "ctrl";
+  /** Click a shortcut, then press the new one. Backspace takes it away, Esc leaves it. */
+  let recording = $state<string | null>(null);
+  let query = $state("");
+  const shown = $derived(
+    ACTIONS.filter((a) => a.desc.toLowerCase().includes(query.trim().toLowerCase())),
+  );
+  const changed = $derived(Object.keys(app.settings.keymaps).length > 0);
 
-  /** Leader maps only matter in vim mode; Ctrl shortcuts are the global keys in vim mode. */
-  const defaults = $derived<Record<Table, KeyMap>>({
-    leader: DEFAULT_LEADER,
-    ctrl: app.settings.vimMode ? DEFAULT_VIM_GLOBAL : DEFAULT_CTRL,
-  });
-  const tables = $derived<Table[]>(app.settings.vimMode ? ["leader", "ctrl"] : ["ctrl"]);
+  onDestroy(() => (keys.recorder = null));
 
-  /** Every key bound to the action in a table. */
-  function keysFor(table: Table, action: string): string {
-    const map = mergeMaps(defaults[table], app.settings.keymaps[table]);
-    return Object.entries(map)
-      .filter(([, a]) => a === action)
-      .map(([k]) => k)
-      .join(", ");
+  function record(id: string) {
+    recording = id;
+    keys.recorder = (token) => {
+      stop();
+      if (token === "<Esc>") return;
+      if (token === "<BS>") return set(id, null);
+      // A plain letter would never reach your notes again.
+      if (!/^<(?:[CA]-|S-F|F)/.test(token))
+        return notify.show("Use Ctrl, Alt or a function key with it", "warn");
+      const taken = ACTIONS.find((a) => a.id === keys.map[token] && a.id !== id);
+      set(id, token);
+      if (taken) notify.show(`${prettyKeys(token)} no longer does “${taken.desc}”`);
+    };
   }
 
-  /** Saves what you typed: unbinds the old keys, binds the new ones. */
-  function rebind(table: Table, action: string, value: string) {
-    const overrides: KeyMap = { ...app.settings.keymaps[table] };
-    const current = mergeMaps(defaults[table], overrides);
-    for (const [k, a] of Object.entries(current)) if (a === action) overrides[k] = "";
-    for (const raw of value
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)) {
-      overrides[parseSequence(raw).map(normalizeToken).join("")] = action;
-    }
-    app.updateSettings({ keymaps: { ...app.settings.keymaps, [table]: overrides } });
+  function stop() {
+    recording = null;
+    keys.recorder = null;
+  }
+
+  function set(id: string, token: string | null) {
+    void app.updateSettings({ keymaps: rebind(app.settings.keymaps, id, token) });
+  }
+
+  function menu(event: MouseEvent, id: string) {
+    const standard = Object.entries(DEFAULT_KEYS).find(([, action]) => action === id)?.[0];
+    contextMenu.show(event, [
+      { label: "Change", icon: "keyboard", run: () => record(id) },
+      ...(standard
+        ? [
+            {
+              label: "Back to the default",
+              icon: "undo-2",
+              hint: prettyKeys(standard),
+              run: () => set(id, standard),
+            },
+          ]
+        : []),
+      { label: "No shortcut", icon: "x", run: () => set(id, null) },
+    ]);
   }
 </script>
 
-<p class="muted">
-  Neovim style (<code>&lt;leader&gt;ff</code>, <code>&lt;C-p&gt;</code>), commas for several, empty
-  to unmap.
-</p>
-<table>
-  <thead>
-    <tr>
-      <th>Action</th>
-      {#each tables as t (t)}<th>
-          {t === "leader" ? "Leader" : app.settings.vimMode ? "Global" : "Shortcut"}
-        </th>{/each}
-    </tr>
-  </thead>
-  <tbody>
-    {#each ACTIONS as action (action.id)}
-      <tr>
-        <td title={action.id}>{action.desc}</td>
-        {#each tables as t (t)}
-          <td>
-            <input
-              value={keysFor(t, action.id)}
-              placeholder="—"
-              spellcheck="false"
-              onchange={(e) => rebind(t, action.id, e.currentTarget.value)}
-            />
-          </td>
-        {/each}
-      </tr>
-    {/each}
-  </tbody>
-</table>
+<div class="top">
+  <input bind:value={query} placeholder="Find an action" aria-label="Find an action" />
+  {#if changed}
+    <button class="ghost" onclick={() => app.updateSettings({ keymaps: {} })}>
+      Back to the defaults
+    </button>
+  {/if}
+</div>
+<ul>
+  {#each shown as action (action.id)}
+    <li>
+      <span>{action.desc}</span>
+      <button
+        class="ghost"
+        class:recording={recording === action.id}
+        aria-label="Change the shortcut for {action.desc}"
+        onclick={() => record(action.id)}
+        onblur={() => recording === action.id && stop()}
+        oncontextmenu={(e) => menu(e, action.id)}
+      >
+        {recording === action.id ? "Press the keys" : keys.hint(action.id) || "None"}
+      </button>
+    </li>
+  {/each}
+</ul>
 
 <style>
-  p {
-    margin: 0 0 0.6rem;
-    font-size: 0.85rem;
+  .top {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
+  .top input {
+    flex: 1;
   }
-  th {
-    text-align: left;
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+  }
+  li button {
+    margin-right: -12px;
     color: var(--muted);
-    font-weight: 500;
-    padding: 0.2rem 0.3rem;
   }
-  td {
-    padding: 0.15rem 0.3rem;
-  }
-  td input {
-    width: 100%;
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    padding: 0.25rem 0.45rem;
-  }
-  code {
-    background: var(--panel-2);
-    padding: 0.1rem 0.4rem;
-    border-radius: 6px;
+  .recording {
+    color: var(--accent);
+    background: var(--accent-bg);
   }
 </style>

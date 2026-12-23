@@ -3,7 +3,7 @@ import { noteIndex } from "../app/noteIndex.svelte";
 import { saveAll } from "../editor/editors";
 import { joinPath } from "../fs/path";
 import { galleryOrder, photoFolder, photoName } from "./contact";
-import { setField } from "./banner";
+import { setField } from "./fields";
 
 /** Writes one field of a note's frontmatter, after saving anything still being typed. */
 export async function saveField(path: string, key: string, value: string) {

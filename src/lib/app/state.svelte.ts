@@ -1,25 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
-import { ui } from "./ui.svelte";
+import { ui, type SheetId } from "./ui.svelte";
 import { baseName } from "../fs/path";
 import { isTauri } from "../fs/tauriStore";
 import type { FileStore } from "../fs/types";
+import { dailyPath } from "../vault/daily";
 import { Vault } from "../vault/vault";
 import { announceSettings } from "./settingsSync";
 import { workspace } from "../workspace/workspace.svelte";
 import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from "./settings";
 
-/** The app's places. Each one opens as a tab in the workspace (settings opens over it). */
+/** The app's places: pages, and the windows that open over them. */
 export type ViewId =
-  | "dashboard"
-  | "diary"
-  | "notes"
-  | "tasks"
-  | "music"
-  | "settings"
-  | "graph"
-  | "map"
-  | "planner"
-  | "hobbies";
+  "today" | "tasks" | "planner" | "map" | "projects" | "dashboard" | SheetId | "music";
 
 /** App-wide state: the vault, its settings, and opening notes and places. */
 class AppState {
@@ -69,29 +61,30 @@ class AppState {
   /** The vault's name: the one you gave it, or its folder's. */
   get vaultName(): string {
     const folder = baseName(this.rootPath.replace(/[\\/]+$/, "").replace(/\\/g, "/"));
-    return this.settings.vaultName.trim() || folder || "Demo vault";
+    return this.settings.vaultName.trim() || folder || "Notes";
   }
 
-  /** Opens a note in a tab (used by links, search and widgets). */
+  /** Shows a note where you are (used by links, search and widgets). */
   open(path: string, line?: number) {
     if (this.forward) return this.forward({ kind: "note", path, line });
+    ui.sheet = null;
     workspace.openNote(path, line);
   }
 
-  /** Opens one of the app's places: most as a tab; settings over everything. */
+  /** Goes to a page, or opens one of the windows over it. */
   go(view: ViewId) {
-    if (this.forward && view !== "diary") return this.forward({ kind: "view", view });
-    if (view === "settings") ui.openSettings();
-    else if (view === "diary") void this.openDay(new Date());
-    else if (view === "notes") this.updateSettings({ sidebarOpen: true });
-    else workspace.open({ kind: view });
+    if (this.forward) return this.forward({ kind: "view", view });
+    if (view === "music") return void (ui.music = true);
+    if (view === "settings" || view === "hobbies" || view === "graph" || view === "keys")
+      return void (ui.sheet = view);
+    ui.sheet = null;
+    workspace.go({ kind: view });
   }
 
-  /** Opens the diary note of a day, creating it from the template the first time. */
-  async openDay(day: Date) {
-    if (!this.vault) return;
-    this.open(await this.vault.openDaily(day));
-    this.changed();
+  /** Shows a day's diary. Its file is only made once something is written in it. */
+  openDay(day: Date) {
+    if (day.toDateString() === new Date().toDateString()) this.go("today");
+    else this.open(dailyPath(day));
   }
 
   get fileStore() {

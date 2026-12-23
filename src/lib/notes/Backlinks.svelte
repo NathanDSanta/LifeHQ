@@ -2,6 +2,8 @@
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { noteTitle } from "../fs/path";
+  import { dayLabel } from "../vault/daily";
+  import { diaryDay } from "../vault/tasks";
   import { findLinks, plainLinks } from "../vault/links";
 
   let { path }: { path: string } = $props();
@@ -20,71 +22,54 @@
   });
 </script>
 
-<!-- Always the same height and always at the bottom, however long the note is. -->
-<footer>
-  <div class="head">
-    <span>Linked from</span>
-    <span class="count">{backlinks.length}</span>
-  </div>
-  <div class="list">
+<!-- Beside the writing when there is room, under it when there isn't, and nowhere when empty. -->
+{#if backlinks.length}
+  <aside>
+    <h3>Links here</h3>
     {#each backlinks as link (link.path)}
-      <button class="ghost link" onclick={() => app.open(link.path)}>
-        <strong>{link.title}</strong>
-        <span class="muted">{link.context}</span>
+      <button class="ghost" onclick={() => app.open(link.path)}>
+        <span>{diaryDay(link.path) ? dayLabel(diaryDay(link.path)!) : link.title}</span>
+        <span class="muted context">{link.context}</span>
       </button>
-    {:else}
-      <p class="muted">No notes link here yet. Type [[ in another note to link it.</p>
     {/each}
-  </div>
-</footer>
+  </aside>
+{/if}
 
 <style>
-  footer {
-    flex: 0 0 7.5rem;
-    height: 7.5rem;
+  aside {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--line);
+    margin-top: 48px;
   }
-  .head {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    padding: 0.4rem 1rem 0.2rem;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  h3 {
+    font-size: 13px;
     color: var(--muted);
   }
-  .count {
-    background: var(--panel-2);
-    border-radius: 999px;
-    padding: 0 0.45rem;
-  }
-  .list {
-    flex: 1;
-    overflow: auto;
-    padding: 0 0.5rem 0.4rem;
-  }
-  .link {
-    display: flex;
-    gap: 0.6rem;
-    width: 100%;
+  button {
+    display: block;
+    margin: 0 -8px;
+    padding: 6px 8px;
     text-align: left;
-    padding: 0.25rem 0.5rem;
-    white-space: nowrap;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  button span {
+    display: block;
+  }
+  .context {
     overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
-  .link strong {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .link span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  p {
-    margin: 0.3rem 0.5rem;
-    font-size: 0.85rem;
+  @container note (min-width: 1120px) {
+    aside {
+      position: absolute;
+      top: 124px;
+      left: calc(100% + 40px);
+      width: 160px;
+      margin: 0;
+    }
   }
 </style>

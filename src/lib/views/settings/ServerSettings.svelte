@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { notify } from "../../cmdline/notify.svelte";
+  import { notify } from "../../ui/notify.svelte";
   import { syncApi } from "../../sync/api";
   import { sync } from "../../sync/sync.svelte";
   import { openExternal } from "../../app/external";
@@ -80,15 +80,15 @@
 
 <style>
   .result {
-    margin: 0.2rem 0 0.6rem;
-    font-size: 0.85rem;
+    margin: 4px 0 10px;
+    font-size: 13px;
     color: var(--danger);
   }
   .result.ok {
     color: oklch(0.72 0.15 150);
   }
   .small {
-    font-size: 0.83rem;
-    margin-top: 0.8rem;
+    font-size: 13px;
+    margin-top: 12px;
   }
 </style>

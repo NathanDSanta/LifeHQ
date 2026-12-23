@@ -1,7 +1,5 @@
 import type { Component } from "svelte";
-import AppearanceSettings from "./AppearanceSettings.svelte";
 import DangerZone from "./DangerZone.svelte";
-import EditorSettings from "./EditorSettings.svelte";
 import GeneralSettings from "./GeneralSettings.svelte";
 import KeymapSettings from "./KeymapSettings.svelte";
 import BackupSettings from "./BackupSettings.svelte";
@@ -28,33 +26,19 @@ export function categories(): Category[] {
       id: "general",
       label: "General",
       icon: "house",
-      blurb: "Your vault and your profile.",
+      blurb: "How LifeHQ looks, and where your notes are.",
       component: GeneralSettings,
     },
     {
-      id: "appearance",
-      label: "Appearance",
-      icon: "palette",
-      blurb: "Theme, folder colours and banners.",
-      component: AppearanceSettings,
-    },
-    {
-      id: "editor",
-      label: "Editor",
-      icon: "pencil",
-      blurb: "How notes are edited.",
-      component: EditorSettings,
-    },
-    {
       id: "keys",
-      label: "Keymaps",
-      icon: "key",
-      blurb: "Change any shortcut or leader key.",
+      label: "Shortcuts",
+      icon: "keyboard",
+      blurb: "Click one, then press the keys you want.",
       component: KeymapSettings,
     },
     {
       id: "planner",
-      label: "Planner",
+      label: "Week",
       icon: "calendar-clock",
       blurb: "Your day, Google Calendar, and the trips around events.",
       component: PlannerSettings,
@@ -63,21 +47,21 @@ export function categories(): Category[] {
       id: "github",
       label: "GitHub",
       icon: "git-branch",
-      blurb: "Your GitHub App, repository notes, and how project tasks move.",
+      blurb: "Pull requests that move your tasks, and local copies kept up to date.",
       component: GitHubSettings,
     },
     {
       id: "sync",
       label: "Sync",
       icon: "refresh-cw",
-      blurb: "Your devices, kept the same, encrypted end to end.",
+      blurb: "The same notes on all your devices, encrypted from one to the other.",
       component: SyncSettings,
     },
     {
       id: "backups",
       label: "Backups",
       icon: "database-backup",
-      blurb: "Encrypted copies of the whole vault, to keep anywhere.",
+      blurb: "Encrypted copies of everything, to keep anywhere.",
       component: BackupSettings,
     },
     {

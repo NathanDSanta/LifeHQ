@@ -14,7 +14,7 @@ LifeHQ only **reads** GitHub. It never pushes, comments or changes anything ther
 This takes about 5 minutes and is only needed once. The app is yours: nobody else's server is involved, and it can only see what you install it on.
 
 1. Open **GitHub → Settings → Developer settings → GitHub Apps → New GitHub App** (or go to <https://github.com/settings/apps/new>).
-2. **GitHub App name**: anything that isn't taken, like `LifeHQ Alyosha`.
+2. **GitHub App name**: anything that isn't taken, like `My LifeHQ`.
 3. **Homepage URL**: `https://nathandsanta.github.io/LifeHQ/` (any address works).
 4. **Callback URL**: leave it empty. Leave **Expire user authorization tokens** ticked.
 5. Tick **Enable Device Flow**. This is what lets LifeHQ sign in without a password or a secret.

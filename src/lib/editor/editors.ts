@@ -1,6 +1,6 @@
 import type { EditorView } from "@codemirror/view";
 
-/** Every open note editor, so commands like :w or <leader>y can find the one you are in. */
+/** Every open note editor, so actions can find the one you are in. */
 const open = new Map<EditorView, { path: string; save: () => Promise<void> }>();
 let lastFocused: EditorView | null = null;
 
