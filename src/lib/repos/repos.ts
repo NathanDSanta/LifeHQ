@@ -11,6 +11,40 @@ export interface LocalRepo {
   error: string | null;
 }
 
+/** Something you do to a clone (crates/lifehq-core/src/worktree.rs). */
+export type Job =
+  | { do: "changes" | "undo" | "push" | "pull" | "branches" }
+  | { do: "diff"; file: string }
+  | { do: "show"; sha: string }
+  | { do: "commit"; files: string[]; message: string }
+  | { do: "discard"; files: string[] }
+  | { do: "switch"; branch: string; create: boolean }
+  | { do: "deleteBranch"; branch: string; force: boolean };
+
+export interface LocalChange {
+  file: string;
+  kind: "new" | "changed" | "deleted" | "renamed" | "conflict";
+  from: string | null;
+}
+
+export interface LocalCommit {
+  sha: string;
+  message: string;
+  date: string;
+  author: string;
+}
+
+export interface LocalBranch {
+  name: string;
+  current: boolean;
+  ahead: number;
+  behind: number;
+  /** GitHub has it too. */
+  published: boolean;
+  date: string;
+  subject: string;
+}
+
 /** How a clone stands, in a few words and in a sentence. Nothing short: it is up to date. */
 export function describeRepo(repo: LocalRepo): { short: string; long: string; warn: boolean } {
   const commits = (n: number) => `${n} ${n === 1 ? "commit" : "commits"}`;

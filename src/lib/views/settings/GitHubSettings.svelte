@@ -143,7 +143,7 @@
 <h3>Your GitHub App</h3>
 <p class="note">
   LifeHQ signs in as a GitHub App that you make once (about 5 minutes), installed only on the
-  repositories you choose. It only reads them.
+  repositories you choose. It changes something there only when you press a button for it.
   <button class="link" onclick={() => openExternal(GUIDE)}>How to make it</button>
 </p>
 <Row label="Client ID" hint="On the app's page, under About: “Iv23li…”. Not a secret.">
@@ -164,7 +164,7 @@
     onchange={(e) => update({ appSlug: (e.currentTarget as HTMLInputElement).value })}
   />
 </Row>
-<Row label="Repositories" hint="Choose which ones LifeHQ may read; change it any time.">
+<Row label="Repositories" hint="Choose which ones LifeHQ may use; change it any time.">
   <button
     disabled={!s.appSlug}
     onclick={() => openExternal(`https://github.com/apps/${s.appSlug}/installations/new`)}

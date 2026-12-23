@@ -5,12 +5,14 @@ import { joinPath } from "../fs/path";
 import { notify } from "../ui/notify.svelte";
 import { workspace } from "../workspace/workspace.svelte";
 import { setTaskMark } from "../vault/tasks";
+import { inProject, projectFolder } from "../projects/folder";
 import { linkTasks, moves, type Activity, type Link } from "../projects/automate";
 import {
   mentions,
   numberTasks,
   projectTasks,
   readProjects,
+  takenIds,
   type ProjectTask,
 } from "../projects/projects";
 import {
@@ -22,6 +24,7 @@ import {
 } from "../projects/repoNotes";
 import { stateLabel, states } from "../projects/states";
 import { gh, type Commit, type GitHubStatus, type Pull } from "./api";
+import { web } from "./web";
 import { hash } from "../planner/items";
 import { syncApi } from "../sync/api";
 
@@ -58,6 +61,12 @@ interface RepoCache {
   pictures: Record<number, string>;
 }
 
+interface Readme {
+  html: string;
+  /** The last push when it was read: it can't have changed since. */
+  pushed: string;
+}
+
 interface Mover {
   id: string;
   name: string;
@@ -72,14 +81,26 @@ async function computerName(): Promise<string> {
   }
 }
 
+const blank = (): RepoCache => ({
+  pulls: [],
+  pullCommits: {},
+  branches: {},
+  commits: [],
+  release: null,
+  releaseFor: "",
+  polled: "",
+  pictures: {},
+});
+
 interface Cache {
   version: 1;
   repos: RepoInfo[];
   byRepo: Record<string, RepoCache>;
   synced: string;
+  readmes: Record<string, Readme>;
 }
 
-const EMPTY: Cache = { version: 1, repos: [], byRepo: {}, synced: "" };
+const EMPTY: Cache = { version: 1, repos: [], byRepo: {}, synced: "", readmes: {} };
 
 class GitHubStore {
   status = $state<GitHubStatus | null>(null);
@@ -125,6 +146,38 @@ class GitHubStore {
     return this.cache.byRepo[repo];
   }
 
+  info(repo: string): RepoInfo | undefined {
+    return this.cache.repos.find((r) => r.full_name.toLowerCase() === repo.toLowerCase());
+  }
+
+  /** The README, read again only after a push; offline, as it was. */
+  async readme(repo: string): Promise<string> {
+    const info = this.info(repo);
+    const kept = this.cache.readmes[repo];
+    if (kept && (!info || kept.pushed === info.pushed_at)) return kept.html;
+    try {
+      const html = await web.readme(repo);
+      this.cache.readmes[repo] = { html, pushed: info?.pushed_at ?? "" };
+      await this.save();
+      return html;
+    } catch (error) {
+      if (kept) return kept.html;
+      throw error;
+    }
+  }
+
+  /** Reads one repository's pull requests now, and what they mean for its tasks. */
+  async readPulls(repo: string) {
+    const name = this.info(repo)?.full_name ?? repo;
+    const pulls = await gh.pulls(name);
+    this.cache.byRepo[name] = { ...(this.cache.byRepo[name] ?? blank()), pulls };
+    this.relink();
+  }
+
+  private async save() {
+    await app.fileStore?.write(CACHE, JSON.stringify(this.cache));
+  }
+
   /** The note of a repository, by its owner/name. */
   notePath(repo: string): string | undefined {
     return repoPaths(this.cache.repos, app.settings.github.folder, noteIndex.notes).get(repo);
@@ -147,7 +200,7 @@ class GitHubStore {
       await this.writeRepoNotes(repos);
       await this.numberProjectTasks();
       this.cache.synced = new Date().toISOString();
-      await app.fileStore?.write(CACHE, JSON.stringify(this.cache));
+      await this.save();
       this.relink();
       await this.readLedger();
       if (await this.mayMove()) await this.moveTasks();
@@ -161,16 +214,7 @@ class GitHubStore {
 
   private async readRepo(repo: RepoInfo, linked: boolean) {
     const name = repo.full_name;
-    const known: RepoCache = this.cache.byRepo[name] ?? {
-      pulls: [],
-      pullCommits: {},
-      branches: {},
-      commits: [],
-      release: null,
-      releaseFor: "",
-      polled: "",
-      pictures: {},
-    };
+    const known = this.cache.byRepo[name] ?? blank();
     // The latest release only changes when something is pushed.
     if (known.releaseFor !== repo.pushed_at) {
       known.release = await gh.release(name);
@@ -244,15 +288,16 @@ class GitHubStore {
   private async numberProjectTasks() {
     let wrote = false;
     for (const project of readProjects(noteIndex.notes)) {
-      if (!project.key || project.path === workspace.activePath) continue;
-      const note = noteIndex.notes.find((n) => n.path === project.path);
-      if (!note) continue;
-      const taken = noteIndex.notes
-        .filter((n) => n.path !== project.path)
-        .flatMap((n) => mentions(n.content, [project.key!]).map((id) => Number(id.split("-")[1])));
-      const next = numberTasks(note.content, project.key, taken);
-      if (next !== note.content) {
-        await app.vault!.save(project.path, next);
+      if (!project.key) continue;
+      const folder = projectFolder(project.path, noteIndex.notes);
+      const taken = takenIds(project.key, noteIndex.notes);
+      for (const note of noteIndex.notes) {
+        if (!inProject(note.path, project.path, folder) || note.path === workspace.activePath)
+          continue;
+        const next = numberTasks(note.content, project.key, taken);
+        if (next === note.content) continue;
+        taken.push(...takenIds(project.key, [{ ...note, content: next }]));
+        await app.vault!.save(note.path, next);
         wrote = true;
       }
     }

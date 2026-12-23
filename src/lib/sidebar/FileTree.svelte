@@ -9,10 +9,11 @@
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { dialog } from "../ui/dialog.svelte";
   import { contextMenu } from "../ui/menu.svelte";
-  import { folderMenu, noteMenu } from "../app/menus";
-  import { moveInto } from "../app/fileActions";
+  import { folderMenu, noteMenu, pickedMenu } from "../app/menus";
+  import { moveAll } from "../app/fileActions";
   import { noteIcons } from "./icons.svelte";
   import { ease } from "../ui/motion";
+  import { selection } from "./selection.svelte";
   import { tree } from "./tree.svelte";
   import { defaultFolderIcon, defaultNoteIcon } from "./noteIcons";
   import { childRange, folderColor, paletteRange, type HueRange } from "./folderColors";
@@ -81,7 +82,32 @@
     app.changed();
   }
 
+  /** Shift picks a range; anything else is a normal click, and starts the next one. */
+  function picks(event: MouseEvent & { currentTarget: HTMLElement }, entry: Entry): boolean {
+    if (!event.shiftKey) {
+      selection.start(entry.path);
+      return false;
+    }
+    const rows = event.currentTarget
+      .closest(".notes")
+      ?.querySelectorAll<HTMLElement>("[data-path]");
+    const shown = [...(rows ?? [])].map((row) => row.dataset.path!);
+    selection.extend(entry.path, shown, workspace.activePath);
+    // The row takes the keyboard, so Delete means these and not the writing.
+    event.currentTarget.focus();
+    return true;
+  }
+
+  /** The menu for all that's picked, when the row is one of several. */
+  function onPickedMenu(event: MouseEvent, entry: Entry): boolean {
+    const paths = selection.with(entry.path);
+    if (paths.length < 2) return false;
+    contextMenu.show(event, pickedMenu(paths));
+    return true;
+  }
+
   function onFolderMenu(event: MouseEvent, entry: Entry) {
+    if (onPickedMenu(event, entry)) return;
     contextMenu.show(
       event,
       folderMenu(event, entry.path, {
@@ -101,7 +127,8 @@
 
   function canDrop(folder: string): boolean {
     const from = dragged.path;
-    return !!from && from !== folder && !folder.startsWith(from + "/");
+    if (!from) return false;
+    return selection.with(from).every((p) => p !== folder && !folder.startsWith(p + "/"));
   }
 
   function onDragOver(event: DragEvent, folder: string) {
@@ -119,7 +146,7 @@
     dragged.path = null;
     if (from && canDrop(folder)) {
       tree.expand(folder);
-      void moveInto(from, folder);
+      void moveAll(selection.with(from), folder);
     }
   }
 </script>
@@ -143,9 +170,11 @@
         >
           <button
             class="ghost name"
+            class:picked={selection.has(entry.path)}
+            data-path={entry.path}
             draggable="true"
             ondragstart={(e) => onDragStart(e, entry)}
-            onclick={() => tree.toggle(entry.path)}
+            onclick={(e) => picks(e, entry) || tree.toggle(entry.path)}
             oncontextmenu={(e) => onFolderMenu(e, entry)}
           >
             <span class="icon" style:color={tint}>
@@ -166,14 +195,19 @@
         <button
           class="ghost name file"
           class:active={workspace.activePath === entry.path}
+          class:picked={selection.has(entry.path)}
+          data-path={entry.path}
           draggable="true"
           ondragstart={(e) => onDragStart(e, entry)}
           onclick={(e) =>
-            e.ctrlKey || e.metaKey
+            picks(e, entry) ||
+            (e.ctrlKey || e.metaKey
               ? workspace.open({ kind: "note", path: entry.path })
-              : app.open(entry.path)}
+              : app.open(entry.path))}
           onauxclick={(e) => e.button === 1 && workspace.open({ kind: "note", path: entry.path })}
-          oncontextmenu={(e) => contextMenu.show(e, noteMenu(e, entry.path, fallbackOf(entry)))}
+          oncontextmenu={(e) =>
+            onPickedMenu(e, entry) ||
+            contextMenu.show(e, noteMenu(e, entry.path, fallbackOf(entry)))}
         >
           <span class="icon"><LucideIcon name={iconOf(entry)} size={16} /></span>
           <span class="label">{entry.name.replace(/\.md$/, "")}</span>
@@ -242,5 +276,9 @@
   .file.active {
     color: var(--text);
     background: var(--panel-2);
+  }
+  .name.picked {
+    color: var(--text);
+    background: var(--accent-bg);
   }
 </style>

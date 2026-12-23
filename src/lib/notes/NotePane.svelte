@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { app } from "../app/state.svelte";
   import { noteEntries, openEntries, pickIconAt } from "../app/menus";
   import { noteIndex } from "../app/noteIndex.svelte";
@@ -16,6 +17,9 @@
   import { unquote } from "./fields";
   import Gallery from "./Gallery.svelte";
   import { noteKind, notePictures } from "./kind";
+  import ProjectOverview from "./ProjectOverview.svelte";
+  import RepoReadme from "./RepoReadme.svelte";
+  import { refreshPicture } from "./instagram";
   import NoteTitle from "./NoteTitle.svelte";
   import Properties from "./Properties.svelte";
   import { noteSummary } from "./summary";
@@ -34,6 +38,7 @@
     }),
   );
   const pictures = $derived(notePictures(path, content));
+  const repo = $derived(unquote(parseNote(content).fields.repo ?? ""));
   const cover = $derived(unquote(parseNote(content).fields.banner ?? ""));
 
   let coverUrl = $state<string | null>(null);
@@ -54,6 +59,10 @@
     const image = pictures && pictures.field !== "banner" ? pictures.current : null;
     photoUrl = null;
     if (image) void imageUrl(image).then((url) => (photoUrl = url));
+  });
+
+  onMount(() => {
+    if (kind === "person") void refreshPicture(path, content);
   });
 
   /** Pictures dropped or pasted on the note, or picked: the first becomes its main one. */
@@ -112,6 +121,7 @@
 <div
   class="note"
   class:dropping
+  class:repo={kind === "repo"}
   ondragover={(e) =>
     pictures && e.dataTransfer?.types.includes("Files") && (e.preventDefault(), (dropping = true))}
   ondragleave={() => (dropping = false)}
@@ -133,10 +143,8 @@
               {#each summary as part, i (i)}{#if i}<i>·</i>{/if}{part}{/each}
             </button>
           {/if}
-          {#if kind === "project"}
-            <button class="link" onclick={() => workspace.go({ kind: "project", path })}>
-              Board
-            </button>
+          {#if kind === "board"}
+            <button class="link" onclick={() => app.open(path)}>Show as columns</button>
           {:else if kind === "hobbies"}
             <button class="link" onclick={() => app.go("hobbies")}>Edit as cards</button>
           {/if}
@@ -148,7 +156,9 @@
         </button>
       {/if}
     </header>
+    {#if kind === "project"}<ProjectOverview {path} />{/if}
     <Editor {path} {focused} bind:words />
+    {#if kind === "repo" && repo}<RepoReadme {repo} />{/if}
     {#if pictures}
       <Gallery
         {path}
@@ -189,6 +199,10 @@
     width: min(680px, 100% - 48px);
     margin: 0 auto;
     padding: 40px 0 64px;
+  }
+  /* Its README follows: room for a few lines, not a page. */
+  .repo :global(.cm-content) {
+    padding-bottom: 24px !important;
   }
   .cover {
     display: block;

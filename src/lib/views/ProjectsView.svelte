@@ -7,6 +7,9 @@
   import { ui } from "../app/ui.svelte";
   import { github } from "../github/githubStore.svelte";
   import { saveField } from "../notes/contactStore";
+  import { repoPage } from "../github/page.svelte";
+  import { boardOf } from "../projects/folder";
+  import { makeFolder, openBoard } from "../projects/open";
   import { projectTasks, readProjects, type Project } from "../projects/projects";
   import { describeRepo } from "../repos/repos";
   import { repoMenu } from "../repos/repoMenu";
@@ -68,7 +71,16 @@
 
   function projectMenu(event: MouseEvent, { project, local }: (typeof projects)[number]) {
     const list: MenuEntry[] = [
-      { label: "Open its note", icon: "file-text", run: () => app.open(project.path) },
+      { label: "Open its board", icon: "kanban", run: () => openBoard(project.path) },
+      ...(boardOf(project.path, noteIndex.notes)
+        ? []
+        : [
+            {
+              label: "Give it a folder",
+              icon: "folder-plus",
+              run: () => makeFolder(project.path),
+            },
+          ]),
       ...openEntries(project.path),
       {
         label: "Status…",
@@ -85,9 +97,9 @@
       ...(project.repo
         ? [
             {
-              label: "Open on GitHub",
-              icon: "external-link",
-              run: () => openExternal(`https://github.com/${project.repo}`),
+              label: "Open its repository",
+              icon: "git-branch",
+              run: () => repoPage.open(project.repo!),
             },
           ]
         : []),
@@ -150,8 +162,8 @@
             class:rest={rank(project) > 0}
             onclick={(e) =>
               e.ctrlKey || e.metaKey
-                ? workspace.open({ kind: "project", path: project.path })
-                : workspace.go({ kind: "project", path: project.path })}
+                ? workspace.open({ kind: "note", path: project.path })
+                : app.open(project.path)}
             oncontextmenu={(e) => projectMenu(e, row)}
           >
             <span class="main">
@@ -182,8 +194,8 @@
         </li>
       {:else}
         <li class="empty muted">
-          A project is a note with tasks. Give it a repository, and its tasks move with your pull
-          requests.
+          A project is a folder of notes with a board for its tasks. Give it a repository, and its
+          tasks move with your pull requests.
         </li>
       {/each}
     </ul>
@@ -200,12 +212,12 @@
           <li>
             <button
               class="ghost row"
-              onclick={() =>
-                other.note
-                  ? app.open(other.note)
+              onclick={(e) =>
+                github.info(other.name)
+                  ? repoPage.open(other.name)
                   : other.name.includes("/")
                     ? openExternal(`https://github.com/${other.name}`)
-                    : undefined}
+                    : otherMenu(e, other)}
               oncontextmenu={(e) => otherMenu(e, other)}
             >
               <LucideIcon name="git-branch" />

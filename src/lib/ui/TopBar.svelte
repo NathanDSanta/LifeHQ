@@ -5,6 +5,9 @@
   import { keys } from "../keys/keys.svelte";
   import TabStrip from "../workspace/TabStrip.svelte";
   import { workspace } from "../workspace/workspace.svelte";
+  import { ui } from "../app/ui.svelte";
+  import { clock, phase } from "../timer/timer";
+  import { studyTimer } from "../timer/timer.svelte";
   import LucideIcon from "./icons/LucideIcon.svelte";
   import WindowControls from "./WindowControls.svelte";
 </script>
@@ -19,6 +22,12 @@
     >
       <LucideIcon name="panel-left" />
     </button>
+    {#if studyTimer.running}
+      <button class="ghost" data-timer onclick={() => (ui.timer = true)}>
+        <LucideIcon name="timer" />
+        {clock(phase(studyTimer.running, studyTimer.now).worked)}
+      </button>
+    {/if}
   {/if}
   {#if workspace.canGoBack || workspace.canGoForward}
     <button

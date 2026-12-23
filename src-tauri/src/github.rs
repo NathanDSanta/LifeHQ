@@ -265,3 +265,25 @@ pub async fn github_pull_pictures(
 ) -> Result<Vec<Picture>, String> {
     api!(app, state, |github| github.pull_pictures(&repo, number))
 }
+
+/// A repository's README, as GitHub draws it.
+#[tauri::command]
+pub async fn github_readme(
+    app: AppHandle,
+    state: State<'_, GitHubState>,
+    repo: String,
+) -> Result<String, String> {
+    api!(app, state, |github| github.readme(&repo))
+}
+
+/// Everything else the GitHub page reads or changes (see `lifehq_core::github`).
+#[tauri::command]
+pub async fn github_call(
+    app: AppHandle,
+    state: State<'_, GitHubState>,
+    method: String,
+    path: String,
+    body: Option<serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    api!(app, state, |github| github.call(&method, &path, body))
+}

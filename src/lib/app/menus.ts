@@ -7,7 +7,7 @@ import type { Tab } from "../workspace/panes";
 import { workspace } from "../workspace/workspace.svelte";
 import {
   copyText,
-  deleteEntry,
+  deleteEntries,
   duplicateNote,
   linkTo,
   newFolderIn,
@@ -59,7 +59,13 @@ export function noteEntries(path: string): MenuEntry[] {
       : []),
     "-",
     { label: "Rename…", icon: "pencil", run: () => renameEntry(path, false) },
-    { label: "Delete", icon: "trash-2", danger: true, run: () => deleteEntry(path, false) },
+    {
+      label: "Delete",
+      icon: "trash-2",
+      hint: "Del",
+      danger: true,
+      run: () => deleteEntries([path]),
+    },
   ];
 }
 
@@ -93,7 +99,31 @@ export function folderMenu(
       : []),
     "-",
     { label: "Rename…", icon: "pencil", run: () => renameEntry(path, true) },
-    { label: "Delete folder", icon: "trash-2", danger: true, run: () => deleteEntry(path, true) },
+    { label: "Delete folder", icon: "trash-2", danger: true, run: () => deleteEntries([path]) },
+  ];
+}
+
+/** Right-click on one of several rows picked in the sidebar. */
+export function pickedMenu(paths: string[]): MenuEntry[] {
+  const notes = paths.filter((p) => p.endsWith(".md"));
+  return [
+    ...(notes.length
+      ? [
+          {
+            label: notes.length === 1 ? "Open in a new tab" : `Open ${notes.length} in new tabs`,
+            icon: "plus",
+            run: () => notes.forEach((path) => workspace.open(noteTab(path))),
+          },
+        ]
+      : []),
+    "-",
+    {
+      label: `Delete ${paths.length}…`,
+      icon: "trash-2",
+      hint: "Del",
+      danger: true,
+      run: () => deleteEntries(paths),
+    },
   ];
 }
 

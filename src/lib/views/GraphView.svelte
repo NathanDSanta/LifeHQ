@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
-  import { linkTo, copyText, renameEntry, deleteEntry } from "../app/fileActions";
+  import { linkTo, copyText, renameEntry, deleteEntries } from "../app/fileActions";
   import { openEntries } from "../app/menus";
   import { openOrCreate } from "../app/create";
   import type { GraphPrefs } from "../app/settings";
@@ -83,7 +83,7 @@
       "-",
       { label: "Copy link", icon: "link", run: () => copyText(linkTo(path), "the link") },
       { label: "Rename…", icon: "pencil", run: () => renameEntry(path, false) },
-      { label: "Delete", icon: "trash-2", danger: true, run: () => deleteEntry(path, false) },
+      { label: "Delete", icon: "trash-2", danger: true, run: () => deleteEntries([path]) },
     ]);
   }
 

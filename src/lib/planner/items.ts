@@ -1,6 +1,7 @@
 import { noteTitle } from "../fs/path";
 import { parseNote } from "../vault/frontmatter";
 import { parseDuration, parseRange } from "../vault/duration";
+import { inProject, projectFolder } from "../projects/folder";
 import { findTasks } from "../vault/tasks";
 
 /**
@@ -11,7 +12,7 @@ import { findTasks } from "../vault/tasks";
  * - **Hobbies**, one `##` heading each in a note with `type: hobbies`, with lines like
  *   `- weekly: 3h` under the heading.
  * - **Projects** (`type: project`) that ask for time each week (`weekly: 4h`). Tasks in a
- *   project's note, or linking to it, are that project's tasks.
+ *   project's notes, or linking to it, are that project's tasks.
  */
 
 export const PRIORITIES = [
@@ -79,7 +80,7 @@ interface NoteText {
 export function readItems(notes: NoteText[], taskMinutes: number): Item[] {
   const byTitle = titleIndex(notes);
   const projects = notes.filter((n) => typeOf(n.content) === "project");
-  const projectPaths = new Set(projects.map((p) => p.path));
+  const projectPaths = new Map(projects.map((p) => [p.path, projectFolder(p.path, notes)]));
   const items: Item[] = [];
   for (const note of notes) {
     items.push(...taskItems(note, taskMinutes, byTitle, projectPaths));
@@ -125,9 +126,10 @@ function taskItems(
   note: NoteText,
   taskMinutes: number,
   byTitle: Map<string, string>,
-  projects: Set<string>,
+  projects: Map<string, string | null>,
 ): Item[] {
   const lines = note.content.split("\n");
+  const owner = [...projects].find(([path, folder]) => inProject(note.path, path, folder))?.[0];
   return findTasks(note).flatMap((task) => {
     const meta = taskMeta(lines[task.line]);
     // Tasks waiting on a review (or in any state past "in progress") don't need time.
@@ -152,7 +154,7 @@ function taskItems(
       on: meta.on,
       when: [],
       days: [],
-      project: projects.has(note.path) ? note.path : linked,
+      project: owner ?? linked,
     };
     return [item];
   });
@@ -262,19 +264,20 @@ function projectItem(
   };
 }
 
-/** A project's open tasks: the ones in its note and the ones elsewhere that link to it. */
+/** A project's open tasks: the ones in its notes and the ones elsewhere that link to it. */
 export function projectTasks(
   path: string,
   notes: NoteText[],
   byTitle = titleIndex(notes),
 ): string[] {
   const title = noteTitle(path).toLowerCase();
+  const folder = projectFolder(path, notes);
   return notes.flatMap((note) =>
     findTasks(note)
       .filter((task) => !task.done)
       .filter(
         (task) =>
-          note.path === path ||
+          inProject(note.path, path, folder) ||
           [...task.text.matchAll(LINK)].some(
             (m) =>
               byTitle.get(m[1].trim().toLowerCase()) === path ||

@@ -41,7 +41,11 @@ The **Tasks** page gathers them all: late, today, coming up, someday. Ticking on
 
 ## People
 
-**Ctrl+K → New person** makes a note in `People/`. Its grey line holds their birthday, Instagram, phone and how close you are (drag the ring). Drop or paste a picture on the note to give them a face; every picture stays in a gallery under your stories, in `Attachments/People/<name>/`.
+**Ctrl+K → New person** makes a note in `People/`. Its grey line holds their birthday, Instagram, phone and how close you are (drag the ring). Drop or paste a picture on the note to give them a face.
+
+If they have an Instagram name and no picture from you, LifeHQ gets their public profile picture when you open the note, once a week at most. Instagram has no official way to ask for it, so it may refuse; **From Instagram**, in the window behind the grey line, tries again.
+
+Every picture stays in a gallery under your stories, in `Attachments/People/<name>/`.
 
 ## Covers and icons
 
@@ -49,7 +53,11 @@ A `cover` is a picture across the top of a note: set the property `banner` to a 
 
 ## The sidebar
 
-Drag a note onto a folder to move it there, or onto the empty space to move it to the top. **+** makes a note, a person, a place, a project or a folder. Double-click the list's heading to rename it. Folders are plain grey; give them colours in **Settings → General**.
+Drag a note onto a folder to move it there, or onto the empty space to move it to the top. **+** makes a note, a person, a place, a project or a folder. Double-click the list's heading to rename it.
+
+**Shift+click** picks everything between two rows. Then drag them together, or press **Delete** (it asks first). They go to the vault's trash, and **Undo** brings them back.
+
+Folders are plain grey; give them colours in **Settings → General**.
 
 **Delete** moves a note to the `.trash` folder, and a message lets you **Undo**. Empty it in **Settings → Danger zone**.
 

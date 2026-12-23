@@ -12,12 +12,15 @@
     onclose,
     width = 920,
     height = 680,
+    fit = false,
     children,
   }: {
     label: string;
     onclose: () => void;
     width?: number;
     height?: number;
+    /** As tall as what's in it: for a short question instead of a page. */
+    fit?: boolean;
     children: Snippet;
   } = $props();
 
@@ -46,6 +49,7 @@
   <div class="shade" transition:fade={{ duration: 160 }} onclick={close}></div>
   <div
     class="float"
+    class:fit
     role="dialog"
     aria-modal="true"
     aria-label={label}
@@ -78,6 +82,12 @@
     height: min(var(--h), calc(100vh - 48px));
     border-radius: 18px;
     overflow: hidden;
+  }
+  .fit {
+    height: fit-content;
+    max-height: calc(100vh - 48px);
+    padding: 24px;
+    overflow: auto;
   }
   .float:focus {
     outline: none;

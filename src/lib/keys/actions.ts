@@ -10,6 +10,7 @@ import { toggleCheckbox } from "../editor/livePreview";
 import { parentOf } from "../fs/path";
 import { graphState } from "../graph/graphStore.svelte";
 import { music } from "../music/player.svelte";
+import { studyTimer } from "../timer/timer.svelte";
 import { notify } from "../ui/notify.svelte";
 import { insertStamp } from "../vault/daily";
 import { diaryDay } from "../vault/tasks";
@@ -87,6 +88,7 @@ export const ACTIONS: Action[] = [
   { id: "view.planner", desc: "Week", icon: "calendar-days", run: () => app.go("planner") },
   { id: "view.map", desc: "Map", icon: "map", run: () => app.go("map") },
   { id: "view.projects", desc: "Projects", icon: "kanban", run: () => app.go("projects") },
+  { id: "view.github", desc: "GitHub", icon: "git-branch", run: () => app.go("github") },
   {
     id: "view.dashboard",
     desc: "Dashboard",
@@ -182,6 +184,13 @@ export const ACTIONS: Action[] = [
     desc: "Show or hide the sidebar",
     icon: "panel-left",
     run: () => app.updateSettings({ sidebarOpen: !app.settings.sidebarOpen }),
+  },
+  { id: "timer.open", desc: "Timer", icon: "timer", run: () => (ui.timer = true) },
+  {
+    id: "timer.toggle",
+    desc: "Pause or resume the timer",
+    icon: "pause",
+    run: () => (studyTimer.running ? studyTimer.toggle() : (ui.timer = true)),
   },
   { id: "music.toggle", desc: "Play or pause", icon: "play", run: () => music.toggle() },
   { id: "music.next", desc: "Next track", icon: "skip-forward", run: () => music.next() },

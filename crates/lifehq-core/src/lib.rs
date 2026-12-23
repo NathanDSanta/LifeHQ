@@ -9,11 +9,13 @@ mod error;
 pub mod geocode;
 pub mod github;
 pub mod google;
+pub mod instagram;
 mod music;
 pub mod repos;
 pub mod server;
 pub mod sync;
 mod vault;
+pub mod worktree;
 
 pub use error::{Error, Result};
 pub use music::{find_audio_files, AudioFile};
