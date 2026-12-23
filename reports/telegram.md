@@ -1,21 +1,23 @@
-LifeHQ round report: docs for 0.3.0, without the 3D hub (Claude)
+LifeHQ 0.4.0 is out: a new interface built around writing (Claude)
 
-Done (2 pull requests, all checks green):
+What's new:
+- The app opens on today's page. Times sit in the margin, and a note's properties are one grey line you click to change.
+- One sidebar with six pages. Settings, hobbies, the graph and music are pop-ups, and most actions are in right-click menus.
+- Ctrl+K finds or does anything. Ctrl+Shift+N turns "lab report friday 2h high" into a task.
+- Week: drag, stretch, keep or skip a block, and the rest is planned around it.
+- Small animations on buttons, ticks, menus and cards.
+- Local repositories update every 15 minutes. Any with uncommitted changes or unpushed commits is left alone. Choose their folder in Settings, GitHub.
+- Removed: the 3D hub, Vim motions, the command line and the example files. The flash jumps stay, on Ctrl+J.
 
-- #46 Removes the 3D hub and the desktop companion from the app: the top bar button, :Hub, the tray's companion and hub graphics, the Desktop settings category, the 3D models (about 26 MB) and their tools, and Three.js. Old settings still load and your notes aren't touched. The code stays in git history for the new project.
-- #47 Updates every doc:
-  - website: new sections for writing, the planner and map, GitHub and sync, with new screenshots
-  - the 4-page PDF guide, rewritten
-  - the wiki: the hub and companion pages are gone, and the others are updated
-  - README and CONTRIBUTING
-  - release announcements now send the new screenshots
-  - also a small fix: place links in previews show their words, not the geo: address
+Good to know:
+- Custom shortcuts and folder colours go back to the defaults when you update.
+- GitHub is still checked every 5 minutes, as chosen.
+- All automated tests pass on Linux and Windows. Not tried by hand yet: the Windows app, a real Google or GitHub account, and private repositories that need a password or key.
 
-Waiting for you: merge #46, then #47 (built on it). The website and wiki publish when #47 lands on develop. Removing the hub is a breaking change, so the next release would be 0.4.0. Tell me if you want me to merge and release.
+Merged: #46, #47, #48 and the release, #49.
 
-PRs: https://github.com/NathanDSanta/LifeHQ/pulls
+Download: https://github.com/NathanDSanta/LifeHQ/releases
 Website: https://nathandsanta.github.io/LifeHQ/
-Releases: https://github.com/NathanDSanta/LifeHQ/releases
 Guides: https://github.com/NathanDSanta/LifeHQ/wiki
 
-Screenshots are above. The new PDF guide is below.
+Screenshots are above. The 4-page guide is below.
