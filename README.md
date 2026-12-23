@@ -2,8 +2,8 @@
 
 <h1 align="center">LifeHQ</h1>
 
-<p align="center">Your life's headquarters: a diary, notes, tasks and music in plain Markdown files,<br>
-with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.</p>
+<p align="center">A quiet place to write, with your week arranged around it.<br>
+Diary, notes and tasks in plain Markdown files, a week that plans itself, your places on a map and your projects on a board.</p>
 
 <p align="center">
   <a href="https://github.com/NathanDSanta/LifeHQ/releases">Download</a> ·
@@ -11,40 +11,27 @@ with a normal dashboard mode and a cozy isometric 3D hub you can walk around in.
   <a href="https://github.com/NathanDSanta/LifeHQ/wiki">Guides</a>
 </p>
 
-<p align="center"><img src="website/img/hub-cabin.webp" width="720" alt="The 3D hub: a log cabin in a snowy forest"></p>
+<p align="center"><img src="website/img/today.webp" width="720" alt="Today's page in LifeHQ: a diary entry with the times in the margin"></p>
 
 ## What it does
 
+- **Writing first.** It opens on today's page. Times stand in the margin, a note's properties are one grey line, and everything else stays out of the way.
 - **Plain files.** Every note is a Markdown file in a folder you choose. Obsidian opens it too.
-- **Diary.** Press <kbd>Ctrl</kbd>+<kbd>T</kbd> as you start writing to stamp the time.
-- **Links and folder indexes.** `[[Link]]` notes together; switch on _Index_ for any folder to give it an `Index.md` hub.
-- **Dashboard.** Resizable widgets on a grid whose rows and columns you choose.
-- **3D hub.** A cozy isometric room with your character and pets. Walk to the desk to write, to the speaker to play music, to the sofa to sit. Four rooms to decorate piece by piece.
-- **Desktop companion.** Your character and pet can live on your desktop.
-- **Music.** Local files and YouTube Music (your own account, so Premium works).
-- **Your own server, if you want one.** [`server/`](server/README.md) is a tiny self-hosted service (Docker or a single binary) that keeps encrypted backups and helps your devices sync. It can't read your notes.
-- **GitHub.** Notes for your repositories, and project tasks that move on a board as you commit and as pull requests open and merge, with their screenshots in a gallery.
+- **One line for everything.** <kbd>Ctrl</kbd>+<kbd>K</kbd> finds a note, a day or anything the app can do. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> turns "lab report friday 2h high" into a task.
+- **Links and a graph.** `[[Link]]` notes together, rest the pointer on a link to peek at it, and see them all on a graph.
+- **A week that plans itself.** Tasks before they're due, hobbies and projects by the hour, and getting ready and the trip around your classes, all around your Google Calendar. Drag anything to move it.
+- **Places and a map.** Place notes with pictures and how you get there, on an OpenStreetMap map.
+- **GitHub.** Project tasks move on a board as you commit and as pull requests open and merge, with their screenshots in a gallery. Your local copies are kept up to date in the background.
+- **Dashboards and music.** Widgets on a grid, fullscreen on another monitor if you like. Local files and YouTube Music (your own account, so Premium works).
 - **Sync and backups.** Your computers sync with each other directly, end-to-end encrypted. Backups are single encrypted files you can keep anywhere.
+- **Your own server, if you want one.** [`server/`](server/README.md) is a tiny self-hosted service (Docker or a single binary) that keeps encrypted backups and helps your devices sync. It can't read your notes.
 
-Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows.
+Runs on Linux (tested on CachyOS with niri, and Manjaro) and Windows. The [guides](https://github.com/NathanDSanta/LifeHQ/wiki) explain everything step by step, and there's a [4-page PDF guide](website/LifeHQ-guide.pdf).
 
 ## Credits
 
-The 3D hub is built from free, open asset packs. Thank you to their authors.
-
-| What                                                                                                 | From                                                                                                                                     | Author                  | Licence    |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
-| Character bodies, clothes, hair, accessories, face pictures, and the Christmas and Halloween clothes | [Decentraland avatar assets](https://github.com/decentraland/avatar-assets) (`base-avatars`, `xmas_2019`, `xmas_2020`, `halloween_2019`) | Metaverse Holdings Ltd. | Apache-2.0 |
-| Character animations                                                                                 | [Universal Animation Library](https://quaternius.com) 1 and 2                                                                            | Quaternius              | CC0        |
-| Furniture                                                                                            | [KayKit Furniture Bits](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0)                                                 | Kay Lousberg            | CC0        |
-| Furniture and scenery                                                                                | [Kenney](https://kenney.nl/assets) Furniture, Nature, Holiday, Space Station, Space, Survival, Fantasy Town and Graveyard kits           | Kenney                  | CC0        |
-| Pets: kitten, fox and owl                                                                            | [Free Low-Poly Animals](https://github.com/Vuena/free-low-poly-animals-cc0)                                                              | Vuena                   | CC0        |
-| Pets: cube animals                                                                                   | [Kenney Cube Pets](https://kenney.nl/assets/cube-pets)                                                                                   | Kenney                  | CC0        |
-| Weather                                                                                              | [Open-Meteo](https://open-meteo.com)                                                                                                     | Open-Meteo              | CC BY 4.0  |
-
-Details and what was changed are in `public/character/CREDITS.md`, `public/rooms/CREDITS.md` and `public/pets/CREDITS.md`. The scripts that build these folders are in `tools/`.
-
-- Folder and note icons: [Lucide](https://lucide.dev), ISC licence.
+- Typefaces: [Instrument Sans](https://github.com/Instrument/instrument-sans) and [Newsreader](https://github.com/productiontype/Newsreader), SIL Open Font License 1.1.
+- Icons: [Lucide](https://lucide.dev), ISC licence.
 - Map: [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause) showing [OpenFreeMap](https://openfreemap.org) tiles; map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), tiles schema © OpenMapTiles.
 - Address search: [Nominatim](https://nominatim.org) on OpenStreetMap's server, used within its [usage policy](https://operations.osmfoundation.org/policies/nominatim/).
 

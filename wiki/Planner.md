@@ -1,8 +1,17 @@
-# Planner
+# Your week
 
-The planner puts your **tasks**, **hobbies** and **projects** into your week, around your **timetable** (from Google Calendar) and the time it takes to **get ready and travel**. The result shows on the **Timetable** page (top bar, **Space a p**, `:Timetable`) and, once connected, in a **LifeHQ** calendar in Google Calendar, so you can see it on your phone.
+The **Week** page puts your **tasks**, **hobbies** and **projects** around your **timetable** (from Google Calendar) and the time it takes to **get ready and travel**. Once connected, the plan is also in a **LifeHQ** calendar in Google Calendar, so you can see it on your phone.
 
-It plans this week and the next. It plans again on its own a few seconds after you change a note, when you change its settings, and every 15 minutes. **Plan again** (or `:Plan`) does it now.
+It covers this week and the next, and plans again by itself a few seconds after you change a note, when you change its settings, and every 15 minutes.
+
+## Change the plan
+
+- **Drag** a task, hobby or project to another time, or drag its bottom edge to make it longer. It stays there (a pin shows it), and everything else is planned around it. **Esc** while dragging puts it back.
+- **Right-click** one to keep it at its time, let it move again, change its length, open its note or, for a hobby or project, **skip this week**.
+- **Tasks without a day** (top right) lists what the plan leaves alone. Drag one onto the week to give it a time.
+- **Time for each thing** shows how much time each hobby and project got, and what doesn't fit. A skipped one can come back from there.
+
+Your own choices are kept in `.lifehq/plan-choices.json` and sync, so every computer plans around them.
 
 ## What it plans
 
@@ -23,7 +32,7 @@ Any task with a due date (📅) or a day to do it (⏳) gets time **before it's 
 
 ### Hobbies
 
-All your hobbies live in one note with `type: hobbies` (the **Hobbies** page, **Space a y**, makes `Hobbies.md` for you). Each hobby is a heading, a line or two about it, and its settings:
+All your hobbies live in one note with `type: hobbies` (**Ctrl+K → Hobbies** makes `Hobbies.md` for you). Each hobby is a heading, a line or two about it, and its settings:
 
 ```markdown
 ## Guitar
@@ -51,7 +60,7 @@ Fingerstyle: the songs from the book, then my own.
 | `place`     | A place note: the trip there and back is planned too (from the place's _getting there_). |
 | `project`   | A project it's part of: the calendar event lists the project's next tasks.               |
 
-The Hobbies page shows them as cards, with how much time each one got this week; the pencil edits them (the cards write to the note).
+**Ctrl+K → Hobbies** lists them with how much time each one got this week. Click one to edit it.
 
 ### Projects
 
@@ -71,12 +80,12 @@ Its tasks with due dates are planned like any task; the weekly blocks list its n
 ## How it decides
 
 1. **Your timetable** comes first: the events of the calendars you picked (all-day events and events marked _free_ don't block time).
-2. **Getting ready and trips** go around them. Settings → Planner → **Trips** lists kinds of events: _Uni_ (get ready 30 min, bus 45 min there and back), _Church_ (get ready 20 min, car 15 min)… An event is a kind when it's in that kind's calendar or its title has one of its words. If the event's location names a **place note**, the place's own _getting there_ is used. Classes close together share one trip: the time between them is "away", used for tasks but not hobbies.
-3. **What must happen** (tasks, and hobbies or projects with `skippable: no`) is planned next, highest priority first. If it doesn't fit your usual day, it's **squeezed in**: up to an hour before your day starts or after it ends, or in shorter blocks (dashed outline).
-4. **Skippable things** fill what's left, by priority. What doesn't fit is listed under **Didn't fit**.
+2. **Getting ready and trips** go around them. Settings → Week → **Trips** lists kinds of events: _Uni_ (get ready 30 min, bus 45 min there and back), _Church_ (get ready 20 min, car 15 min)… An event is a kind when it's in that kind's calendar or its title has one of its words. If the event's location names a **place note**, the place's own _getting there_ is used. Classes close together share one trip: the time between them is "away", used for tasks but not hobbies.
+3. **What must happen** (tasks, and hobbies or projects with `skippable: no`) is planned next, highest priority first. If it doesn't fit your usual day, it's **squeezed in**: up to an hour before your day starts or after it ends, or in shorter blocks.
+4. **Skippable things** fill what's left, by priority. What doesn't fit is listed at the top of the page.
 5. **The week stays steady**: blocks planned earlier keep their time while it's still free, so planning again only moves what clashes. Things that already happened count towards this week's hobby time.
 
-Settings → Planner → **Your day** sets when your day starts and ends, the break kept between blocks, and the length of tasks that don't say.
+Settings → Week → **Your day** sets when your day starts and ends, the break kept between blocks, and the length of tasks that don't say.
 
 ## Connect Google Calendar
 
@@ -87,15 +96,15 @@ LifeHQ talks to Google Calendar with **your own** Google sign-in client, so nobo
 3. **Google Auth Platform** (formerly _OAuth consent screen_) → **Get started**: app name _LifeHQ_, your email, audience **External**, then finish.
 4. **Audience**: add your own Gmail address under **Test users**. Then press **Publish app** (_In production_). Without this, Google signs LifeHQ out every 7 days. Google will show an "unverified app" warning when you sign in: it's your own app, so choose **Advanced → Go to LifeHQ**.
 5. **Clients → Create client**: type **Desktop app**, name _LifeHQ_. Copy the **Client ID** and **Client secret**.
-6. In LifeHQ: **Settings → Planner**, paste both, **Save client**, then **Connect**. Your browser opens Google's page; pick your account and allow access. LifeHQ makes a calendar called **LifeHQ**.
+6. In LifeHQ: **Settings → Week**, paste both, **Save client**, then **Connect**. Your browser opens Google's page; pick your account and allow access. LifeHQ makes a calendar called **LifeHQ**.
 7. Tick the calendars to **plan around** (your uni timetable, your personal calendar).
 
 What LifeHQ may do with your Google account: **see your list of calendars**, **read their events**, and **manage only calendars it created** (the LifeHQ one). It can't change or delete anything in your other calendars. The client secret and sign-in stay on that computer (in the app's config folder), never in the vault.
 
 - **Two computers?** Connect on each if you like, but turn on **This computer writes the plan** on only one of them, so they don't take turns changing the LifeHQ calendar.
 - **Disconnect** signs out; the LifeHQ calendar stays in Google until you delete it there.
-- Changes you make to LifeHQ events in Google are replaced at the next plan: change the note, the hobby or the settings instead.
+- Changes you make to LifeHQ events in Google are replaced at the next plan: move things on the Week page instead.
 
 ## Colours
 
-In the Timetable and in Google Calendar: tasks are blue (_Blueberry_), hobbies green (_Basil_), projects yellow (_Banana_), getting ready and trips grey (_Graphite_).
+On the Week page and in Google Calendar: tasks are blue (_Blueberry_), hobbies green (_Basil_), projects yellow (_Banana_), getting ready and trips grey (_Graphite_).

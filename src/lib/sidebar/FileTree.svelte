@@ -1,17 +1,18 @@
 <script lang="ts">
+  import { slide } from "svelte/transition";
   import FileTree from "./FileTree.svelte";
-  import Icon from "../ui/Icon.svelte";
   import { app } from "../app/state.svelte";
   import { workspace } from "../workspace/workspace.svelte";
-  import { isIndexFile } from "../vault/folderIndex";
   import type { Entry } from "../fs/types";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { parseNote } from "../vault/frontmatter";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { dialog } from "../ui/dialog.svelte";
   import { contextMenu } from "../ui/menu.svelte";
   import { folderMenu, noteMenu } from "../app/menus";
   import { moveInto } from "../app/fileActions";
   import { noteIcons } from "./icons.svelte";
+  import { ease } from "../ui/motion";
   import { tree } from "./tree.svelte";
   import { defaultFolderIcon, defaultNoteIcon } from "./noteIcons";
   import { childRange, folderColor, paletteRange, type HueRange } from "./folderColors";
@@ -64,12 +65,17 @@
       : defaultNoteIcon(entry.path, types.get(entry.path));
   }
 
-  /** The folder Index toggle: adds or removes the folder's Index.md hub. */
+  /** The folder Index toggle: adds or removes the folder's Index.md. */
   async function toggleIndex(folder: string) {
     const vault = app.vault!;
     if (!indexed[folder]) await vault.enableIndex(folder);
     else if (!(await vault.disableIndex(folder))) {
-      const sure = confirm("This Index.md has your own writing in it. Delete it anyway?");
+      const sure = await dialog.confirm({
+        title: "Delete this Index note?",
+        body: "It has your own writing in it.",
+        confirm: "Delete",
+        danger: true,
+      });
       if (sure) await vault.disableIndex(folder, true);
     }
     app.changed();
@@ -118,7 +124,7 @@
   }
 </script>
 
-<ul style:--depth={depth} style:--guide={color || "transparent"} class:nested={depth > 0}>
+<ul style:--depth={depth} style:--guide={color || "var(--line)"} class:nested={depth > 0}>
   {#each entries as entry (entry.path)}
     <li>
       {#if entry.isDir}
@@ -146,28 +152,27 @@
               <LucideIcon name={iconOf(entry)} size={16} />
             </span>
             <span class="label">{entry.name}</span>
+            <span class="turn" class:open={tree.open[entry.path]}>
+              <LucideIcon name="chevron-right" size={14} />
+            </span>
           </button>
-          {#if indexed[entry.path]}
-            <button
-              class="ghost index on"
-              title="Index on: click to remove the Index note"
-              onclick={() => toggleIndex(entry.path)}
-            >
-              <Icon name="index" size={14} />
-            </button>
-          {/if}
         </div>
         {#if tree.open[entry.path]}
-          <FileTree dir={entry.path} depth={depth + 1} range={sub} color={tint} />
+          <div transition:slide={{ duration: 200, easing: ease }}>
+            <FileTree dir={entry.path} depth={depth + 1} range={sub} color={tint} />
+          </div>
         {/if}
       {:else if entry.name.endsWith(".md")}
         <button
           class="ghost name file"
           class:active={workspace.activePath === entry.path}
-          class:hub={isIndexFile(entry.path)}
           draggable="true"
           ondragstart={(e) => onDragStart(e, entry)}
-          onclick={() => app.open(entry.path)}
+          onclick={(e) =>
+            e.ctrlKey || e.metaKey
+              ? workspace.open({ kind: "note", path: entry.path })
+              : app.open(entry.path)}
+          onauxclick={(e) => e.button === 1 && workspace.open({ kind: "note", path: entry.path })}
           oncontextmenu={(e) => contextMenu.show(e, noteMenu(e, entry.path, fallbackOf(entry)))}
         >
           <span class="icon"><LucideIcon name={iconOf(entry)} size={16} /></span>
@@ -184,59 +189,58 @@
     margin: 0;
     padding: 0;
   }
-  /* A thin guide in the folder's colour shows what is inside it. */
   ul.nested {
-    margin-left: 0.85rem;
-    padding-left: 0.3rem;
-    border-left: 1px solid color-mix(in srgb, var(--guide) 35%, transparent);
+    margin-left: 17px;
+    padding-left: 6px;
+    border-left: 1px solid color-mix(in srgb, var(--guide) 60%, transparent);
   }
   .row {
-    display: flex;
     border-radius: var(--radius-sm);
+    transition: background-color var(--quick);
   }
   .row.drop {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent-bg);
   }
   .name {
     display: flex;
-    gap: 0.55rem;
-    align-items: center;
     width: 100%;
-    min-width: 0;
-    text-align: left;
-    padding: 0.28rem 0.5rem;
-    border-radius: var(--radius-sm);
+    height: 30px;
+    min-height: 0;
+    padding: 0 10px;
+    gap: 10px;
+    justify-content: flex-start;
   }
-  .name:hover {
-    background: var(--panel-2);
+  .name:active:not(:disabled) {
+    transform: none;
   }
   .label {
+    flex: 1;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* Just the glyph: no tile behind it, so the names stay the focus. */
   .icon {
     display: inline-flex;
-    flex: 0 0 auto;
+    flex: none;
     color: var(--muted);
   }
-  .file {
+  .turn {
+    display: inline-flex;
     color: var(--muted);
+    opacity: 0;
+    transition:
+      transform var(--quick),
+      opacity var(--quick);
   }
-  .file.active .icon {
-    color: var(--accent);
+  .turn.open {
+    transform: rotate(90deg);
+  }
+  .name:hover .turn {
+    opacity: 1;
   }
   .file.active {
     color: var(--text);
     background: var(--panel-2);
-  }
-  .file.hub {
-    color: var(--accent);
-  }
-  .index {
-    padding: 0.3rem;
-    color: var(--accent);
   }
 </style>

@@ -1,27 +1,21 @@
 <script lang="ts">
   import { app } from "../../app/state.svelte";
   import { noteIndex } from "../../app/noteIndex.svelte";
+  import { taskTitle } from "../../planner/items";
+  import { dailyPath } from "../../vault/daily";
   import { addDiaryEntry, diaryEntries } from "../../vault/diary";
   import { plainLinks } from "../../vault/links";
 
   const pretty = (text: string) =>
-    plainLinks(text)
-      .replace(/^- \[ \] /gm, "☐ ")
-      .replace(/^- \[x\] /gim, "☑ ");
+    plainLinks(text).replace(/^- \[.\] (.*)$/gm, (_, task: string) =>
+      taskTitle(task.replace(/📅\s*\S+/u, "")),
+    );
 
-  let entries = $state<{ time: string; text: string }[]>([]);
-  let draft = $state("");
-
-  $effect(() => {
-    void noteIndex.notes;
-    load();
+  const entries = $derived.by(() => {
+    const today = dailyPath(new Date());
+    return diaryEntries(noteIndex.notes.find((n) => n.path === today)?.content ?? "");
   });
-
-  async function load() {
-    if (!app.vault) return;
-    const path = await app.vault.openDaily(new Date());
-    entries = diaryEntries(await app.vault.read(path));
-  }
+  let draft = $state("");
 
   async function add(event: SubmitEvent) {
     event.preventDefault();
@@ -35,13 +29,13 @@
 <div class="today">
   <ul>
     {#each entries as entry}
-      <li><span class="time">{entry.time}</span> {pretty(entry.text)}</li>
+      <li><span class="time">{entry.time}</span><span>{pretty(entry.text)}</span></li>
     {:else}
-      <li class="muted">No entries yet today.</li>
+      <li class="muted">Nothing written yet today.</li>
     {/each}
   </ul>
   <form onsubmit={add}>
-    <input placeholder="Write an entry, Enter to stamp it" bind:value={draft} />
+    <input placeholder="Write something" bind:value={draft} />
   </form>
 </div>
 
@@ -50,7 +44,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    gap: 0.5rem;
+    gap: 8px;
   }
   ul {
     flex: 1;
@@ -60,14 +54,15 @@
     list-style: none;
   }
   li {
-    padding: 0.3rem 0;
-    border-bottom: 1px dashed var(--line);
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
     white-space: pre-line;
   }
   .time {
-    font-family: var(--mono);
+    flex: none;
+    font-size: 13px;
     color: var(--muted);
-    margin-right: 0.4rem;
   }
   input {
     width: 100%;

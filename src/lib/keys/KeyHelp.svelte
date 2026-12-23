@@ -1,106 +1,74 @@
 <script lang="ts">
-  import { app } from "../app/state.svelte";
   import { ui } from "../app/ui.svelte";
-  import { describe } from "./actions";
+  import { ACTIONS } from "./actions";
   import { keys } from "./keys.svelte";
-  import { prettyKeys } from "./keyname";
 
-  /** Keys of the editor's Vim that LifeHQ adds or changes. */
-  const VIM_KEYS: [string, string][] = [
-    ["s", "Flash jump: type letters, then a label"],
-    ["S", "Flash to a heading, list item or paragraph"],
-    ["/", "Search in the note, with flash labels"],
-    ["n / N", "Next / previous match, centred"],
-    [":", "Command line"],
-    ["Space", "Leader (this cheatsheet's maps)"],
-    ["gt / gT", "Next / previous tab"],
-    ["Ctrl+W h j k l", "Move between windows"],
-    ["Ctrl+W v / s", "Split right / below"],
-    ["Ctrl+D / Ctrl+U", "Half page down / up, centred"],
-    ["Ctrl+T", "Stamp the time in the diary"],
+  /** Every shortcut on one page, by what it's for. */
+  const GROUPS: [string, RegExp][] = [
+    ["Find and add", /^(palette|quickadd|note|diary|contact|place|project)\./],
+    ["Go to", /^(view|nav|graph)\./],
+    ["In a note", /^(flash|file|task)\./],
+    ["Tabs and panes", /^(tab|pane|sidebar)\./],
+    ["Other", /^(music|theme)\./],
   ];
-
-  const sections = $derived.by(() => {
-    const leader = Object.entries(keys.leaderMap).map(([k, a]) => [prettyKeys(k), describe(a)]);
-    const ctrl = Object.entries(keys.ctrlMap).map(([k, a]) => [prettyKeys(k), describe(a)]);
-    const list = [{ title: app.settings.vimMode ? "Global keys" : "Shortcuts", rows: ctrl }];
-    if (app.settings.vimMode) {
-      list.unshift({ title: "Leader", rows: leader }, { title: "In a note", rows: VIM_KEYS });
-    }
-    return list;
-  });
+  const groups = GROUPS.map(([title, test]) => ({
+    title,
+    rows: ACTIONS.filter((a) => test.test(a.id))
+      .map((a) => ({ desc: a.desc, keys: keys.hint(a.id) }))
+      .filter((r) => r.keys),
+  })).filter((g) => g.rows.length);
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && ui.helpOpen && (ui.helpOpen = false)} />
-
-{#if ui.helpOpen}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="backdrop" onclick={() => (ui.helpOpen = false)}></div>
-  <div class="help card" role="dialog" aria-label="Keymaps">
-    <header>
-      <h2>Keymaps</h2>
-      <span class="muted">Change them in Settings, or with :map &lt;leader&gt;x action.id</span>
-    </header>
-    <div class="cols">
-      {#each sections as section (section.title)}
-        <section>
-          <h3>{section.title}</h3>
-          {#each section.rows as [key, label] (key + label)}
-            <div class="row"><kbd>{key}</kbd><span>{label}</span></div>
+<div class="help">
+  <h1>Keyboard shortcuts</h1>
+  <div class="columns">
+    {#each groups as group (group.title)}
+      <section>
+        <h3>{group.title}</h3>
+        <dl>
+          {#each group.rows as row (row.desc)}
+            <dt>{row.desc}</dt>
+            <dd><kbd>{row.keys}</kbd></dd>
           {/each}
-        </section>
-      {/each}
-    </div>
+        </dl>
+      </section>
+    {/each}
   </div>
-{/if}
+  <p class="muted small">
+    Any of them can change in <button class="link" onclick={() => ui.openSettings("keys")}>
+      Settings
+    </button>. In a note, <kbd>[[</kbd> links another note, <kbd>Ctrl+B</kbd> makes bold and
+    <kbd>Ctrl+I</kbd> italic.
+  </p>
+</div>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 46;
-    background: rgb(0 0 0 / 0.35);
-  }
   .help {
-    position: fixed;
-    z-index: 47;
-    top: 8vh;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(64rem, 94vw);
-    max-height: 84vh;
+    height: 100%;
     overflow: auto;
-    padding: 1rem 1.3rem;
+    padding: 32px;
   }
-  header {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
+  .columns {
+    columns: 2;
+    column-gap: 48px;
+    margin: 24px 0;
   }
-  h2 {
-    margin: 0 0 0.6rem;
+  section {
+    break-inside: avoid;
+    margin-bottom: 24px;
   }
-  .cols {
+  dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 1.2rem;
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    margin: 8px 0 0;
   }
-  h3 {
-    margin: 0.3rem 0;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--accent);
+  dd {
+    margin: 0;
   }
-  .row {
-    display: flex;
-    gap: 0.7rem;
-    font-size: 0.86rem;
-    padding: 0.12rem 0;
-  }
-  kbd {
-    flex: 0 0 7.5rem;
-    font-family: var(--mono);
-    color: var(--accent);
+  @media (max-width: 760px) {
+    .columns {
+      columns: 1;
+    }
   }
 </style>

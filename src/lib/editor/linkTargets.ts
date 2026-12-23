@@ -1,5 +1,5 @@
 import { baseName, noteTitle, parentOf } from "../fs/path";
-import { isSubsequence } from "../cmdline/search";
+import { isSubsequence } from "../palette/search";
 
 /** Something a [[link]] can point at: a note, or any other file such as a picture. */
 export interface LinkTarget {

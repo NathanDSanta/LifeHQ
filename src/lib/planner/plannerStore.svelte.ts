@@ -3,7 +3,16 @@ import { noteIndex } from "../app/noteIndex.svelte";
 import { findPlaces } from "../places/places";
 import { google, type CalendarInfo, type GoogleStatus, type Pushed, type Wanted } from "./google";
 import { readItems } from "./items";
-import { makePlan, planWindow, type Block, type Fixed, type Plan } from "./schedule";
+import {
+  makePlan,
+  NO_CHOICES,
+  planWindow,
+  type Block,
+  type Choices,
+  type Fixed,
+  type Plan,
+} from "./schedule";
+import { isoDate } from "../vault/daily";
 
 /**
  * Keeps the plan up to date: on start, a few seconds after your notes change, when the
@@ -12,6 +21,8 @@ import { makePlan, planWindow, type Block, type Fixed, type Plan } from "./sched
  * itself), and the computer that writes to Google puts it in the LifeHQ calendar.
  */
 export const PLAN_PATH = ".lifehq/plan.json";
+/** What you decided yourself on the week page. Synced, so every computer respects it. */
+const CHOICES_PATH = ".lifehq/plan-choices.json";
 
 /** Google's event colours: tasks blueberry, hobbies basil, projects banana, trips graphite. */
 const COLORS: Record<Block["kind"], string> = {
@@ -31,6 +42,7 @@ const KIND: Record<Block["kind"], string> = {
 
 class Planner {
   plan = $state<Plan | null>(null);
+  choices = $state<Choices>(NO_CHOICES);
   fixed = $state<Fixed[]>([]);
   google = $state<GoogleStatus | null>(null);
   calendars = $state<CalendarInfo[]>([]);
@@ -51,6 +63,7 @@ class Planner {
     } catch {
       this.plan = null;
     }
+    this.choices = await this.readChoices();
     await this.refreshGoogle();
     await this.run();
     setInterval(() => void this.run(), 15 * 60_000);
@@ -61,6 +74,70 @@ class Planner {
     if (!this.started) return;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.run(), 3000);
+  }
+
+  private async readChoices(): Promise<Choices> {
+    try {
+      const saved = JSON.parse((await app.fileStore?.read(CHOICES_PATH)) ?? "null");
+      return Array.isArray(saved?.pins) && Array.isArray(saved?.skips) ? saved : NO_CHOICES;
+    } catch {
+      return NO_CHOICES;
+    }
+  }
+
+  /** Puts a block at a time of your own. `from` is where it was, if it was planned already. */
+  async pin(item: string, start: Date, end: Date, from?: Block) {
+    await this.choose(
+      (c) => ({
+        pins: [
+          ...c.pins.filter((p) => !(from?.pinned && p.item === item && p.start === from.start)),
+          { item, start: start.toISOString(), end: end.toISOString() },
+        ],
+        skips: c.skips,
+      }),
+      from,
+    );
+  }
+
+  /** Lets the planner move a block again. */
+  async unpin(block: Block) {
+    await this.choose((c) => ({
+      pins: c.pins.filter((p) => !(p.item === block.item && p.start === block.start)),
+      skips: c.skips,
+    }));
+  }
+
+  /** Leaves a hobby or project out of one week, or puts it back in. */
+  async skip(item: string, monday: Date, on = true) {
+    const week = isoDate(monday);
+    const inWeek = (start: string) => isoDate(planWindow(new Date(start)).from) === week;
+    await this.choose((c) => ({
+      pins: c.pins.filter((p) => !(on && p.item === item && inWeek(p.start))),
+      skips: [
+        ...c.skips.filter((k) => !(k.item === item && k.week === week)),
+        ...(on ? [{ item, week }] : []),
+      ],
+    }));
+  }
+
+  /** Saves a choice (dropping those of past weeks) and plans around it straight away. */
+  private async choose(change: (now: Choices) => Choices, moved?: Block) {
+    const from = planWindow(new Date()).from;
+    const next = change(await this.readChoices());
+    this.choices = {
+      pins: next.pins.filter((p) => Date.parse(p.end) > from.getTime()),
+      skips: next.skips.filter((k) => k.week >= isoDate(from)),
+    };
+    // The block that was dragged away must not be kept where it was.
+    if (moved && this.plan)
+      this.plan = {
+        ...this.plan,
+        blocks: this.plan.blocks.filter(
+          (b) => b.id !== moved.id && !b.id.startsWith(`${moved.id}:`),
+        ),
+      };
+    await app.fileStore?.write(CHOICES_PATH, JSON.stringify(this.choices, null, 2));
+    await this.run();
   }
 
   async refreshGoogle() {
@@ -81,6 +158,7 @@ class Planner {
     this.busy = true;
     try {
       const now = new Date();
+      this.choices = await this.readChoices();
       const { from, to } = planWindow(now);
       const settings = app.settings.planner;
       if (this.google?.connected) {
@@ -99,6 +177,7 @@ class Planner {
         places: findPlaces(noteIndex.notes),
         settings,
         previous: this.plan,
+        choices: this.choices,
       });
       const changed =
         !this.plan || JSON.stringify(strip(plan)) !== JSON.stringify(strip(this.plan));

@@ -3,11 +3,11 @@
   import { noteIndex } from "../app/noteIndex.svelte";
   import { linkTo, copyText, renameEntry, deleteEntry } from "../app/fileActions";
   import { openEntries } from "../app/menus";
-  import { runEx } from "../cmdline/commands";
+  import { openOrCreate } from "../app/create";
   import type { GraphPrefs } from "../app/settings";
   import { buildGraph, type GraphNode } from "../graph/graph";
   import GraphCanvas from "../graph/GraphCanvas.svelte";
-  import { graphState, nodeColors } from "../graph/graphStore.svelte";
+  import { graphPalette, graphState, nodeColors } from "../graph/graphStore.svelte";
   import { folderColor, childRange, paletteRange } from "../sidebar/folderColors";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { contextMenu } from "../ui/menu.svelte";
@@ -39,16 +39,13 @@
 
   /** Folder colours shown as a legend, so the dots make sense. */
   const legend = $derived.by(() => {
-    const range = paletteRange(app.settings.folderColors);
+    const range = paletteRange(graphPalette());
     const folders = graphState.folders;
     const used = new Set(graph.nodes.map((n) => n.group));
     return folders
       .map((name, i) => ({
         name,
-        color: folderColor(
-          app.settings.folderColors,
-          range && childRange(range, i, folders.length),
-        ),
+        color: folderColor(graphPalette(), range && childRange(range, i, folders.length)),
       }))
       .filter((f) => used.has(f.name));
   });
@@ -63,7 +60,7 @@
   }
 
   function open(node: GraphNode, split: boolean) {
-    if (!node.path) return void runEx(`edit ${node.label}`);
+    if (!node.path) return void openOrCreate(node.label);
     if (split) workspace.openSplit({ kind: "note", path: node.path });
     else app.open(node.path);
   }
@@ -74,7 +71,7 @@
         {
           label: `Create "${node.label}"`,
           icon: "file-plus",
-          run: () => runEx(`edit ${node.label}`),
+          run: () => openOrCreate(node.label),
         },
       ]);
       return;
@@ -119,7 +116,7 @@
     {/if}
   </div>
 
-  <div class="toolbar card">
+  <div class="toolbar">
     <label class="search">
       <LucideIcon name="search" size={14} />
       <input
@@ -131,7 +128,7 @@
     </label>
     {#if graphState.focus}
       <span class="chip" title="Showing notes near this one">
-        <LucideIcon name="locate" size={13} />
+        <LucideIcon name="locate" size={14} />
         {focusTitle}
         <select
           value={prefs.depth}
@@ -144,11 +141,11 @@
             </option>{/each}
         </select>
         <button
-          class="ghost x"
+          class="ghost icon"
           title="Show the whole vault"
           onclick={() => (graphState.focus = null)}
         >
-          <LucideIcon name="x" size={13} />
+          <LucideIcon name="x" size={14} />
         </button>
       </span>
     {:else}
@@ -173,13 +170,13 @@
 
   <div class="corner">
     <button
-      class="ghost tool"
+      class="ghost icon"
       title="Fit to screen (double-click the background)"
       onclick={() => canvas?.fit()}
     >
       <LucideIcon name="crosshair" size={16} />
     </button>
-    <button class="ghost tool" title="Lay out again" onclick={() => canvas?.relayout()}>
+    <button class="ghost icon" title="Lay out again" onclick={() => canvas?.relayout()}>
       <LucideIcon name="refresh-cw" size={16} />
     </button>
   </div>
@@ -207,103 +204,75 @@
   }
   .toolbar {
     position: absolute;
-    top: 0.8rem;
-    left: 0.8rem;
+    top: 12px;
+    left: 20px;
+    right: 128px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.4rem 0.9rem;
-    padding: 0.35rem 0.6rem;
-    box-shadow: none;
-    max-width: calc(100% - 6rem);
-    font-size: 0.85rem;
+    gap: 4px 20px;
+    color: var(--muted);
   }
   .search {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    color: var(--muted);
+    gap: 8px;
   }
   .search input {
-    border: none;
-    background: transparent;
-    padding: 0.2rem 0;
-    width: 9rem;
-  }
-  .search input:focus {
-    outline: none;
+    width: 144px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text);
   }
   .toggle {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .toggle input {
-    accent-color: var(--accent);
+    gap: 8px;
+    cursor: pointer;
   }
   .chip {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 8px;
     color: var(--accent);
-  }
-  .chip select {
-    padding: 0.1rem 0.3rem;
-    font-size: 0.8rem;
-  }
-  .x {
-    display: inline-flex;
-    padding: 0.15rem;
   }
   .corner {
     position: absolute;
-    top: 0.8rem;
-    right: 0.8rem;
+    top: 12px;
+    right: 48px;
     display: flex;
-    gap: 0.2rem;
-  }
-  .tool {
-    display: inline-flex;
-    padding: 0.4rem;
-    color: var(--muted);
-  }
-  .tool:hover {
-    color: var(--text);
-    background: var(--panel-2);
   }
   .legend {
     position: absolute;
-    left: 0.9rem;
-    bottom: 0.8rem;
+    left: 20px;
+    bottom: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 0.8rem;
+    gap: 4px 16px;
     max-width: 70%;
-    font-size: 0.78rem;
+    font-size: 13px;
     color: var(--muted);
     pointer-events: none;
   }
   .legend li {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 6px;
   }
   .dot {
-    width: 0.55rem;
-    height: 0.55rem;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
   }
   .stats {
     position: absolute;
-    right: 0.9rem;
-    bottom: 0.8rem;
-    margin: 0;
-    font-size: 0.75rem;
+    right: 20px;
+    bottom: 16px;
+    font-size: 13px;
     pointer-events: none;
   }
 </style>

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { notify } from "../cmdline/notify.svelte";
+import { notify } from "../ui/notify.svelte";
 import { LAYOUT_PATH } from "../dashboard/layoutStore";
 import { BOARDS_PATH } from "../dashboard/boardStore.svelte";
 import { isTauri } from "../fs/tauriStore";
@@ -27,12 +27,12 @@ export async function emptyTrash() {
 
 export async function resetKeymaps() {
   const sure = await dialog.confirm({
-    title: "Reset every keymap?",
-    body: "Your own key changes are dropped; the defaults come back.",
-    confirm: "Reset keymaps",
+    title: "Reset every shortcut?",
+    body: "Your own shortcuts are dropped; the defaults come back.",
+    confirm: "Reset shortcuts",
     danger: true,
   });
-  if (sure) await app.updateSettings({ keymaps: { leader: {}, ctrl: {} } });
+  if (sure) await app.updateSettings({ keymaps: {} });
 }
 
 export async function resetDashboard() {
@@ -72,7 +72,7 @@ export async function deleteVault() {
     title: `Delete the vault "${name}"?`,
     body: isTauri()
       ? `Every note in ${app.rootPath} goes to your system trash. Synced devices keep their copy.`
-      : "The demo vault is cleared.",
+      : "The preview starts again.",
     confirm: "Delete this vault",
     danger: true,
     typeToConfirm: name,

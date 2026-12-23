@@ -4,25 +4,26 @@
 
 - [Install](Install)
 - [First steps](First-steps)
+- [Shortcuts](Shortcuts)
 
-**Use**
+**Write**
 
 - [Diary and notes](Diary-and-notes)
-- [Keys and commands](Keys-and-commands)
 - [Dashboard](Dashboard)
+
+**Plan**
+
+- [Your week](Planner)
 - [Places and map](Places-and-map)
-- [Planner](Planner)
 - [GitHub](GitHub)
-- [3D hub](3D-Hub)
-- [Music](Music)
-- [Desktop companion](Desktop-companion)
+
+**Keep it safe**
+
 - [Sync and backups](Sync-and-backups)
-
-**Self-hosting**
-
 - [LifeHQ server](LifeHQ-server)
 
-**Help**
+**And**
 
+- [Music](Music)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)

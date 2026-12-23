@@ -1,16 +1,38 @@
 <script lang="ts">
+  import { slide } from "svelte/transition";
+  import { noteIndex } from "../app/noteIndex.svelte";
   import { app } from "../app/state.svelte";
-  import { moveInto, newFolderIn, newNoteIn } from "../app/fileActions";
+  import { ui } from "../app/ui.svelte";
+  import { moveInto } from "../app/fileActions";
   import { renameVault, vaultMenu } from "../app/menus";
+  import { runAction } from "../keys/actions";
+  import { keys } from "../keys/keys.svelte";
+  import { music } from "../music/player.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { contextMenu } from "../ui/menu.svelte";
+  import { ease } from "../ui/motion";
+  import { findTasks, groupTasks } from "../vault/tasks";
+  import { PAGE_INFO, PAGES } from "../workspace/tabInfo";
+  import { workspace } from "../workspace/workspace.svelte";
   import { dragged } from "./drag.svelte";
   import FileTree from "./FileTree.svelte";
   import IconPicker from "./IconPicker.svelte";
 
   let dropping = $state(false);
 
-  /** Dropping on the empty space below the tree moves it to the vault's top level. */
+  const here = $derived(
+    PAGES.findIndex(
+      (kind) =>
+        kind === (workspace.active?.kind === "project" ? "projects" : workspace.active?.kind),
+    ),
+  );
+  /** Tasks that want doing today: due today or late. */
+  const waiting = $derived.by(() => {
+    const groups = groupTasks(noteIndex.notes.flatMap(findTasks), new Date());
+    return groups.overdue.length + groups.today.length;
+  });
+
+  /** Dropping on the empty space below the tree moves it to the top level. */
   function onDrop(event: DragEvent) {
     event.preventDefault();
     dropping = false;
@@ -18,91 +40,248 @@
     dragged.path = null;
     if (from) void moveInto(from, "");
   }
+
+  function onPageMenu(event: MouseEvent, kind: (typeof PAGES)[number]) {
+    contextMenu.show(event, [
+      { label: "Open in a new tab", icon: "plus", run: () => workspace.open({ kind }) },
+      {
+        label: "Open to the right",
+        icon: "panel-right",
+        run: () => workspace.openSplit({ kind }),
+      },
+    ]);
+  }
 </script>
 
-<aside class="sidebar">
-  <div class="row">
-    <button
-      class="ghost vault"
-      title="Right-click for vault actions"
-      ondblclick={renameVault}
-      oncontextmenu={(e) => contextMenu.show(e, vaultMenu())}
-    >
-      {app.vaultName}
+<aside transition:slide={{ axis: "x", duration: 240, easing: ease }}>
+  <div class="inner">
+    <div class="drag" data-tauri-drag-region></div>
+    <button class="find" onclick={() => (ui.palette = "")}>
+      <LucideIcon name="search" />
+      <span>Find or do</span>
+      <kbd>{keys.hint("palette.open")}</kbd>
     </button>
-    <span class="actions">
-      <button class="ghost add" title="New note" onclick={() => newNoteIn("")}>
-        <LucideIcon name="file-plus" size={15} />
+    <nav aria-label="Pages">
+      <span
+        class="pill"
+        class:off={here === -1}
+        style:transform="translateY({Math.max(here, 0) * 34}px)"
+      ></span>
+      {#each PAGES as kind, i (kind)}
+        <button
+          class="ghost item"
+          class:on={i === here}
+          aria-current={i === here ? "page" : undefined}
+          title={keys.hint(`view.${kind}`)}
+          onclick={(e) => (e.ctrlKey || e.metaKey ? workspace.open({ kind }) : app.go(kind))}
+          oncontextmenu={(e) => onPageMenu(e, kind)}
+        >
+          <LucideIcon name={PAGE_INFO[kind].icon} />
+          <span>{PAGE_INFO[kind].title}</span>
+          {#if kind === "tasks" && waiting}
+            {#key waiting}<span class="count">{waiting}</span>{/key}
+          {/if}
+        </button>
+      {/each}
+    </nav>
+
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="notes"
+      class:dropping
+      oncontextmenu={(e) => contextMenu.show(e, vaultMenu())}
+      ondragover={(e) => dragged.path && (e.preventDefault(), (dropping = true))}
+      ondragleave={() => (dropping = false)}
+      ondrop={onDrop}
+    >
+      <div class="head">
+        <button class="name" title="Double-click to rename" ondblclick={renameVault}>
+          {app.vaultName}
+        </button>
+        <button
+          class="ghost new"
+          title="New ({keys.hint('note.new')} for a note)"
+          aria-label="New"
+          onclick={(e) => contextMenu.showBelow(e.currentTarget, vaultMenu().slice(0, 5))}
+        >
+          <LucideIcon name="plus" />
+        </button>
+      </div>
+      <FileTree />
+    </div>
+
+    <div class="foot">
+      <button class="ghost item music" data-music onclick={() => (ui.music = !ui.music)}>
+        <LucideIcon name="music" />
+        <span>{music.title || "Music"}</span>
+        {#if music.playing}<i class="bars" aria-label="Playing"><b></b><b></b><b></b></i>{/if}
       </button>
-      <button class="ghost add" title="New folder" onclick={() => newFolderIn("")}>
-        <LucideIcon name="folder-plus" size={15} />
+      <button class="ghost item" onclick={() => runAction("view.settings")}>
+        <LucideIcon name="settings" />
+        <span>Settings</span>
       </button>
-    </span>
-  </div>
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div
-    class="body"
-    class:dropping
-    oncontextmenu={(e) => contextMenu.show(e, vaultMenu())}
-    ondragover={(e) => dragged.path && (e.preventDefault(), (dropping = true))}
-    ondragleave={() => (dropping = false)}
-    ondrop={onDrop}
-  >
-    <FileTree />
+    </div>
   </div>
 </aside>
 <IconPicker />
 
 <style>
-  .sidebar {
-    width: 16rem;
-    flex: 0 0 16rem;
+  aside {
+    flex: none;
+    width: 248px;
+    background: var(--deep);
+    overflow: hidden;
+  }
+  .inner {
     display: flex;
     flex-direction: column;
-    background: var(--bg);
-    min-height: 0;
+    width: 248px;
+    height: 100%;
+    padding: 0 12px 12px;
   }
-  .body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    padding: 0 0.4rem 1rem;
-    border-radius: var(--radius-sm);
+  .drag {
+    flex: none;
+    height: 12px;
   }
-  .body.dropping {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.35rem 0.5rem 0.3rem 0.4rem;
-  }
-  .vault {
-    min-width: 0;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .find {
+    flex: none;
+    justify-content: flex-start;
+    height: 36px;
+    padding: 0 10px;
+    gap: 10px;
     color: var(--muted);
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .find span {
+    flex: 1;
+    text-align: left;
+  }
+  .find kbd {
+    padding: 0;
+    background: none;
+  }
+  nav {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 12px;
+  }
+  .pill {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
+    transition:
+      transform var(--move),
+      opacity var(--quick);
+  }
+  .pill.off {
+    opacity: 0;
+  }
+  .item {
+    position: relative;
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  .item.on {
+    color: var(--text);
+  }
+  .item.on:hover {
+    background: none;
+  }
+  .item span:first-of-type {
+    flex: 1;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .vault:hover {
-    color: var(--text);
+  .count {
+    font-size: 13px;
+    color: var(--muted);
+    animation: tick 240ms var(--ease);
   }
-  .actions {
+  @keyframes tick {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .notes {
+    flex: 1;
+    min-height: 0;
+    margin: 16px -4px 8px;
+    padding: 0 4px;
+    overflow: auto;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--quick);
+  }
+  .notes.dropping {
+    background: var(--accent-bg);
+  }
+  .head {
     display: flex;
-    flex: 0 0 auto;
+    align-items: center;
+    height: 32px;
   }
-  .add {
-    padding: 0.25rem;
-    display: inline-flex;
+  .name {
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    background: none;
+    justify-content: flex-start;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: default;
+  }
+  .name:hover:not(:disabled) {
+    background: none;
+  }
+  .name:active:not(:disabled) {
+    transform: none;
+  }
+  .new {
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
     color: var(--muted);
   }
-  .add:hover {
-    color: var(--text);
+  .foot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* Live state: the only thing in the app that keeps moving. */
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .bars b {
+    width: 2px;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: bottom;
+    animation: bar 900ms ease-in-out infinite alternate;
+  }
+  .bars b:nth-child(2) {
+    animation-delay: -500ms;
+  }
+  .bars b:nth-child(3) {
+    animation-delay: -250ms;
+  }
+  @keyframes bar {
+    from {
+      transform: scaleY(0.25);
+    }
   }
 </style>

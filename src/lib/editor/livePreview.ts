@@ -1,5 +1,8 @@
 import { syntaxTree } from "@codemirror/language";
+import { PRIORITIES } from "../planner/items";
 import { stateLabel } from "../projects/states";
+import { dayLabel, isoDate } from "../vault/daily";
+import { formatDuration, parseDuration } from "../vault/duration";
 import { RangeSetBuilder, type EditorState, type Range } from "@codemirror/state";
 import {
   Decoration,
@@ -62,10 +65,69 @@ class CheckboxWidget extends WidgetType {
     box.title = stateLabel(this.mark);
     return box;
   }
+  /** Keeps the box on the page when it is ticked, so the tick can draw itself. */
+  updateDOM(dom: HTMLElement) {
+    if (!(dom instanceof HTMLInputElement) || !/[ xX]/.test(this.mark)) return false;
+    dom.checked = this.mark !== " ";
+    return true;
+  }
   ignoreEvent() {
     return false;
   }
 }
+
+/** A "## 21:40" line: the time stands in the margin, and the line itself is only a gap. */
+class TimeWidget extends WidgetType {
+  constructor(readonly time: string) {
+    super();
+  }
+  eq(other: TimeWidget) {
+    return other.time === this.time;
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = "cm-lp-time";
+    span.textContent = this.time;
+    return span;
+  }
+}
+
+/** A task's day, length or priority as small grey words instead of signs. */
+class MetaWidget extends WidgetType {
+  constructor(
+    readonly text: string,
+    readonly late = false,
+  ) {
+    super();
+  }
+  eq(other: MetaWidget) {
+    return other.text === this.text && other.late === this.late;
+  }
+  toDOM() {
+    const span = document.createElement("span");
+    span.className = this.late ? "cm-lp-meta cm-lp-late" : "cm-lp-meta";
+    span.textContent = this.text;
+    return span;
+  }
+}
+
+/** The signs in a task line, each with the words that stand for it. */
+const SIGNS: [RegExp, (value: string, done: boolean) => MetaWidget][] = [
+  [
+    /\s*📅\s*(\d{4}-\d{2}-\d{2})/gu,
+    (day, done) => new MetaWidget(dayLabel(day), !done && day < isoDate(new Date())),
+  ],
+  [/\s*⏳️?\s*(\d{4}-\d{2}-\d{2})/gu, (day) => new MetaWidget(`Do ${dayLabel(day).toLowerCase()}`)],
+  [
+    /\s*⏱️?\s*(\d+(?:[.,]\d+)?\s*h(?:\s*\d+\s*m?)?|\d+\s*m(?:in)?)/giu,
+    (time) => new MetaWidget(formatDuration(parseDuration(time.replace(/\s+/g, "")) ?? 0)),
+  ],
+  [
+    /\s*(🔺|⏫|🔼|🔽|⏬)/gu,
+    (sign) => new MetaWidget(`${PRIORITIES.find((p) => p.sign === sign)?.label} priority`),
+  ],
+  [/\s*#(skippable)\b/gi, () => new MetaWidget("Skippable")],
+];
 
 class RuleWidget extends WidgetType {
   toDOM() {
@@ -75,9 +137,10 @@ class RuleWidget extends WidgetType {
   }
 }
 
-/** Line numbers (0-based) that hold the cursor or a selection, where marks stay visible. */
-function activeLines(state: EditorState): Set<number> {
+/** Lines that hold the cursor or a selection, where marks stay visible; none while you're elsewhere. */
+function activeLines({ state, hasFocus }: EditorView): Set<number> {
   const lines = new Set<number>();
+  if (!hasFocus) return lines;
   for (const range of state.selection.ranges) {
     const first = state.doc.lineAt(range.from).number;
     const last = state.doc.lineAt(range.to).number;
@@ -88,7 +151,7 @@ function activeLines(state: EditorState): Set<number> {
 
 function buildDecorations(view: EditorView): DecorationSet {
   const { state } = view;
-  const active = activeLines(state);
+  const active = activeLines(view);
   const isActive = (pos: number) => active.has(state.doc.lineAt(pos).number);
   const marks: Range<Decoration>[] = [];
   const lineClasses = new Map<number, string>();
@@ -104,7 +167,14 @@ function buildDecorations(view: EditorView): DecorationSet {
       enter: (node) => {
         const name = node.name;
         const heading = /^ATXHeading(\d)$/.exec(name);
-        if (heading) addLine(node.from, `cm-lp-h cm-lp-h${heading[1]}`);
+        const time = heading && /^## (\d{1,2}:\d{2})\s*$/.exec(state.sliceDoc(node.from, node.to));
+        if (time && !isActive(node.from)) {
+          addLine(node.from, "cm-lp-timeline");
+          const widget = new TimeWidget(time[1]);
+          marks.push(Decoration.replace({ widget }).range(node.from, node.to));
+          return false;
+        }
+        if (heading) addLine(node.from, time ? "cm-lp-timing" : `cm-lp-h cm-lp-h${heading[1]}`);
         if (name === "HeaderMark" && !isActive(node.from)) {
           const end = Math.min(node.to + 1, state.doc.lineAt(node.from).to);
           if (end > node.from) marks.push(Decoration.replace({}).range(node.from, end));
@@ -140,6 +210,7 @@ function buildDecorations(view: EditorView): DecorationSet {
           if (!isActive(node.from)) {
             const widget = new CheckboxWidget(mark);
             marks.push(Decoration.replace({ widget }).range(node.from, node.to));
+            decorateSigns(state, node.to, /x/i.test(mark), marks);
           }
         }
       },
@@ -149,6 +220,22 @@ function buildDecorations(view: EditorView): DecorationSet {
 
   for (const [pos, cls] of lineClasses) marks.push(Decoration.line({ class: cls }).range(pos));
   return sortedSet(marks);
+}
+
+function decorateSigns(
+  state: EditorState,
+  from: number,
+  done: boolean,
+  marks: Range<Decoration>[],
+) {
+  const text = state.sliceDoc(from, state.doc.lineAt(from).to);
+  for (const [pattern, widget] of SIGNS)
+    for (const m of text.matchAll(pattern)) {
+      const start = from + m.index;
+      marks.push(
+        Decoration.replace({ widget: widget(m[1], done) }).range(start, start + m[0].length),
+      );
+    }
 }
 
 function decorateListMark(
@@ -166,6 +253,7 @@ function decorateListMark(
   if (custom) {
     const widget = new CheckboxWidget(custom[1]);
     marks.push(Decoration.replace({ widget }).range(from, to + 4));
+    decorateSigns(state, to + 4, custom[1] === "-", marks);
     return;
   }
   if (/^ \[[ xX]\]/.test(after)) {
@@ -236,7 +324,7 @@ function clickHandlers(openLink: (target: string) => void) {
       }
       const link = el.closest<HTMLElement>(".cm-lp-wikilink");
       const pos = view.posAtDOM(el);
-      const onActiveLine = activeLines(view.state).has(view.state.doc.lineAt(pos).number);
+      const onActiveLine = activeLines(view).has(view.state.doc.lineAt(pos).number);
       if (link?.dataset.target && (!onActiveLine || event.ctrlKey || event.metaKey)) {
         openLink(link.dataset.target);
         event.preventDefault();
@@ -265,7 +353,12 @@ export function livePreview(openLink: (target: string) => void) {
         this.decorations = buildDecorations(view);
       }
       update(update: ViewUpdate) {
-        if (update.docChanged || update.viewportChanged || update.selectionSet) {
+        if (
+          update.docChanged ||
+          update.viewportChanged ||
+          update.selectionSet ||
+          update.focusChanged
+        ) {
           this.decorations = buildDecorations(update.view);
         }
       }

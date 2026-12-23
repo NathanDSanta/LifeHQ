@@ -99,11 +99,6 @@ pub fn poke_for(app: &AppHandle, path: &str) {
 }
 
 pub fn poke(app: &AppHandle) {
-    // The hub process has no sync of its own: the app's sync picks up its writes.
-    if let Some(relay) = crate::hub_child::get(app) {
-        relay.send(&lifehq_core::hub::relay::Message::VaultChanged);
-        return;
-    }
     let Some(hub) = app.try_state::<Hub>() else {
         return;
     };

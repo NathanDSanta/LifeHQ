@@ -2,7 +2,7 @@ import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
 import { saveAll } from "../editor/editors";
 import { joinPath } from "../fs/path";
-import { notify } from "../cmdline/notify.svelte";
+import { notify } from "../ui/notify.svelte";
 import { workspace } from "../workspace/workspace.svelte";
 import { setTaskMark } from "../vault/tasks";
 import { linkTasks, moves, type Activity, type Link } from "../projects/automate";
@@ -375,11 +375,9 @@ class GitHubStore {
     if (planned.moves.length) {
       await noteIndex.reload();
       app.changed();
-      for (const move of planned.moves.slice(0, 4)) {
-        notify.show(`${move.task.id} → ${stateLabel(move.to)}: ${move.because}`, "info");
-      }
-      if (planned.moves.length > 4)
-        notify.show(`${planned.moves.length - 4} more tasks moved`, "info");
+      const [first, ...more] = planned.moves;
+      const text = `${first.task.id} is now ${stateLabel(first.to).toLowerCase()}: ${first.because}`;
+      notify.show(more.length ? `${text}. ${more.length} more moved too` : text, "info", 5000);
     }
   }
 }

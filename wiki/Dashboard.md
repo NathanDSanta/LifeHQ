@@ -4,22 +4,22 @@ A dashboard is a grid of widgets. The grid always fills the window, so widgets g
 
 ## Several dashboards
 
-Click the dashboard's **name** (top left) to switch to another dashboard, or to make a **new** one, **duplicate**, **rename**, reorder or **delete** this one. Each dashboard tab shows one dashboard; switching changes what that tab shows, so you never pile up dashboard tabs. The **Dashboard** button in the top bar goes back to the dashboard tab you have open.
+Click the dashboard's **name** (or right-click anywhere on it) to switch to another one, or to make a **new** one, **edit**, **duplicate**, **rename**, reorder or **delete** this one.
 
 ## Edit a dashboard
 
-1. Click **Edit** (top right) or press **E** in a pop-out. Dashed cells show the grid.
-2. **Move** a widget: drag its title bar. A teal outline shows where it will land; red means it would overlap another widget.
-3. **Resize** a widget: drag the purple corner at its bottom right.
+1. Click its name → **Edit the layout**, or press **E** in a pop-out. Outlines show the grid.
+2. **Move** a widget: drag its title bar. An outline shows where it will land; red means it would overlap another widget.
+3. **Resize** a widget: drag the corner at its bottom right.
 4. **Columns and rows**: change the numbers at the top (1 to 24 each). Widgets that no longer fit are moved to free space.
-5. **Add** a widget with **Add widget**; remove one with the **×** on its title bar.
+5. **Add** a widget with **Add a widget**; remove one with the **×** on its title bar.
 6. Click **Done**.
 
 Your dashboards are saved in your vault at `.lifehq/dashboards.json`, so they follow your vault (and sync) to other computers. The single dashboard of older versions becomes the one called **Home**.
 
 ## Pop out to another screen
 
-**Pop out** (top right) opens the dashboard in its own window. Put it on another monitor and make it fullscreen:
+Click its name → **Open in its own window**. Put it on another monitor and make it fullscreen:
 
 - **Fullscreen**: the button, or **F11**. **Esc** leaves fullscreen.
 - **Screen**: moves the window to another monitor (Windows, macOS and X11).
@@ -54,3 +54,4 @@ window-rule {
 | Music         | Now playing and controls                                                                                                                 |
 | Notes         | Your notes (outside the diary)                                                                                                           |
 | Quick note    | Capture a line into `Inbox.md`                                                                                                           |
+| Graph         | A small graph of your notes; click a dot to open it                                                                                      |

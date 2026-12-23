@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { open, save } from "@tauri-apps/plugin-dialog";
-  import { notify } from "../../cmdline/notify.svelte";
+  import { notify } from "../../ui/notify.svelte";
   import { isTauri } from "../../fs/tauriStore";
   import {
     ago,
@@ -215,6 +215,7 @@
     {/if}
     <input
       type="checkbox"
+      class="switch"
       checked={o.toServer}
       disabled={!o.serverUrl}
       onchange={(e) => setOptions({ toServer: e.currentTarget.checked })}
@@ -299,42 +300,42 @@
 
 <style>
   .lists {
-    margin-top: 0.6rem;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--line);
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--panel-2);
     border-radius: var(--radius-sm);
   }
   .head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.3rem;
+    margin-bottom: 4px;
     font-weight: 500;
   }
   .actions button {
-    font-size: 0.85rem;
-    padding: 0.25rem 0.5rem;
+    font-size: 13px;
+    padding: 4px 8px;
   }
   .item {
     display: grid;
     grid-template-columns: 1fr auto auto;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.25rem 0;
-    font-size: 0.9rem;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 14px;
   }
   .item button {
-    font-size: 0.85rem;
-    padding: 0.2rem 0.5rem;
+    font-size: 13px;
+    padding: 4px 8px;
   }
   .small {
-    font-size: 0.83rem;
-    margin: 0.3rem 0;
+    font-size: 13px;
+    margin: 4px 0;
   }
   .error {
     color: var(--danger);
   }
   .note {
-    margin-top: 0.9rem;
+    margin-top: 14px;
   }
 </style>

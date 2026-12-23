@@ -37,9 +37,9 @@ export function makeLink(target: string, label?: string): string {
   return label && label !== target ? `[[${target}|${label}]]` : `[[${target}]]`;
 }
 
-/** Replaces each [[link]] with its visible label, for short plain-text previews. */
+/** Replaces each [[link]] and [text](address) with the words you see, for short plain-text previews. */
 export function plainLinks(markdown: string): string {
-  return markdown.replace(LINK, (_m, _embed, target: string, _sub, label?: string) =>
-    (label ?? target).trim(),
-  );
+  return markdown
+    .replace(LINK, (_m, _embed, target: string, _sub, label?: string) => (label ?? target).trim())
+    .replace(/(?<!!)\[([^\]]+)\]\([^)\s]+\)/g, "$1");
 }

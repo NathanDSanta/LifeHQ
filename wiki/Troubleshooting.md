@@ -8,21 +8,35 @@ WebKitGTK sometimes fails with NVIDIA drivers on Wayland compositors such as nir
 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./LifeHQ_*.AppImage
 ```
 
-If that fixes it, put the variable in your `.desktop` file's `Exec=` line, or in niri's `environment { }` block.
+If that fixes it, put the variable in your `.desktop` file's `Exec=` line (`Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 /path/to/LifeHQ_amd64.AppImage`), or in niri's `environment { }` block.
 
-## The 3D hub is slow
+## The map stays grey
 
-LifeHQ draws the hub on your GPU with WebGL. First check the hub's graphics button: **Processor** draws on the processor on purpose, so it is slower; pick **Eco** or **Full** (see [Graphics and games](3D-Hub#graphics-and-games)). On Linux, check that hardware acceleration works (`glxinfo -B` should not say `llvmpipe`). On laptops with two GPUs, **Full** asks for the dedicated card; if it still uses the other one, start LifeHQ on it (for NVIDIA: `prime-run ./LifeHQ_*.AppImage`).
+The map's tiles come from OpenFreeMap over the internet. If the map stays grey, check your connection, and that a firewall or ad blocker isn't stopping `tiles.openfreemap.org`. Your places and their previews still work offline; only the map picture needs the internet. Address search needs it too (`nominatim.openstreetmap.org`).
 
-## "The 3D hub stopped"
+## Google Calendar doesn't connect
 
-The hub runs in its own process. If that process crashes, LifeHQ opens the hub again and shows **The 3D hub stopped and was opened again.** If it crashes twice within a minute you see **The 3D hub stopped twice in a minute, so it stays closed.** Open it again when you like. If it keeps happening, try **Processor** mode (it avoids the graphics driver) and [open an issue](https://github.com/NathanDSanta/LifeHQ/issues/new). Start LifeHQ from a terminal first: the hub's messages show there, starting with `[hub]`.
+- **"Access blocked" or "app not verified"**: in the Google Cloud console, add your Google account as a **test user** of your sign-in client, or publish the app. The [Your week](Planner) page has every step.
+- **Signed out every 7 days**: Google does that while the app is still in _Testing_. Press **Publish app** in the Google Auth Platform.
+- **The browser says it can't reach the page after you sign in**: LifeHQ waits 5 minutes for Google's answer on your computer. Press **Connect** again and finish within that time.
 
-## The hub keeps pausing (or doesn't pause) during games
+## GitHub doesn't sign in, or tasks don't move
 
-The hub pauses while GameMode or Steam runs a game on Linux, or while a full-screen app has the screen on Windows (a full-screen video counts too). To change that, open the hub's graphics button and pick **Draw lightly** or **Keep going** under **While a game runs**. Games outside Steam pause the hub on Linux only when started with `gamemoderun`.
+- **"The GitHub App doesn't allow device sign-in"**: on your GitHub App's page, tick **Enable Device Flow**.
+- **A repository is missing**: the app isn't installed on it. Press **Install on repositories** in **Settings → GitHub** and add it.
+- **Tasks don't move**: the project needs a `key:` and a `repo:`, and the commit or pull request has to name the task's id (`LIF-3`). Only one computer moves tasks: check **This computer moves tasks** on the one you want. LifeHQ reads GitHub every 5 minutes; **Read now** does it at once.
 
-## Google sign-in blocked on Linux
+## A local repository isn't updated
+
+**Projects** (or **Settings → GitHub**) says why next to its name. The usual reasons:
+
+- **Uncommitted changes or commits to push**: LifeHQ leaves the copy alone on purpose. Commit, push or pull it yourself.
+- **Not updated: could not read Username** (or _Permission denied_): Git has no saved access for it. Run `git fetch` in that folder once in a terminal; if it asks for a password there, set up an SSH key or a credential helper.
+- **Git isn't installed on this computer**: install Git and start LifeHQ again.
+
+See [GitHub](GitHub) for the whole setup.
+
+## Google sign-in for YouTube Music is blocked on Linux
 
 Google sometimes refuses sign-in from embedded browsers. LifeHQ already presents itself as a regular browser. If it still refuses:
 
@@ -31,15 +45,20 @@ Google sometimes refuses sign-in from embedded browsers. LifeHQ already presents
 
 On Windows this does not happen (it uses Microsoft Edge's engine).
 
-## The companion has a black background
-
-Your compositor did not give the window transparency. On niri this works out of the box; make sure the window rule from [Desktop companion](Desktop-companion) is present. On X11 you need a compositor (picom).
-
 ## Where are my settings?
 
-- Vault location: in the app's config folder (`~/.config/io.github.nathandsanta.lifehq/settings.json` on Linux, `%APPDATA%\io.github.nathandsanta.lifehq\settings.json` on Windows).
-- Hub graphics: `hub-graphics.json` in the same folder, because each computer has its own graphics card.
-- Everything else (theme, hub, dashboard): inside your vault, in `.lifehq/`.
+- **On this computer only**, in the app's config folder (`~/.config/io.github.nathandsanta.lifehq/` on Linux, `%APPDATA%\io.github.nathandsanta.lifehq\` on Windows):
+  - `settings.json`: where your vault is
+  - `device.json`: this computer's sync identity
+  - `google.json` and `github.json`: the Google and GitHub sign-ins (readable by you only)
+  - `popouts.json`: where your pop-out dashboards sit
+  - `repos.json`: the folder with your repositories, and the ones to leave alone
+- **In your vault**, in `.lifehq/`, so they travel and sync with your notes:
+  - `settings.json`: theme, shortcuts, week and GitHub choices
+  - `dashboards.json`, `icons.json`, `workspace.json`
+  - `plan-choices.json`: what you pinned or skipped on the Week page
+  - `github-tasks.json`: which GitHub events already moved which tasks
+- `.lifehq/plan.json` (the planned week) and `.lifehq/github.json` (what was read from GitHub) are in the vault but don't sync: each computer keeps its own.
 
 ## Something else
 

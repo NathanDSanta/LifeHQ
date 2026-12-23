@@ -11,10 +11,10 @@ import {
   duplicateNote,
   linkTo,
   newFolderIn,
-  newNoteIn,
   renameEntry,
   reveal,
 } from "./fileActions";
+import { newContact, newNote, newPlaceNote, newProject } from "./create";
 import { app } from "./state.svelte";
 
 /**
@@ -25,16 +25,16 @@ import { app } from "./state.svelte";
 const desktop = () => isTauri();
 const noteTab = (path: string): Tab => ({ kind: "note", path });
 
-/** Where the icon picker opens: near the pointer, kept on screen. */
-function pickIconAt(event: MouseEvent, path: string, fallback: string) {
-  const x = Math.min(event.clientX, window.innerWidth - 300);
-  const y = Math.min(event.clientY, window.innerHeight - 340);
+/** Where the icon picker opens: by the pointer. */
+export function pickIconAt(event: MouseEvent, path: string, fallback: string) {
+  const { clientX: x, clientY: y } = event;
   return () => (noteIcons.picking = { path, x, y, fallback });
 }
 
 /** Opening and splitting: the same for a note wherever it shows up. */
 export function openEntries(path: string): MenuEntry[] {
   return [
+    { label: "Open in a new tab", icon: "plus", run: () => workspace.open(noteTab(path)) },
     {
       label: "Open to the right",
       icon: "panel-right",
@@ -78,7 +78,7 @@ export function folderMenu(
   options: { fallbackIcon: string; indexed: boolean; toggleIndex: () => unknown },
 ): MenuEntry[] {
   return [
-    { label: "New note here", icon: "file-plus", run: () => newNoteIn(path) },
+    { label: "New note here", icon: "file-plus", run: () => newNote(path) },
     { label: "New folder here", icon: "folder-plus", run: () => newFolderIn(path) },
     "-",
     {
@@ -97,14 +97,17 @@ export function folderMenu(
   ];
 }
 
-/** Right-click on the empty part of the sidebar, or on the vault's name. */
+/** Right-click on the empty part of the sidebar, or on its heading. */
 export function vaultMenu(): MenuEntry[] {
   return [
-    { label: "New note", icon: "file-plus", run: () => newNoteIn("") },
+    { label: "New note", icon: "file-plus", run: () => newNote("") },
+    { label: "New person", icon: "user-round", run: () => newContact() },
+    { label: "New place", icon: "map-pin", run: () => newPlaceNote() },
+    { label: "New project", icon: "folder-kanban", run: () => newProject() },
     { label: "New folder", icon: "folder-plus", run: () => newFolderIn("") },
     "-",
     { label: "Collapse all folders", icon: "list", run: () => tree.collapseAll() },
-    { label: "Rename vault…", icon: "pencil", run: renameVault },
+    { label: "Rename this list…", icon: "pencil", run: renameVault },
     ...(desktop()
       ? [{ label: "Show in file manager", icon: "folder-search", run: () => reveal("") }]
       : []),
@@ -112,11 +115,15 @@ export function vaultMenu(): MenuEntry[] {
 }
 
 export async function renameVault() {
-  const name = await dialog.prompt({ title: "Vault name", confirm: "Save", value: app.vaultName });
+  const name = await dialog.prompt({
+    title: "What to call your notes",
+    confirm: "Save",
+    value: app.vaultName,
+  });
   if (name !== null) await app.updateSettings({ vaultName: name });
 }
 
-/** Right-click on a tab in the top bar. */
+/** Right-click on a tab. */
 export function tabMenu(col: number, row: number, index: number, tab: Tab): MenuEntry[] {
   const note = tab.kind === "note" && tab.path ? tab.path : null;
   return [

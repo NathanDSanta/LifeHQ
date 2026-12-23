@@ -3,7 +3,7 @@
   import { app } from "../../app/state.svelte";
   import { openExternal } from "../../app/external";
   import { isTauri } from "../../fs/tauriStore";
-  import { notify } from "../../cmdline/notify.svelte";
+  import { notify } from "../../ui/notify.svelte";
   import LucideIcon from "../../ui/icons/LucideIcon.svelte";
   import { TRIP_MODES } from "../../places/places";
   import { google } from "../../planner/google";
@@ -189,6 +189,7 @@
     >
       <input
         type="checkbox"
+        class="switch"
         checked={g.writes}
         onchange={async (e) => {
           planner.google = await google.setWrite((e.currentTarget as HTMLInputElement).checked);
@@ -294,96 +295,87 @@
 
 <style>
   h3 {
-    margin: 1.4rem 0 0.2rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+    margin: 32px 0 4px;
+    color: var(--text);
+    font-size: 15px;
   }
   h3:first-child {
     margin-top: 0;
   }
   .note {
-    margin: 0.2rem 0 0.5rem;
-    font-size: 0.86rem;
+    margin: 4px 0 8px;
+    font-size: 14px;
     color: var(--muted);
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
   }
   .buttons {
     display: flex;
-    gap: 0.4rem;
+    gap: 6px;
   }
   input[type="number"] {
-    width: 5.5rem;
+    width: 88px;
   }
   .calendars {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 4px;
     align-items: flex-start;
   }
   .calendars label {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.9rem;
+    gap: 8px;
+    font-size: 14px;
   }
   .calendars i {
-    width: 0.7rem;
-    height: 0.7rem;
+    width: 12px;
+    height: 12px;
     border-radius: 3px;
   }
   .trip {
-    padding: 0.7rem 0.8rem;
-    margin: 0.5rem 0;
-    border: 1px solid var(--line);
+    padding: 12px 12px;
+    margin: 8px 0;
+    background: var(--deep);
     border-radius: var(--radius-sm);
   }
   .trip-row {
     display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.5rem;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .trip-row .name {
     flex: 1;
-    font-weight: 600;
+    font-weight: 500;
   }
   .trip-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem 0.75rem;
+    gap: 8px 12px;
   }
   .trip-grid label {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.78rem;
+    gap: 4px;
+    font-size: 13px;
     color: var(--muted);
   }
   .trip-grid label.inline {
     flex-direction: row;
     align-items: center;
-    gap: 0.4rem;
+    gap: 6px;
     color: var(--text);
-    font-size: 0.85rem;
+    font-size: 13px;
   }
   .trip-grid input:not([type="checkbox"]),
   .trip-grid select {
     width: 100%;
   }
   .icon {
-    padding: 0.3rem;
+    padding: 4px;
   }
   .add {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
+    gap: 6px;
+    margin-top: 4px;
   }
 </style>

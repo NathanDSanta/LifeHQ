@@ -23,9 +23,7 @@
     text-align: center;
   }
   .time {
-    font-size: clamp(1.8rem, 6cqi, 4.5rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font: 400 clamp(32px, 16cqi, 72px) / 1.1 var(--title);
     color: var(--text);
   }
 </style>

@@ -26,17 +26,21 @@
   .columns {
     display: flex;
     height: 100%;
-    gap: 0.5rem;
   }
   .column {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+  }
+  .column + .column {
+    border-left: 1px solid var(--line);
   }
   .column > :global(*) {
     flex: 1;
     min-height: 0;
+  }
+  .column > :global(* + *) {
+    border-top: 1px solid var(--line);
   }
 </style>

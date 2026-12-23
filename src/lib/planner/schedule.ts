@@ -43,7 +43,20 @@ export interface Block {
   mode?: TripMode;
   /** Only fitted by bending your rules: outside your usual day, or shorter than usual. */
   squeezed?: boolean;
+  /** You put it at this time yourself. */
+  pinned?: boolean;
 }
+
+/**
+ * What you decided on the week page: blocks you put somewhere yourself, and hobbies or
+ * projects left out of one week (named by its Monday). The planner works around both.
+ */
+export interface Choices {
+  pins: { item: string; start: string; end: string }[];
+  skips: { item: string; week: string }[];
+}
+
+export const NO_CHOICES: Choices = { pins: [], skips: [] };
 
 export interface Unplaced {
   item: string;
@@ -71,6 +84,7 @@ export interface PlanInput {
   places: Place[];
   settings: PlannerSettings;
   previous?: Plan | null;
+  choices?: Choices;
 }
 
 const MIN = 60_000;
@@ -110,7 +124,17 @@ export function makePlan(input: PlanInput): Plan {
     .filter((f) => f.e > from.getTime() && f.s < to.getTime() && f.e > f.s)
     .sort((a, b) => a.s - b.s);
   const trips = tripBlocks(fixed, input.places, settings.trips);
+  const items = new Map(input.items.map((i) => [i.id, i]));
+  const { pins, skips } = input.choices ?? NO_CHOICES;
+  const pinned = pins.flatMap((pin, n) => {
+    const item = items.get(pin.item);
+    const s = Date.parse(pin.start);
+    const e = Date.parse(pin.end);
+    if (!item || !(e > s) || e <= from.getTime() || s >= to.getTime()) return [];
+    return pinBlocks(item, `${item.id}~p${n + 1}`, s, e);
+  });
   const busy = [
+    ...pinned.map((b) => ({ s: Date.parse(b.start), e: Date.parse(b.end) })),
     ...fixed.map((f) => ({ s: f.s, e: f.e })),
     ...trips.blocks.map((b) => ({ s: Date.parse(b.start), e: Date.parse(b.end) })),
   ];
@@ -120,16 +144,24 @@ export function makePlan(input: PlanInput): Plan {
 
   const blocks: Block[] = [...trips.blocks];
   const unplaced: Unplaced[] = [];
-  const items = new Map(input.items.map((i) => [i.id, i]));
   const used = new Map<string, Block[]>();
   const record = (block: Block) => {
     blocks.push(block);
     if (block.item) used.set(block.item, [...(used.get(block.item) ?? []), block]);
   };
 
+  pinned.forEach(record);
+  const skipped = (item: string, at: number) =>
+    skips.some((k) => k.item === item && Date.parse(`${k.week}T00:00`) === startOfWeek(at));
+
   // 3. What already happened stays: it counts towards this week's hobby time.
   const previous = (input.previous?.blocks ?? []).filter(
-    (b) => b.item && items.has(b.item) && Date.parse(b.end) > from.getTime(),
+    (b) =>
+      b.item &&
+      items.has(b.item) &&
+      // Pinned blocks come back from your choices; without the pin they go.
+      !b.pinned &&
+      Date.parse(b.end) > from.getTime(),
   );
   // A block that has started, or starts in the next minutes, stays put unless an event
   // now lands on it.
@@ -138,7 +170,9 @@ export function makePlan(input: PlanInput): Plan {
   for (const block of previous) {
     if (Date.parse(block.start) < earliest && !clashes(block)) record(block);
   }
-  const future = previous.filter((b) => Date.parse(b.start) >= earliest);
+  const future = previous.filter(
+    (b) => Date.parse(b.start) >= earliest && !skipped(b.item!, Date.parse(b.start)),
+  );
   const keep = (mustHappen: boolean) => {
     for (const block of future) {
       const item = items.get(block.item!)!;
@@ -181,9 +215,38 @@ export function makePlan(input: PlanInput): Plan {
     unplaced: unplaced.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title)),
   };
 
+  function tripTo(item: Item) {
+    return input.places.find((p) => p.path === item.place)?.trip ?? null;
+  }
+
+  /** A block where you put it, with the trips to its place around it. */
+  function pinBlocks(item: Item, id: string, s: number, e: number): Block[] {
+    const { kind, title, path, line, note } = item;
+    const block: Block = {
+      id,
+      kind,
+      title,
+      start: iso(s),
+      end: iso(e),
+      item: item.id,
+      path,
+      line,
+      note,
+      pinned: true,
+    };
+    const trip = tripTo(item);
+    if (!trip) return [block];
+    const pad = trip.minutes * MIN;
+    const way = modeName(trip.mode);
+    return [
+      tripBlock(`${id}:there`, `${way} to ${placeName(item)}`, s - pad, s, trip.mode, item),
+      block,
+      tripBlock(`${id}:back`, `${way} home`, e, e + pad, trip.mode, item),
+    ].map((b) => ({ ...b, pinned: true }));
+  }
+
   function place(item: Item, squeeze: boolean) {
-    const at = item.place ? input.places.find((p) => p.path === item.place) : undefined;
-    const trip = at?.trip ?? null;
+    const trip = tripTo(item);
     if (item.kind === "task") {
       const window = taskWindow(item, to, earliest, settings);
       const left = fill(item, window.strict, window.relaxed, squeeze, null);
@@ -202,7 +265,7 @@ export function makePlan(input: PlanInput): Plan {
     for (let week = 0; week < 2; week++) {
       const ws = addDays(from, week * 7).getTime();
       const we = addDays(from, week * 7 + 7).getTime();
-      if (we <= earliest) continue;
+      if (we <= earliest || skipped(item.id, ws)) continue;
       const window = { s: Math.max(ws, earliest), e: we };
       const left = fill(item, window, window, squeeze, trip, { s: ws, e: we });
       if (left >= SHORTEST && week === 0) {

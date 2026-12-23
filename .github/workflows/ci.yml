@@ -26,8 +26,7 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npm test
-      # The 2D app must never load Three.js; the hub keeps it in chunks of its own.
-      - run: npm run check:bundle
+      - run: npm run build
 
   core:
     name: Rust core (format, lint, tests)

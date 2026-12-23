@@ -1,11 +1,13 @@
 <script lang="ts">
-  import Icon from "../ui/Icon.svelte";
+  import { flip } from "svelte/animate";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { grow } from "../ui/motion";
   import { contextMenu } from "../ui/menu.svelte";
   import { tabMenu } from "../app/menus";
-  import { tabIcon, tabLabel } from "./tabInfo";
+  import { tabLabel } from "./tabInfo";
   import { workspace } from "./workspace.svelte";
 
-  /** The tabs of the focused pane, shown in the top bar. */
+  /** The tabs of the focused pane. With just one there is nothing to choose, so nothing shows. */
   const col = $derived(workspace.layout.focus.col);
   const row = $derived(workspace.layout.focus.row);
   const pane = $derived(workspace.layout.columns[col]?.[row]);
@@ -17,33 +19,36 @@
 </script>
 
 <div class="tabs" role="tablist" data-tauri-drag-region>
-  {#each pane?.tabs ?? [] as t, i (t.kind + (t.path ?? ""))}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="tab"
-      class:active={i === pane.active}
-      title={t.path ?? tabLabel(t)}
-      oncontextmenu={(e) => contextMenu.show(e, tabMenu(col, row, i, t))}
-    >
-      <button
-        class="ghost name"
-        role="tab"
-        aria-selected={i === pane.active}
-        onclick={() => workspace.selectTab(col, row, i)}
-        onauxclick={(e) => onTabMouse(e, i)}
+  {#if (pane?.tabs.length ?? 0) > 1}
+    {#each pane.tabs as t, i (t.kind + (t.path ?? ""))}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="tab"
+        class:active={i === pane.active}
+        title={t.path ?? tabLabel(t)}
+        oncontextmenu={(e) => contextMenu.show(e, tabMenu(col, row, i, t))}
+        in:grow
+        animate:flip={{ duration: 200 }}
       >
-        <Icon name={tabIcon(t)} size={14} />
-        <span>{tabLabel(t)}</span>
-      </button>
-      <button
-        class="ghost close"
-        aria-label="Close tab"
-        onclick={() => workspace.closeTabAt(col, row, i)}
-      >
-        <Icon name="x" size={12} />
-      </button>
-    </div>
-  {/each}
+        <button
+          class="ghost name"
+          role="tab"
+          aria-selected={i === pane.active}
+          onclick={() => workspace.selectTab(col, row, i)}
+          onauxclick={(e) => onTabMouse(e, i)}
+        >
+          {tabLabel(t)}
+        </button>
+        <button
+          class="ghost close"
+          aria-label="Close tab"
+          onclick={() => workspace.closeTabAt(col, row, i)}
+        >
+          <LucideIcon name="x" size={12} />
+        </button>
+      </div>
+    {/each}
+  {/if}
 </div>
 
 <style>
@@ -53,50 +58,48 @@
     height: 100%;
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 2px;
+    padding-left: 8px;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .tab {
+    position: relative;
     display: flex;
-    align-items: center;
     flex: 0 1 auto;
-    min-width: 4.5rem;
-    max-width: 13rem;
-    border-radius: 999px;
-    color: var(--muted);
-  }
-  .tab:hover {
-    color: var(--text);
+    min-width: 72px;
+    max-width: 200px;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--quick);
   }
   .tab.active {
     background: var(--panel-2);
-    color: var(--text);
   }
   .name {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-width: 0;
-    padding: 0.3rem 0.2rem 0.3rem 0.65rem;
-    font-size: 0.85rem;
-    border: none;
-    background: transparent;
-  }
-  .name span {
+    display: block;
+    width: 100%;
+    padding: 0 28px 0 12px;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: var(--muted);
+  }
+  .tab.active .name {
+    color: var(--text);
   }
   .close {
-    display: inline-flex;
-    padding: 0.2rem;
-    margin-right: 0.3rem;
-    border: none;
+    position: absolute;
+    right: 4px;
+    top: 6px;
+    width: 20px;
+    min-height: 20px;
+    padding: 0;
+    border-radius: 5px;
     opacity: 0;
   }
   .tab:hover .close,
-  .tab.active .close {
-    opacity: 0.7;
+  .close:focus-visible {
+    opacity: 1;
   }
 </style>

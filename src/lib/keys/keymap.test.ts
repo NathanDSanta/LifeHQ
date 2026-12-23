@@ -1,5 +1,6 @@
-import { keyToken, normalizeToken, parseSequence, prettyKeys } from "./keyname";
-import { matchSequence, mergeMaps, nextKeys } from "./keymap";
+import { ACTIONS } from "./actions";
+import { DEFAULT_KEYS, mergeMaps, rebind } from "./keymap";
+import { keyToken, prettyKeys } from "./keyname";
 
 const ev = (key: string, mods: Partial<KeyboardEvent> = {}) =>
   ({
@@ -12,47 +13,32 @@ const ev = (key: string, mods: Partial<KeyboardEvent> = {}) =>
   }) as KeyboardEvent;
 
 describe("key names", () => {
-  it("writes presses the Neovim way", () => {
+  it("writes presses as tokens", () => {
     expect(keyToken(ev("j"))).toBe("j");
-    expect(keyToken(ev(" "))).toBe("<Space>");
+    expect(keyToken(ev("J", { shiftKey: true }))).toBe("J");
     expect(keyToken(ev("k", { ctrlKey: true }))).toBe("<C-k>");
     expect(keyToken(ev("P", { ctrlKey: true, shiftKey: true }))).toBe("<C-S-p>");
-    expect(keyToken(ev("ArrowLeft", { ctrlKey: true }))).toBe("<C-Left>");
-  });
-  it("splits sequences and tidies hand-written tokens", () => {
-    expect(parseSequence("<leader>bn")).toEqual(["<leader>", "b", "n"]);
-    expect(parseSequence("<leader><space>")).toEqual(["<leader>", "<Space>"]);
-    expect(normalizeToken("<c-K>")).toBe("<C-k>");
-    expect(normalizeToken("<s-c-P>")).toBe("<C-S-p>");
+    expect(keyToken(ev("ArrowLeft", { altKey: true }))).toBe("<A-Left>");
+    expect(keyToken(ev("F3", { shiftKey: true }))).toBe("<S-F3>");
   });
   it("prints keys for people", () => {
     expect(prettyKeys("<C-S-p>")).toBe("Ctrl+Shift+P");
-    expect(prettyKeys("<leader>dd")).toBe("Space d d");
+    expect(prettyKeys("<C-Bslash>")).toBe("Ctrl+\\");
+    expect(prettyKeys("<C-->")).toBe("Ctrl+-");
+    expect(prettyKeys("<F3>")).toBe("F3");
   });
 });
 
-describe("keymaps", () => {
-  const map = {
-    "<leader>w": "save",
-    "<leader>bn": "next",
-    "<leader>bp": "prev",
-    "<leader>b": "list",
-  };
-
-  it("finds exact maps and longer ones", () => {
-    expect(matchSequence(map, ["<leader>", "w"])).toEqual({ exact: "save", longer: [] });
-    const b = matchSequence(map, ["<leader>", "b"]);
-    expect(b.exact).toBe("list");
-    expect(b.longer.map((m) => m.action).sort()).toEqual(["next", "prev"]);
+describe("shortcuts", () => {
+  it("only points at actions that exist", () => {
+    const ids = new Set(ACTIONS.map((a) => a.id));
+    for (const id of Object.values(DEFAULT_KEYS)) expect(ids).toContain(id);
   });
-  it("lets overrides add, change and remove maps", () => {
-    const merged = mergeMaps(map, { "<leader>w": "", "<leader>x": "close" });
-    expect(merged["<leader>w"]).toBeUndefined();
-    expect(merged["<leader>x"]).toBe("close");
-  });
-  it("lists next keys with groups last, like which-key", () => {
-    const next = nextKeys(map, ["<leader>"], (a) => a.toUpperCase());
-    expect(next.map((e) => e.key)).toEqual(["w", "b"]);
-    expect(next[1]).toMatchObject({ group: true, label: "Buffers" });
+  it("moves an action to another key, and back to nothing changed", () => {
+    const moved = rebind({}, "note.new", "<C-y>");
+    expect(mergeMaps(DEFAULT_KEYS, moved)["<C-n>"]).toBeUndefined();
+    expect(mergeMaps(DEFAULT_KEYS, moved)["<C-y>"]).toBe("note.new");
+    expect(rebind(moved, "note.new", "<C-n>")).toEqual({});
+    expect(mergeMaps(DEFAULT_KEYS, rebind({}, "note.new", null))["<C-n>"]).toBeUndefined();
   });
 });

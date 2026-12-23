@@ -17,23 +17,19 @@ describe("tabs", () => {
   it("opens a tab after the current one and switches to an open one", () => {
     let l = openTab(emptyLayout(), note("a.md"));
     l = openTab(l, note("b.md"));
-    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual([
-      "dashboard",
-      "a.md",
-      "b.md",
-    ]);
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["today", "a.md", "b.md"]);
     l = openTab(l, note("a.md"));
     expect(activeTab(l)).toEqual(note("a.md"));
   });
-  it("cycles around and closes back to the dashboard", () => {
+  it("cycles around and closes back to today", () => {
     let l = openTab(emptyLayout(), note("a.md"));
-    expect(activeTab(cycleTab(l, 1))?.kind).toBe("dashboard");
+    expect(activeTab(cycleTab(l, 1))?.kind).toBe("today");
     l = closeTab(closeTab(l));
-    expect(activeTab(l)?.kind).toBe("dashboard");
+    expect(activeTab(l)?.kind).toBe("today");
   });
-  it("replaces the current tab like :e", () => {
+  it("replaces the current tab", () => {
     const l = replaceTab(openTab(emptyLayout(), note("a.md")), note("b.md"));
-    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["dashboard", "b.md"]);
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["today", "b.md"]);
   });
 });
 
@@ -46,7 +42,7 @@ describe("splits", () => {
     expect(paneCount(l)).toBe(3);
     expect(activeTab(l)).toEqual(note("a.md"));
   });
-  it("moves between windows like <C-w>hjkl", () => {
+  it("moves between panes", () => {
     let l = split(split(emptyLayout(), "vertical"), "horizontal");
     l = moveFocus(l, "left");
     expect(l.focus).toEqual({ col: 0, row: 0 });
@@ -77,13 +73,13 @@ describe("renames and deletes", () => {
     l = openTab(l, note("c.md"));
     l = renamePath(l, "Work", "Old/Work");
     expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual([
-      "dashboard",
+      "today",
       "Old/Work/a.md",
       "Old/Work/b.md",
       "c.md",
     ]);
     l = closePath(l, "Old/Work");
-    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["dashboard", "c.md"]);
+    expect(l.columns[0][0].tabs.map((t) => t.path ?? t.kind)).toEqual(["today", "c.md"]);
     expect(activeTab(l)?.path).toBe("c.md");
     expect(keepOnly(l, 0, 0, 1).columns[0][0].tabs).toHaveLength(1);
     expect(closeRightOf(l, 0, 0, 0).columns[0][0].tabs).toHaveLength(1);
@@ -99,14 +95,19 @@ describe("renames and deletes", () => {
   it("keeps one tab per dashboard, and drops old settings tabs", async () => {
     const { swapTab } = await import("./panes");
     // The first tab shows the first board; switching boards keeps the one tab.
-    let l = swapTab(emptyLayout(), 0, 0, 0, { kind: "dashboard", board: "kitchen" });
+    const start = openTab(emptyLayout(), { kind: "dashboard" });
+    let l = swapTab(start, 0, 0, 1, { kind: "dashboard", board: "kitchen" });
     l = openTab(openTab(l, note("a.md")), { kind: "dashboard" });
-    expect(l.columns[0][0].tabs.map((t) => t.board ?? t.path)).toEqual(["kitchen", "a.md"]);
+    expect(l.columns[0][0].tabs.map((t) => t.board ?? t.path ?? t.kind)).toEqual([
+      "today",
+      "kitchen",
+      "a.md",
+    ]);
     expect(activeTab(l)?.board).toBe("kitchen");
     l = openTab(l, { kind: "dashboard", board: "home" });
-    expect(l.columns[0][0].tabs).toHaveLength(3);
+    expect(l.columns[0][0].tabs).toHaveLength(4);
     const saved = JSON.parse(JSON.stringify(l));
     saved.columns[0][0].tabs.push({ kind: "settings" });
-    expect(repairLayout(saved).columns[0][0].tabs).toHaveLength(3);
+    expect(repairLayout(saved).columns[0][0].tabs).toHaveLength(4);
   });
 });

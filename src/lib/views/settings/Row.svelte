@@ -23,44 +23,33 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--line);
-  }
-  .row:first-of-type {
-    border-top: none;
+    gap: 24px;
+    min-height: 56px;
+    padding: 8px 0;
   }
   .text {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
     min-width: 0;
-  }
-  .label {
-    font-weight: 500;
   }
   .danger .label {
     color: var(--danger);
   }
   .hint {
     color: var(--muted);
-    font-size: 0.83rem;
+    font-size: 13px;
+    overflow-wrap: anywhere;
   }
   .control {
-    flex: 0 0 auto;
+    flex: none;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
   }
   .control :global(select),
   .control :global(input[type="text"]),
   .control :global(input[type="password"]) {
-    width: 14rem;
-  }
-  .control :global(input[type="checkbox"]) {
-    accent-color: var(--accent);
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 224px;
   }
 </style>

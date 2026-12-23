@@ -8,8 +8,8 @@
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/): `feat: add pet picker`,
-`fix: keep widgets inside the grid`, `docs: explain Blender export`. Keep them short and clear.
+Use [Conventional Commits](https://www.conventionalcommits.org/): `feat: add a hobbies page`,
+`fix: keep widgets inside the grid`, `docs: explain the GitHub App setup`. Keep them short and clear.
 
 ## Releasing
 
@@ -25,11 +25,12 @@ npm install
 npm run tauri dev     # the desktop app
 npm run dev           # the UI alone in a browser, with a demo vault
 npm test              # UI unit tests
+npm run check         # TypeScript and Svelte checks
 cargo test --workspace
 ```
 
 On Linux you also need the WebKitGTK development packages; see the wiki's
-"Build from source" page.
+[Development](https://github.com/NathanDSanta/LifeHQ/wiki/Development) page.
 
 ## Code style
 

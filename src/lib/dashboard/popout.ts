@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { notify } from "../cmdline/notify.svelte";
+import { notify } from "../ui/notify.svelte";
 import { isTauri } from "../fs/tauriStore";
 import { boards } from "./boardStore.svelte";
 

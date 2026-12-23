@@ -1,36 +1,38 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { EditorState, Compartment, type Extension } from "@codemirror/state";
-  import {
-    EditorView,
-    keymap,
-    lineNumbers,
-    drawSelection,
-    highlightActiveLine,
-  } from "@codemirror/view";
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-  import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
   import { closeBrackets } from "@codemirror/autocomplete";
-  import { syntaxHighlighting, HighlightStyle } from "@codemirror/language";
+  import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+  import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+  import { EditorState, type Extension } from "@codemirror/state";
+  import { EditorView, drawSelection, keymap, placeholder } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
-  import { vim, getCM } from "@replit/codemirror-vim";
+  import { openOrCreate } from "../app/create";
+  import { noteIndex } from "../app/noteIndex.svelte";
   import { app } from "../app/state.svelte";
   import { ui } from "../app/ui.svelte";
-  import { noteIndex } from "../app/noteIndex.svelte";
-  import { workspace } from "../workspace/workspace.svelte";
-  import { livePreview } from "./livePreview";
-  import { flashField } from "./flash.svelte";
-  import { setupVim } from "./vimSetup";
-  import { markFocused, registerEditor, unregisterEditor } from "./editors";
-  import { relativeLines } from "./relativeLines";
-  import { runAction } from "../keys/actions";
-  import { runEx } from "../cmdline/commands";
-  import { linkCompletion } from "./linkComplete";
-  import { scrollOff } from "./scrollOff";
-  import { editorMenu } from "./editorMenu";
+  import { noteTitle } from "../fs/path";
+  import { keys } from "../keys/keys.svelte";
+  import { noteSummary } from "../notes/summary";
+  import { firstParagraph } from "../palette/search";
+  import { planner } from "../planner/plannerStore.svelte";
   import { contextMenu } from "../ui/menu.svelte";
+  import { dailyTemplate } from "../vault/daily";
+  import { diaryDay } from "../vault/tasks";
+  import { workspace } from "../workspace/workspace.svelte";
+  import { editorMenu, wrap } from "./editorMenu";
+  import { markFocused, registerEditor, unregisterEditor } from "./editors";
+  import { flashField } from "./flash.svelte";
+  import { linkCompletion } from "./linkComplete";
+  import { linkPreview, type Preview } from "./linkPreview";
+  import { livePreview } from "./livePreview";
+  import { scrollOff } from "./scrollOff";
 
-  let { path, focused = false }: { path: string; focused?: boolean } = $props();
+  let {
+    path,
+    focused = false,
+    words = $bindable(0),
+  }: { path: string; focused?: boolean; words?: number } = $props();
 
   /** The YAML header is kept aside so you only see and edit what you wrote. */
   let header = "";
@@ -38,65 +40,77 @@
   let host = $state<HTMLElement>();
   let view: EditorView | null = null;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  const vimSlot = new Compartment();
-  const numberSlot = new Compartment();
   const HEADER = /^---\n[\s\S]*?\n---\n/;
 
   const highlight = HighlightStyle.define([
-    { tag: tags.heading, fontWeight: "700" },
     { tag: tags.monospace, fontFamily: "var(--mono)" },
-    { tag: tags.quote, color: "var(--muted)" },
+    { tag: tags.quote, color: "var(--soft)" },
     { tag: tags.url, color: "var(--muted)" },
     { tag: tags.processingInstruction, color: "var(--muted)" },
   ]);
 
   onMount(() => {
-    setupVim();
     void load();
     return () => {
       void flush();
       if (view) unregisterEditor(view);
       view?.destroy();
+      view = null;
     };
   });
 
   async function load() {
     if (!app.vault) return;
-    const content = await app.vault.read(path);
+    const day = diaryDay(path);
+    // A day nobody wrote in yet has no file: it's made with the first words.
+    const content = (await app.fileStore?.exists(path))
+      ? await app.vault.read(path)
+      : day
+        ? dailyTemplate(new Date(`${day}T12:00`))
+        : "";
+    if (!host?.isConnected) return;
     header = HEADER.exec(content)?.[0] ?? "";
     saved = content;
     view = new EditorView({
-      parent: host!,
+      parent: host,
       state: EditorState.create({ doc: content.slice(header.length), extensions: extensions() }),
     });
+    count();
     registerEditor(view, path, flush);
-    getCM(view)?.on("vim-mode-change", (e: { mode: string }) => (ui.vimMode = e.mode));
     placeCursor();
   }
 
   function extensions(): Extension[] {
     return [
-      // Before Vim, so the [[ popup gets its keys first.
       linkCompletion(() => ({ notes: noteIndex.notes, files: noteIndex.files }), noteIndex.resolve),
-      vimSlot.of(app.settings.vimMode ? vim({ status: false }) : []),
-      numberSlot.of(numberGutter(app.settings.lineNumbers)),
       history(),
       drawSelection(),
-      highlightActiveLine(),
       closeBrackets(),
       EditorView.lineWrapping,
+      placeholder(
+        diaryDay(path)
+          ? `Start writing. ${keys.hint("diary.stamp")} stamps the time.`
+          : "Start writing",
+      ),
       markdown({ base: markdownLanguage }),
       syntaxHighlighting(highlight),
       livePreview(openLink),
+      linkPreview(preview),
       flashField,
-      scrollOff(9), // as in settings.lua
+      scrollOff(4),
       keymap.of([
-        { key: "Mod-t", run: () => (runAction("diary.stamp"), true) },
+        { key: "Mod-b", run: (v) => wrap(v, "**") },
+        { key: "Mod-i", run: (v) => wrap(v, "*") },
         indentWithTab,
         ...defaultKeymap,
         ...historyKeymap,
       ]),
-      EditorView.updateListener.of((u) => u.docChanged && scheduleSave()),
+      EditorView.updateListener.of((u) => {
+        if (!u.docChanged) return;
+        count();
+        scheduleSave();
+      }),
+      EditorView.contentAttributes.of({ "aria-label": noteTitle(path), spellcheck: "true" }),
       EditorView.domEventHandlers({
         focus: (_e, v) => (markFocused(v), false),
         contextmenu: (event, v) => (showMenu(event, v), true),
@@ -104,29 +118,42 @@
     ];
   }
 
-  function numberGutter(mode: string): Extension {
-    if (mode === "off") return [];
-    return mode === "relative" ? relativeLines() : lineNumbers();
+  function count() {
+    words = view?.state.doc.toString().match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)?.length ?? 0;
   }
 
-  /** Puts the cursor where a link from the tasks list asked for, or at the end of a new note. */
+  /** Puts the cursor where a link from the tasks list asked for, or at the end of a short note. */
   function placeCursor() {
     if (!view) return;
     const wanted = workspace.pendingLine;
     if (wanted?.path === path) {
       const headerLines = header ? header.split("\n").length - 1 : 0;
       const n = Math.min(Math.max(wanted.line - headerLines + 1, 1), view.state.doc.lines);
-      const pos = view.state.doc.line(n).from;
+      const pos = view.state.doc.line(n).to;
       view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
       workspace.pendingLine = null;
+    } else if (diaryDay(path)) {
+      view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true });
     }
-    if (focused) view.focus();
+    if (focused && ui.naming !== path) view.focus();
   }
 
   function openLink(target: string) {
+    void openOrCreate(target);
+  }
+
+  function preview(target: string): Preview | null {
     const found = noteIndex.resolve(target);
-    if (found) app.open(found);
-    else void runEx(`edit ${target}`);
+    const note = found && noteIndex.notes.find((n) => n.path === found);
+    if (!note) return null;
+    const { plan, fixed } = planner;
+    return {
+      title: note.title,
+      summary: noteSummary(note.path, note.content, { notes: noteIndex.notes, plan, fixed })
+        .slice(0, 3)
+        .join(" · "),
+      text: firstParagraph(note.content, 140),
+    };
   }
 
   /** Right-click: moves the cursor there (unless inside the selection) and shows the menu. */
@@ -160,36 +187,39 @@
     if (!view || !app.vault) return;
     const content = header + view.state.doc.toString();
     if (content === saved) return;
+    const isNew = !noteIndex.notes.some((n) => n.path === path);
     saved = content;
     await app.vault.save(path, content);
     await noteIndex.reload();
+    if (isNew) app.changed(); // a day's first words: its file joins the list
   }
 
-  // Settings change while the note is open.
+  // Focus follows the pane.
   $effect(() => {
-    const on = app.settings.vimMode;
-    view?.dispatch({ effects: vimSlot.reconfigure(on ? vim({ status: false }) : []) });
-    if (!on) ui.vimMode = "insert";
-  });
-  $effect(() => {
-    const mode = app.settings.lineNumbers;
-    view?.dispatch({ effects: numberSlot.reconfigure(numberGutter(mode)) });
+    if (focused && view && !view.hasFocus && ui.naming !== path) view.focus();
   });
 
-  // Focus follows the pane: <C-w>l lands you in the note on the right.
-  $effect(() => {
-    if (focused && view && !view.hasFocus) view.focus();
-  });
-
-  // The note changed on disk elsewhere (a task ticked on the Tasks page): show it, unless you are typing.
+  // The note changed on disk elsewhere (a task ticked on the Tasks page, a sync): show it,
+  // unless there are words here still to be saved. Only what differs is replaced, so the
+  // cursor stays where it is.
   $effect(() => {
     const note = noteIndex.notes.find((n) => n.path === path);
     if (!note || !view || note.content === saved || saveTimer) return;
-    if (view.hasFocus && ui.vimMode === "insert") return;
     header = HEADER.exec(note.content)?.[0] ?? "";
     saved = note.content;
-    const doc = note.content.slice(header.length);
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } });
+    const next = note.content.slice(header.length);
+    const now = view.state.doc.toString();
+    let from = 0;
+    while (from < now.length && now[from] === next[from]) from++;
+    let end = 0;
+    while (end < Math.min(now.length, next.length) - from && now.at(-1 - end) === next.at(-1 - end))
+      end++;
+    view.dispatch({
+      changes: { from, to: now.length - end, insert: next.slice(from, next.length - end) },
+    });
+    // This change is what is on disk: there is nothing to save.
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
   });
 </script>
 
@@ -197,7 +227,7 @@
 
 <style>
   .editor {
-    font-size: 1.05rem;
+    font-size: 17px;
   }
   .editor :global(.cm-editor) {
     background: transparent;
@@ -208,82 +238,86 @@
   }
   .editor :global(.cm-scroller) {
     font-family: var(--font);
-    line-height: 1.75;
+    line-height: 29px;
     overflow: visible;
   }
   .editor :global(.cm-content) {
-    padding: 0.5rem 0 3rem;
+    padding: 0 0 40vh;
     caret-color: var(--accent);
   }
-  .editor :global(.cm-gutters) {
-    background: transparent;
-    border: none;
-    color: color-mix(in srgb, var(--muted) 60%, transparent);
-    font-family: var(--mono);
-    font-size: 0.75rem;
+  .editor :global(.cm-line) {
+    padding: 0;
   }
-  .editor :global(.cm-activeLine),
-  .editor :global(.cm-activeLineGutter) {
-    background: color-mix(in srgb, var(--text) 3%, transparent);
-  }
-  .editor :global(.cm-activeLineGutter) {
-    color: var(--text);
+  .editor :global(.cm-placeholder) {
+    color: var(--muted);
   }
   .editor :global(.cm-selectionBackground),
   .editor :global(.cm-focused .cm-selectionBackground) {
-    background: color-mix(in srgb, var(--accent) 30%, transparent) !important;
-  }
-  .editor :global(.cm-fat-cursor) {
-    background: var(--accent) !important;
-    color: var(--bg) !important;
-    outline: none;
+    background: color-mix(in srgb, var(--accent) 26%, transparent) !important;
   }
   .editor :global(.cm-cursor) {
-    border-left-color: var(--accent);
+    border-left: 2px solid var(--accent);
+    margin-left: -1px;
   }
   /* Live preview */
   .editor :global(.cm-lp-h) {
-    font-weight: 700;
-    line-height: 1.4;
+    font-weight: 600;
   }
   .editor :global(.cm-lp-h1) {
-    font-size: 1.9em;
-    padding-top: 0.4em;
+    padding-top: 24px;
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.01em;
   }
   .editor :global(.cm-lp-h2) {
-    font-size: 1.45em;
-    padding-top: 0.3em;
+    padding-top: 20px;
+    font-size: 20px;
+    line-height: 28px;
   }
   .editor :global(.cm-lp-h3) {
-    font-size: 1.2em;
+    padding-top: 12px;
+  }
+  .editor :global(.cm-lp-h:first-child) {
+    padding-top: 0;
   }
   .editor :global(.cm-lp-strong) {
-    font-weight: 700;
+    font-weight: 600;
   }
   .editor :global(.cm-lp-em) {
     font-style: italic;
   }
-  .editor :global(.cm-lp-strike),
-  .editor :global(.cm-lp-done) {
+  .editor :global(.cm-lp-strike) {
     text-decoration: line-through;
+    color: var(--muted);
+  }
+  .editor :global(.cm-line) {
+    text-decoration: line-through transparent;
+    transition:
+      color var(--move),
+      text-decoration-color var(--move);
+  }
+  .editor :global(.cm-lp-done) {
+    text-decoration-color: currentColor;
     color: var(--muted);
   }
   .editor :global(.cm-lp-code) {
     font-family: var(--mono);
-    font-size: 0.9em;
+    font-size: 0.88em;
     background: var(--panel-2);
-    border-radius: 4px;
-    padding: 0.1em 0.3em;
+    border-radius: 5px;
+    padding: 2px 5px;
   }
   .editor :global(.cm-lp-codeblock) {
+    padding: 0 16px;
     font-family: var(--mono);
-    font-size: 0.9em;
-    background: var(--panel-2);
+    font-size: 14px;
+    line-height: 24px;
+    background: var(--panel);
   }
   .editor :global(.cm-lp-quote) {
-    border-left: 3px solid var(--accent);
-    padding-left: 0.8em !important;
-    color: var(--muted);
+    padding-left: 20px;
+    color: var(--soft);
+    font-style: italic;
   }
   .editor :global(.cm-lp-link),
   .editor :global(.cm-lp-wikilink) {
@@ -291,44 +325,63 @@
     cursor: pointer;
   }
   .editor :global(.cm-lp-wikilink) {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    border-radius: 5px;
-    padding: 0 0.2em;
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--quick);
+  }
+  .editor :global(.cm-lp-wikilink:hover) {
+    text-decoration-color: currentColor;
   }
   .editor :global(.cm-lp-tag) {
-    color: var(--accent);
+    color: var(--muted);
   }
   .editor :global(.cm-lp-bullet) {
-    color: var(--accent);
-    font-weight: 700;
-    padding-right: 0.2em;
+    display: inline-block;
+    width: 16px;
+    color: var(--muted);
   }
   .editor :global(.cm-lp-check) {
-    accent-color: var(--accent);
-    margin: 0 0.35em 0 0;
-    vertical-align: -0.1em;
-    cursor: pointer;
+    margin: 0 10px 0 0;
+    vertical-align: -2px;
+  }
+  .editor :global(.cm-lp-meta) {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .editor :global(.cm-lp-late) {
+    color: var(--danger);
   }
   /* Project states: in progress is half filled, verification has a dot, cancelled a line. */
   .editor :global(.cm-lp-state) {
     display: inline-block;
-    width: 0.95em;
-    height: 0.95em;
-    margin-right: 0.35em;
-    vertical-align: -0.12em;
-    border: 1.5px solid var(--accent);
-    border-radius: 3px;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    overflow: hidden;
     cursor: pointer;
   }
-  .editor :global(.cm-lp-state[data-mark="/"]) {
-    background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  .editor :global(.cm-lp-state::after) {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--accent);
   }
-  .editor :global(.cm-lp-state[data-mark="v"]) {
-    background: radial-gradient(circle, var(--accent) 32%, transparent 36%);
+  .editor :global(.cm-lp-state[data-mark="/"]::after) {
+    inset: 0 50% 0 0;
+    border-radius: 0;
   }
   .editor :global(.cm-lp-state[data-mark="-"]) {
-    border-color: var(--muted);
-    background: linear-gradient(var(--muted), var(--muted)) center / 70% 1.5px no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--muted);
+  }
+  .editor :global(.cm-lp-state[data-mark="-"]::after) {
+    inset: 7px 4px;
+    border-radius: 0;
+    background: var(--muted);
   }
   .editor :global(.cm-lp-hr) {
     display: inline-block;
@@ -338,9 +391,40 @@
     margin: 0;
     vertical-align: middle;
   }
+  /* The margin: a time stands beside what was written then. */
+  .editor :global(.cm-lp-timeline) {
+    position: relative;
+    height: 20px;
+    line-height: 20px;
+  }
+  .editor :global(.cm-lp-time) {
+    position: absolute;
+    left: -64px;
+    top: 20px;
+    width: 40px;
+    text-align: right;
+    font-size: 13px;
+    line-height: 29px;
+    color: var(--muted);
+  }
+  .editor :global(.cm-lp-timing) {
+    font-size: 13px;
+    color: var(--accent);
+  }
+  @container note (max-width: 839px) {
+    .editor :global(.cm-lp-timeline) {
+      height: 36px;
+    }
+    .editor :global(.cm-lp-time) {
+      left: 0;
+      top: 12px;
+      width: auto;
+      line-height: 24px;
+    }
+  }
   /* Flash */
   .editor :global(.cm-flash-match) {
-    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    background: var(--accent-bg);
     border-radius: 3px;
   }
   .editor :global(.cm-flash-anchor) {
@@ -351,13 +435,48 @@
     position: absolute;
     left: 0;
     top: 0;
-    padding: 0 0.15em;
-    border-radius: 3px;
-    background: var(--danger);
-    color: #fff;
-    font-family: var(--mono);
-    font-weight: 700;
-    line-height: inherit;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 14px/22px var(--mono);
     z-index: 2;
+  }
+  :global(.cm-tooltip:has(.cm-link-card)) {
+    border: 0;
+    background: none;
+    z-index: 20;
+  }
+  :global(.cm-link-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 280px;
+    margin-top: 6px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    color: var(--soft);
+    font: 14px/20px var(--font);
+    animation: link-card 200ms var(--ease);
+  }
+  :global(.cm-link-card strong) {
+    font-weight: 500;
+    color: var(--text);
+  }
+  :global(.cm-link-card span) {
+    font-size: 13px;
+  }
+  :global(.cm-link-card p) {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @keyframes -global-link-card {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
   }
 </style>

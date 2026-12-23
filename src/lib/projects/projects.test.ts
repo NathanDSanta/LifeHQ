@@ -9,7 +9,7 @@ import { findTasks, setTaskMark, toggleTaskLine } from "../vault/tasks";
 const PROJECT = `---
 type: project
 key: LIF
-repo: NathanDSanta/LifeHQ
+repo: demo/LifeHQ
 ---
 # LifeHQ
 
@@ -38,7 +38,7 @@ function pull(over: Partial<PullInfo>): PullInfo {
     draft: false,
     mergedAt: "",
     branch: "",
-    url: "https://github.com/NathanDSanta/LifeHQ/pull/1",
+    url: "https://github.com/demo/LifeHQ/pull/1",
     updatedAt: "2026-12-16T10:00:00Z",
     commits: [],
     ...over,
@@ -48,7 +48,7 @@ function pull(over: Partial<PullInfo>): PullInfo {
 describe("project tasks", () => {
   it("reads projects and their tasks, wherever they are", () => {
     const [project] = readProjects(notes);
-    expect(project).toMatchObject({ key: "LIF", repo: "NathanDSanta/LifeHQ", status: "active" });
+    expect(project).toMatchObject({ key: "LIF", repo: "demo/LifeHQ", status: "active" });
     const tasks = projectTasks(project, notes);
     expect(tasks.map((t) => `${t.id ?? "-"} ${t.title} [${t.mark}]`)).toEqual([
       "LIF-7 Map view [ ]",
@@ -103,7 +103,7 @@ describe("moving tasks from GitHub", () => {
   const tasks = projectTasks(project, notes);
   const activity: Activity[] = [
     {
-      repo: "nathandsanta/lifehq",
+      repo: "demo/lifehq",
       pulls: [
         pull({ number: 40, title: "Map view", branch: "lif-7-map", state: "open" }),
         pull({
@@ -166,7 +166,7 @@ describe("moving tasks from GitHub", () => {
     ]);
     const closed: Activity[] = [
       {
-        repo: "NathanDSanta/LifeHQ",
+        repo: "demo/LifeHQ",
         pulls: [pull({ number: 40, branch: "lif-7", state: "closed" })],
         commits: [],
       },
@@ -178,10 +178,10 @@ describe("moving tasks from GitHub", () => {
 
 describe("repository notes", () => {
   const repo: RepoInfo = {
-    full_name: "NathanDSanta/LifeHQ",
+    full_name: "demo/LifeHQ",
     name: "LifeHQ",
     description: "Personal life\nmanagement",
-    url: "https://github.com/NathanDSanta/LifeHQ",
+    url: "https://github.com/demo/LifeHQ",
     homepage: "",
     language: "TypeScript",
     stars: 3,
@@ -199,7 +199,7 @@ describe("repository notes", () => {
     const fields = parseNote(made).fields;
     expect(fields).toMatchObject({
       type: "repo",
-      repo: "NathanDSanta/LifeHQ",
+      repo: "demo/LifeHQ",
       stars: "3",
       release: "v0.2.0",
       topics: "tauri, svelte",
@@ -223,7 +223,7 @@ describe("repository notes", () => {
       "GitHub",
     );
     expect([...paths.values()]).toEqual([
-      "GitHub/NathanDSanta-LifeHQ.md",
+      "GitHub/demo-LifeHQ.md",
       "GitHub/other-LifeHQ.md",
       "GitHub/kestrel.md",
     ]);

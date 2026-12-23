@@ -1,677 +1,829 @@
 <script lang="ts">
+  import { flip } from "svelte/animate";
+  import { fade } from "svelte/transition";
   import { app } from "../app/state.svelte";
+  import { noteIndex } from "../app/noteIndex.svelte";
   import { ui } from "../app/ui.svelte";
-  import { formatDuration } from "../vault/duration";
-  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { addDays } from "../dashboard/calendar";
+  import { hash, priorityLabel, readItems, taskMeta, taskTitle, type Item } from "../planner/items";
   import { planner } from "../planner/plannerStore.svelte";
   import { minutesBetween, planWindow, type Block, type Fixed } from "../planner/schedule";
-  import { priorityLabel } from "../planner/items";
-  import { readItems } from "../planner/items";
-  import { noteIndex } from "../app/noteIndex.svelte";
+  import { editTask, taskMenu } from "../planner/taskMenu";
+  import { dialog } from "../ui/dialog.svelte";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { contextMenu, type MenuEntry } from "../ui/menu.svelte";
+  import { ease, rise } from "../ui/motion";
+  import { notify } from "../ui/notify.svelte";
+  import Popover from "../ui/Popover.svelte";
+  import { clockTime, isoDate } from "../vault/daily";
+  import { formatDuration, parseDuration } from "../vault/duration";
+  import { findTasks, type Task } from "../vault/tasks";
 
   /**
-   * The week as the planner sees it: your timetable (from Google Calendar) in grey, the
-   * getting ready and trips around it striped, and the tasks, hobbies and projects it fitted
-   * in. What didn't fit is listed on the right.
+   * The week: your calendar in grey, the trips around it dotted, and the tasks, hobbies and
+   * projects the planner fitted in, in colour. Drag one to put it somewhere yourself; the
+   * rest is planned around it.
    */
   const FIRST_HOUR = 7;
   const LAST_HOUR = 24;
-  const PX = 0.75; // pixels per minute
+  const PX = 0.8; // pixels per minute
+  const GUTTER = 56;
+  const STEP = 15;
 
   let week = $state(0);
-  let open = $state<{ block?: Block; fixed?: Fixed; x: number; y: number } | null>(null);
   let now = $state(new Date());
+  let canvas = $state<HTMLElement>();
+  let tray = $state(false);
+  let details = $state<{ entry: Entry; anchor: Element } | null>(null);
+  let times = $state<Element | null>(null);
+
   $effect(() => {
     const timer = setInterval(() => (now = new Date()), 60_000);
     return () => clearInterval(timer);
   });
 
-  const monday = $derived.by(() => {
-    const { from } = planWindow(now);
-    return new Date(from.getFullYear(), from.getMonth(), from.getDate() + week * 7);
-  });
-  const days = $derived(
-    Array.from(
-      { length: 7 },
-      (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i),
-    ),
-  );
+  const monday = $derived(addDays(planWindow(now).from, week * 7));
+  const days = $derived(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
 
-  type Shown = {
+  interface Entry {
     key: string;
-    start: Date;
-    end: Date;
     title: string;
     kind: string;
+    start: Date;
+    end: Date;
+    day: number;
+    lane: number;
+    lanes: number;
+    top: number;
+    height: number;
     block?: Block;
     fixed?: Fixed;
-  };
+  }
 
-  const shown = $derived.by(() => {
-    const list: Shown[] = [];
-    for (const f of planner.fixed) {
-      if (f.allDay) continue;
-      list.push({
-        key: `f:${f.id}`,
-        start: new Date(f.start),
-        end: new Date(f.end),
-        title: f.title,
-        kind: "fixed",
-        fixed: f,
-      });
-    }
-    for (const b of planner.plan?.blocks ?? []) {
-      list.push({
-        key: b.id,
-        start: new Date(b.start),
-        end: new Date(b.end),
-        title: b.title,
-        kind: b.kind,
-        block: b,
-      });
-    }
-    return list;
+  /** Everything in the week with its place on the page, side by side where it overlaps. */
+  const entries = $derived.by(() => {
+    const all = [
+      ...planner.fixed
+        .filter((f) => !f.allDay)
+        .map((f) => ({ ...f, key: `f:${f.id}`, kind: "fixed", fixed: f })),
+      ...(planner.plan?.blocks ?? []).map((b) => ({ ...b, key: b.id, block: b })),
+    ];
+    return days.flatMap((day, index) => {
+      const from = day.getTime();
+      const to = addDays(day, 1).getTime();
+      const placed: Entry[] = [];
+      const free: number[] = [];
+      for (const item of all
+        .filter((x) => Date.parse(x.end) > from && Date.parse(x.start) < to)
+        .sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end))) {
+        const start = new Date(item.start);
+        const end = new Date(item.end);
+        let lane = free.findIndex((at) => at <= start.getTime());
+        if (lane === -1) lane = free.push(0) - 1;
+        free[lane] = end.getTime();
+        const top = Math.max(0, ((start.getTime() - from) / 60_000 - FIRST_HOUR * 60) * PX);
+        const bottom = ((Math.min(end.getTime(), to) - from) / 60_000 - FIRST_HOUR * 60) * PX;
+        placed.push({
+          key: `${item.key}:${index}`,
+          title: item.title,
+          kind: item.kind,
+          start,
+          end,
+          day: index,
+          lane,
+          lanes: 1,
+          top,
+          // A short trip is only a dot or two of line: its name would run into what follows.
+          height: Math.max(isTrip(item.kind) ? 4 : 20, bottom - top),
+          block: "block" in item ? item.block : undefined,
+          fixed: "fixed" in item ? item.fixed : undefined,
+        });
+      }
+      for (const e of placed)
+        e.lanes =
+          Math.max(...placed.filter((p) => p.start < e.end && e.start < p.end).map((p) => p.lane)) +
+          1;
+      return placed;
+    });
   });
 
-  /** Each day's items, side by side where they overlap. */
-  const columns = $derived(
-    days.map((day) => {
-      const start = day.getTime();
-      const end = start + 86_400_000;
-      const items = shown
-        .filter((s) => s.end.getTime() > start && s.start.getTime() < end)
-        .sort((a, b) => a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime());
-      const lanes: number[] = [];
-      const placed = items.map((item) => {
-        let lane = lanes.findIndex((free) => free <= item.start.getTime());
-        if (lane === -1) lane = lanes.push(0) - 1;
-        lanes[lane] = item.end.getTime();
-        return { item, lane };
-      });
-      return placed.map(({ item, lane }) => {
-        const overlapping = placed.filter(
-          (p) => p.item.start < item.end && item.start < p.item.end,
-        );
-        const width = Math.max(...overlapping.map((p) => p.lane)) + 1;
-        const from = Math.max(item.start.getTime(), start);
-        const top = ((from - start) / 60_000 - FIRST_HOUR * 60) * PX;
-        const height = Math.max(14, ((Math.min(item.end.getTime(), end) - from) / 60_000) * PX);
-        return { item, lane, width, top: Math.max(0, top), height };
-      });
-    }),
+  const items = $derived(readItems(noteIndex.notes, app.settings.planner.taskMinutes));
+  /** How much time each hobby and project gets this week, against what it asks for. */
+  const progress = $derived(
+    items
+      .filter((i) => i.kind !== "task")
+      .map((item) => ({
+        item,
+        skipped: planner.choices.skips.some(
+          (k) => k.item === item.id && k.week === isoDate(monday),
+        ),
+        minutes: (planner.plan?.blocks ?? [])
+          .filter((b) => b.item === item.id && b.kind === item.kind)
+          .filter((b) => {
+            const at = new Date(b.start);
+            return at >= monday && at < addDays(monday, 7);
+          })
+          .reduce((sum, b) => sum + minutesBetween(b.start, b.end), 0),
+      })),
+  );
+  const misses = $derived(planner.plan?.unplaced ?? []);
+
+  /** Tasks without a day: the planner leaves them alone until you drag one onto the week. */
+  const loose = $derived(
+    noteIndex.notes
+      .flatMap(findTasks)
+      .filter((t) => !t.done && " /".includes(t.mark) && !t.due && !taskMeta(t.text).on),
   );
 
   const nowTop = $derived((now.getHours() * 60 + now.getMinutes() - FIRST_HOUR * 60) * PX);
   const isToday = (day: Date) => day.toDateString() === now.toDateString();
+  const span = (e: { start: Date; end: Date }) => `${clockTime(e.start)} to ${clockTime(e.end)}`;
 
-  /** How much time each hobby and project gets this week, against what it asks for. */
-  const progress = $derived.by(() => {
-    const items = readItems(noteIndex.notes, app.settings.planner.taskMinutes).filter(
-      (i) => i.kind !== "task",
-    );
-    const start = monday.getTime();
-    const end = start + 7 * 86_400_000;
-    return items.map((item) => {
-      const minutes = (planner.plan?.blocks ?? [])
-        .filter((b) => b.item === item.id && b.kind === item.kind)
-        .filter((b) => Date.parse(b.start) >= start && Date.parse(b.start) < end)
-        .reduce((sum, b) => sum + minutesBetween(b.start, b.end), 0);
-      return { item, minutes };
-    });
-  });
-
-  const range = $derived(
-    `${days[0].toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${days[6].toLocaleDateString(undefined, { day: "numeric", month: "short" })}`,
-  );
-
-  function time(date: Date): string {
-    return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  }
-
-  function show(event: MouseEvent, entry: Shown) {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    open = { block: entry.block, fixed: entry.fixed, x: rect.right + 8, y: rect.top };
-  }
-
-  function icon(entry: Shown): string {
-    if (entry.kind === "trip") {
-      return (
-        { bus: "bus", train: "train-front", car: "car", bike: "bike", walk: "footprints" }[
-          entry.block?.mode ?? "bus"
-        ] ?? "route"
-      );
-    }
-    return (
-      {
-        ready: "clock",
-        task: "list-todo",
-        hobby: "sparkles",
-        project: "folder-kanban",
-        fixed: "calendar-clock",
-      }[entry.kind] ?? "clock"
-    );
-  }
-
-  const status = $derived.by(() => {
+  const calendarStatus = $derived.by(() => {
+    if (planner.error) return planner.error;
     const g = planner.google;
-    if (!g?.connected) return "Google Calendar isn't connected";
-    if (!g.writes) return "Planning around Google Calendar; another computer writes the plan";
-    if (planner.pushed) {
-      const minutes = Math.round((now.getTime() - Date.parse(planner.pushed.at)) / 60_000);
-      return `In your LifeHQ calendar · updated ${minutes < 1 ? "just now" : `${minutes} min ago`}`;
-    }
-    return "In your LifeHQ calendar";
+    if (!g?.connected) return "";
+    if (!g.writes) return "Another computer writes the plan to Google Calendar";
+    return "Also in your LifeHQ calendar on Google";
   });
+
+  // Dragging -------------------------------------------------------------
+
+  interface Drag {
+    title: string;
+    kind: string;
+    /** Minutes from midnight, and the day of the week it is over. */
+    day: number;
+    start: number;
+    minutes: number;
+    /** How far into the block it was picked up. */
+    grab: number;
+    resize: boolean;
+    from: { x: number; y: number };
+    moved: boolean;
+    entry?: Entry;
+    task?: Task;
+  }
+  let drag = $state<Drag | null>(null);
+  const isTrip = (kind: string) => kind === "trip" || kind === "ready";
+  const canMove = (e: Entry) => !!e.block?.item && e.kind !== "trip";
+  const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
+
+  function grab(event: PointerEvent, entry: Entry, resize = false) {
+    if (event.button !== 0 || !canMove(entry)) return;
+    event.stopPropagation();
+    const at = pointAt(event);
+    const start = minuteOf(entry.start);
+    drag = {
+      title: entry.title,
+      kind: entry.kind,
+      day: entry.day,
+      start,
+      minutes: minutesBetween(entry.block!.start, entry.block!.end),
+      grab: at ? at.minute - start : 0,
+      resize,
+      from: { x: event.clientX, y: event.clientY },
+      moved: false,
+      entry,
+    };
+  }
+
+  function grabTask(event: PointerEvent, task: Task) {
+    if (event.button !== 0) return;
+    const minutes = taskMeta(task.text).minutes ?? app.settings.planner.taskMinutes;
+    drag = {
+      title: taskTitle(task.text),
+      kind: "task",
+      day: -1,
+      start: 0,
+      minutes,
+      grab: Math.min(minutes / 2, 30),
+      resize: false,
+      from: { x: event.clientX, y: event.clientY },
+      moved: false,
+      task,
+    };
+  }
+
+  /** The day and minute under the pointer, or null outside the week. */
+  function pointAt(event: PointerEvent): { day: number; minute: number } | null {
+    const box = canvas?.getBoundingClientRect();
+    if (!box) return null;
+    const x = event.clientX - box.left - GUTTER;
+    const day = Math.floor(x / ((box.width - GUTTER) / 7));
+    if (day < 0 || day > 6) return null;
+    return { day, minute: (event.clientY - box.top) / PX + FIRST_HOUR * 60 };
+  }
+
+  function onMove(event: PointerEvent) {
+    if (!drag) return;
+    const { x, y } = drag.from;
+    if (!drag.moved && Math.hypot(event.clientX - x, event.clientY - y) < 4) return;
+    drag.moved = true;
+    const at = pointAt(event);
+    if (!at) return void (drag.task && (drag.day = -1));
+    const snap = (m: number) => Math.round(m / STEP) * STEP;
+    if (drag.resize) drag.minutes = Math.max(STEP, snap(at.minute - drag.start));
+    else {
+      drag.day = at.day;
+      drag.start = Math.max(0, Math.min(snap(at.minute - drag.grab), 24 * 60 - drag.minutes));
+    }
+  }
+
+  async function onUp() {
+    const done = drag;
+    drag = null;
+    if (!done?.moved) {
+      if (done?.entry && !done.resize) show(done.entry);
+      return;
+    }
+    if (done.day < 0) return;
+    const start = new Date(days[done.day]);
+    start.setMinutes(done.start);
+    const end = new Date(start.getTime() + done.minutes * 60_000);
+    if (done.entry?.block?.item)
+      await planner.pin(done.entry.block.item, start, end, done.entry.block);
+    if (done.task) {
+      const { path, text } = done.task;
+      await editTask(done.task, { on: isoDate(start) });
+      await planner.pin(`t-${hash(`${path}\n${taskTitle(text)}`)}`, start, end);
+    }
+  }
+
+  function show(entry: Entry) {
+    const anchor = canvas?.querySelector(`[data-key="${CSS.escape(entry.key)}"]`);
+    if (anchor) details = { entry, anchor };
+  }
+
+  // Right-click ----------------------------------------------------------
+
+  async function changeLength(block: Block) {
+    const answer = await dialog.prompt({
+      title: `How long for ${block.title}?`,
+      value: formatDuration(minutesBetween(block.start, block.end)),
+      confirm: "Set",
+    });
+    if (!answer?.trim()) return;
+    const minutes = parseDuration(answer);
+    if (!minutes) return notify.show("Write it like 45m or 2h", "warn");
+    const start = new Date(block.start);
+    await planner.pin(block.item!, start, new Date(start.getTime() + minutes * 60_000), block);
+  }
+
+  function entryMenu(event: MouseEvent, entry: Entry) {
+    const block = entry.block;
+    if (!block?.item || entry.kind === "trip") {
+      return contextMenu.show(event, [
+        { label: "What is it?", icon: "clock", run: () => show(entry) },
+      ]);
+    }
+    const task = entry.kind === "task" && block.path && block.line !== undefined;
+    const list: MenuEntry[] = [
+      { label: "Open its note", icon: "file-text", run: () => app.open(block.path!, block.line) },
+      block.pinned
+        ? { label: "Let it move", icon: "calendar-clock", run: () => planner.unpin(block) }
+        : {
+            label: "Keep at this time",
+            icon: "pin",
+            run: () => planner.pin(block.item!, entry.start, entry.end, block),
+          },
+      { label: "Change length…", icon: "timer", run: () => changeLength(block) },
+      ...(task
+        ? [
+            {
+              label: "Task…",
+              icon: "square-check",
+              run: () => contextMenu.next(taskMenu({ path: block.path!, line: block.line! })),
+            },
+          ]
+        : [
+            {
+              label: "Skip this week",
+              icon: "skip-forward",
+              run: () => skip(block.item!, entry.title),
+            },
+          ]),
+    ];
+    contextMenu.show(event, list);
+  }
+
+  async function skip(item: string, title: string) {
+    await planner.skip(item, monday);
+    notify.show(`${title} skipped this week`, "info", 6000, {
+      label: "Undo",
+      run: () => planner.skip(item, monday, false),
+    });
+  }
+
+  function itemOf(block: Block | undefined): Item | undefined {
+    return items.find((i) => i.id === block?.item);
+  }
 </script>
 
 <svelte:window
-  onkeydown={(e) => {
-    if (e.key === "Escape" && open) open = null;
+  onpointermove={onMove}
+  onpointerup={onUp}
+  onkeydowncapture={(e) => {
+    if (e.key === "Escape" && drag) ((drag = null), e.stopPropagation());
   }}
 />
 
-<div class="planner">
-  <header>
-    <div class="title">
+<div class="week" class:grabbing={drag?.moved}>
+  <header class="view-head">
+    <div>
       <h1>{week === 0 ? "This week" : "Next week"}</h1>
-      <span class="muted">{range}</span>
+      <p>
+        {#if misses.length}
+          <button class="link" onclick={(e) => (times = e.currentTarget)}>
+            {misses.length === 1 ? "1 thing doesn't fit" : `${misses.length} things don't fit`}
+          </button>
+        {:else}Everything fits{/if}
+        {#if progress.length}
+          <span>·</span>
+          <button class="link quiet" onclick={(e) => (times = e.currentTarget)}>
+            Time for each thing
+          </button>
+        {/if}
+        {#if !planner.google?.connected}
+          <span>·</span>
+          <button class="link" onclick={() => ui.openSettings("planner")}>
+            Connect Google Calendar
+          </button>
+        {/if}
+      </p>
     </div>
-    <div class="nav">
-      <button class="icon" title="This week" disabled={week === 0} onclick={() => (week = 0)}>
-        <LucideIcon name="arrow-up" size={14} />
+    {#if loose.length}
+      <button class="ghost" aria-pressed={tray} onclick={() => (tray = !tray)}>
+        {loose.length}
+        {loose.length === 1 ? "task" : "tasks"} without a day
       </button>
-      <button class="icon" title="Next week" disabled={week === 1} onclick={() => (week = 1)}>
-        <LucideIcon name="arrow-down" size={14} />
-      </button>
-    </div>
-    <span class="spacer"></span>
-    <span
-      class="status"
-      class:warn={!planner.google?.connected || planner.error}
-      title={planner.error}
-    >
-      <LucideIcon
-        name={planner.google?.connected ? "calendar-clock" : "triangle-alert"}
-        size={14}
-      />
-      {planner.error ? planner.error : status}
-    </span>
-    {#if !planner.google?.connected}
-      <button onclick={() => ui.openSettings("planner")}>Connect</button>
     {/if}
-    <button onclick={() => app.go("hobbies")}>
-      <LucideIcon name="sparkles" size={14} /> Hobbies
+    <button
+      class="ghost icon"
+      class:busy={planner.busy}
+      title={["Plan again", calendarStatus].filter(Boolean).join(". ")}
+      aria-label="Plan again"
+      disabled={planner.busy}
+      onclick={() => planner.run()}
+    >
+      <LucideIcon name="refresh-cw" />
     </button>
-    <button class="primary" disabled={planner.busy} onclick={() => planner.run()}>
-      <LucideIcon name="refresh-cw" size={14} /> Plan again
+    <button
+      class="ghost icon"
+      aria-label="This week"
+      disabled={week === 0}
+      onclick={() => (week = 0)}
+    >
+      <LucideIcon name="chevron-left" />
+    </button>
+    <button
+      class="ghost icon"
+      aria-label="Next week"
+      disabled={week === 1}
+      onclick={() => (week = 1)}
+    >
+      <LucideIcon name="chevron-right" />
     </button>
   </header>
 
   <div class="body">
-    <div class="grid" style:--px={PX}>
-      <div class="days">
-        <span></span>
-        {#each days as day (day.toISOString())}
-          <span class="day" class:today={isToday(day)}>
-            {day.toLocaleDateString(undefined, { weekday: "short" })}
-            <b>{day.getDate()}</b>
-          </span>
+    <div class="scroll">
+      <div class="days" style:--gutter="{GUTTER}px">
+        {#each days as day (day.getTime())}
+          <button class="ghost" class:today={isToday(day)} onclick={() => app.openDay(day)}>
+            {day.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}
+          </button>
         {/each}
       </div>
-      <div class="scroll">
-        <div class="canvas" style:height="{(LAST_HOUR - FIRST_HOUR) * 60 * PX}px">
-          <div class="hours">
-            {#each Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, i) => FIRST_HOUR + i) as hour (hour)}
-              <span style:top="{(hour - FIRST_HOUR) * 60 * PX}px">
-                {String(hour).padStart(2, "0")}:00
-              </span>
-            {/each}
+      <div
+        class="canvas"
+        bind:this={canvas}
+        style:--gutter="{GUTTER}px"
+        style:height="{(LAST_HOUR - FIRST_HOUR) * 60 * PX}px"
+      >
+        {#each { length: LAST_HOUR - FIRST_HOUR - 1 } as _, i (i)}
+          <span class="hour" style:top="{(i + 1) * 60 * PX}px">
+            {String(FIRST_HOUR + i + 1).padStart(2, "0")}:00
+          </span>
+        {/each}
+        {#each { length: 7 } as _, i (i)}
+          <i class="rule" style:--day={i}></i>
+        {/each}
+        {#each entries as entry (entry.key)}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="entry {entry.kind}"
+            class:past={entry.end < now}
+            class:lifted={drag?.moved && drag.entry?.key === entry.key}
+            class:short={entry.height < 32}
+            class:movable={canMove(entry)}
+            data-key={entry.key}
+            style:--day={entry.day}
+            style:--lane={entry.lane / entry.lanes}
+            style:--share={1 / entry.lanes}
+            style:top="{entry.top}px"
+            style:height="{entry.height - 2}px"
+            title="{entry.title}, {span(entry)}"
+            animate:flip={{ duration: 320, easing: ease }}
+            in:fade={{ duration: 200 }}
+            onpointerdown={(e) => grab(e, entry)}
+            oncontextmenu={(e) => entryMenu(e, entry)}
+          >
+            <button
+              class="face"
+              onclick={(e) => (e.detail === 0 || !canMove(entry)) && show(entry)}
+            >
+              {#if entry.height > 14}<span class="name">{entry.title}</span>{/if}
+              {#if entry.height >= 44 && !isTrip(entry.kind)}<span class="time">
+                  {span(entry)}
+                </span>{/if}
+            </button>
+            {#if entry.block?.pinned && entry.kind !== "trip"}
+              <span class="pin" title="Kept at this time"><LucideIcon name="pin" size={12} /></span>
+            {/if}
+            {#if canMove(entry)}
+              <span class="edge" onpointerdown={(e) => grab(e, entry, true)}></span>
+            {/if}
           </div>
-          {#each columns as column, i (days[i].toISOString())}
-            <div class="column" class:today={isToday(days[i])}>
-              {#each column as { item, lane, width, top, height } (item.key)}
-                <button
-                  class="entry {item.kind}"
-                  class:squeezed={item.block?.squeezed}
-                  class:past={item.end < now}
-                  style:top="{top}px"
-                  style:height="{height}px"
-                  style:left="calc({(lane / width) * 100}% + 2px)"
-                  style:width="calc({100 / width}% - 4px)"
-                  title="{item.title} · {time(item.start)}–{time(item.end)}"
-                  onclick={(e) => show(e, item)}
-                >
-                  <span class="line">
-                    <LucideIcon name={icon(item)} size={11} />
-                    <span class="name">{item.title}</span>
-                  </span>
-                  {#if height > 30}<span class="when">
-                      {time(item.start)}–{time(item.end)}
-                    </span>{/if}
-                </button>
-              {/each}
-              {#if isToday(days[i]) && nowTop > 0}
-                <div class="now" style:top="{nowTop}px"></div>
-              {/if}
-            </div>
-          {/each}
-        </div>
+        {/each}
+        {#if drag?.moved && drag.day >= 0}
+          <div
+            class="entry ghosted {drag.kind}"
+            style:--day={drag.day}
+            style:--lane={0}
+            style:--share={1}
+            style:top="{(drag.start - FIRST_HOUR * 60) * PX}px"
+            style:height="{drag.minutes * PX - 2}px"
+          >
+            <span class="face">
+              <span class="name">{drag.title}</span>
+              <span class="time">
+                {String(Math.floor(drag.start / 60)).padStart(2, "0")}:{String(
+                  drag.start % 60,
+                ).padStart(2, "0")} · {formatDuration(drag.minutes)}
+              </span>
+            </span>
+          </div>
+        {/if}
+        {#each days as day, i (day.getTime())}
+          {#if isToday(day) && nowTop > 0}
+            <i class="now" style:--day={i} style:top="{nowTop}px"></i>
+          {/if}
+        {/each}
       </div>
     </div>
-
-    <aside class="side">
-      <section>
-        <h2>Didn't fit</h2>
-        {#if planner.plan?.unplaced.length}
-          <ul>
-            {#each planner.plan.unplaced as miss (miss.item)}
-              <li>
-                <button class="link" onclick={() => app.open(miss.path, miss.line)}>
-                  {miss.title}
-                </button>
-                <span class="muted">{formatDuration(miss.minutes)} · {miss.why}</span>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="muted">Everything fits this week.</p>
-        {/if}
-      </section>
-      <section>
-        <h2>Time this week</h2>
-        {#if progress.length}
-          <ul>
-            {#each progress as { item, minutes } (item.id)}
-              <li class="bar">
-                <span class="row">
-                  <button class="link" onclick={() => app.open(item.path, item.line)}>
-                    {item.title}
-                  </button>
-                  <span class="muted">
-                    {formatDuration(minutes)} / {formatDuration(item.minutes)}
-                  </span>
-                </span>
-                <span class="track">
-                  <span style:width="{Math.min(100, (minutes / item.minutes) * 100)}%"></span>
-                </span>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="muted">
-            Add hobbies, or a project with <code>weekly: 3h</code>, to give them time each week.
-          </p>
-        {/if}
-      </section>
-      <section class="legend">
-        <span><i class="fixed"></i> Your timetable</span>
-        <span><i class="trip"></i> Getting ready and trips</span>
-        <span><i class="task"></i> Tasks</span>
-        <span><i class="hobby"></i> Hobbies</span>
-        <span><i class="project"></i> Projects</span>
-      </section>
-    </aside>
+    {#if tray && loose.length}
+      <aside transition:rise>
+        <p class="muted small">Drag one onto the week</p>
+        {#each loose as task (`${task.path}:${task.line}`)}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="loose"
+            onpointerdown={(e) => grabTask(e, task)}
+            oncontextmenu={(e) => contextMenu.show(e, taskMenu(task))}
+          >
+            {taskTitle(task.text)}
+          </div>
+        {/each}
+      </aside>
+    {/if}
   </div>
 </div>
 
-{#if open}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="backdrop" onclick={() => (open = null)}></div>
-  <div
-    class="popover"
-    style:left="{Math.min(open.x, window.innerWidth - 300)}px"
-    style:top="{Math.min(open.y, window.innerHeight - 220)}px"
-  >
-    {#if open.block}
-      {@const b = open.block}
-      <h3>{b.title}</h3>
+{#if details}
+  {@const { entry, anchor } = details}
+  {@const item = itemOf(entry.block)}
+  <Popover {anchor} side="right" width={280} label={entry.title} onclose={() => (details = null)}>
+    <h2>{entry.title}</h2>
+    <p class="muted">
+      {entry.start.toLocaleDateString(undefined, { weekday: "long" })}, {span(entry)}
+    </p>
+    {#if entry.fixed}
       <p class="muted">
-        {new Date(b.start).toLocaleDateString(undefined, {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-        })},
-        {time(new Date(b.start))}–{time(new Date(b.end))}
+        {[entry.fixed.calendarName, entry.fixed.location].filter(Boolean).join(" · ")}
       </p>
-      {#if b.note}<p>{b.note}</p>{/if}
-      {#if b.squeezed}<p class="warn">Squeezed in: there was no room in your usual day.</p>{/if}
-      {#if b.item}
-        {@const item = readItems(noteIndex.notes, app.settings.planner.taskMinutes).find(
-          (i) => i.id === b.item,
-        )}
-        {#if item}<p class="muted">
-            {priorityLabel(item.priority)} priority{item.skippable ? " · skippable" : ""}
-          </p>{/if}
-      {/if}
-      {#if b.path}
-        <button class="primary" onclick={() => (app.open(b.path!, b.line), (open = null))}>
-          <LucideIcon name="external-link" size={14} /> Open note
-        </button>
-      {/if}
-    {:else if open.fixed}
-      {@const f = open.fixed}
-      <h3>{f.title}</h3>
-      <p class="muted">
-        {time(new Date(f.start))}–{time(new Date(f.end))} · {f.calendarName ?? "Google Calendar"}
-      </p>
-      {#if f.location}<p>{f.location}</p>{/if}
     {/if}
-  </div>
+    {#if entry.block?.note}<p>{entry.block.note}</p>{/if}
+    {#if entry.block?.squeezed}
+      <p class="muted">Squeezed in: there was no room in your usual day.</p>
+    {/if}
+    {#if item && entry.kind !== "trip"}
+      <p class="muted">
+        {priorityLabel(item.priority)} priority{item.skippable ? ", skippable" : ""}
+      </p>
+      <button
+        class="open"
+        onclick={() => ((details = null), app.open(entry.block!.path!, entry.block!.line))}
+      >
+        Open its note
+      </button>
+    {/if}
+  </Popover>
+{/if}
+
+{#if times}
+  <Popover anchor={times} width={340} label="Time this week" onclose={() => (times = null)}>
+    {#if misses.length}
+      <h3>Doesn't fit</h3>
+      <ul>
+        {#each misses as miss (miss.item)}
+          <li>
+            <button class="link" onclick={() => ((times = null), app.open(miss.path, miss.line))}>
+              {miss.title}
+            </button>
+            <span class="muted">{formatDuration(miss.minutes)}</span>
+            <p class="muted small">{miss.why}</p>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if progress.length}
+      <h3>Time this week</h3>
+      <ul>
+        {#each progress as { item, minutes, skipped } (item.id)}
+          <li>
+            <button class="link" onclick={() => ((times = null), app.open(item.path, item.line))}>
+              {item.title}
+            </button>
+            {#if skipped}
+              <button class="link" onclick={() => planner.skip(item.id, monday, false)}>
+                Skipped, put it back
+              </button>
+            {:else}
+              <span class="muted">{formatDuration(minutes)} of {formatDuration(item.minutes)}</span>
+              <span class="track">
+                <span style:transform="scaleX({Math.min(1, minutes / item.minutes)})"></span>
+              </span>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <button class="ghost all" onclick={() => ((times = null), app.go("hobbies"))}>
+      <LucideIcon name="sprout" /> Hobbies
+    </button>
+  </Popover>
 {/if}
 
 <style>
-  .planner {
+  .week {
     display: flex;
     flex-direction: column;
     height: 100%;
-    min-height: 0;
-    padding: 1rem 1.25rem 0.75rem;
-    gap: 0.75rem;
+    padding: 24px 32px 0;
   }
-  header {
+  .grabbing,
+  .grabbing :global(*) {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+  .view-head {
+    flex: none;
+    margin-bottom: 16px;
+  }
+  .view-head p {
     display: flex;
-    align-items: center;
-    gap: 0.6rem;
     flex-wrap: wrap;
+    gap: 0 6px;
   }
-  .title {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-  }
-  h1 {
-    margin: 0;
-    font-size: 1.4rem;
-  }
-  .nav {
-    display: flex;
-    gap: 0.2rem;
-  }
-  header button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  .icon {
-    padding: 0.3rem 0.45rem;
-  }
-  .spacer {
-    flex: 1;
-  }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    max-width: 28rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.85rem;
+  .quiet {
     color: var(--muted);
   }
-  .status.warn {
-    color: var(--danger);
+  .busy :global(svg) {
+    animation: turn 900ms linear infinite;
   }
-  .muted {
-    color: var(--muted);
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
   }
   .body {
     flex: 1;
     min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 16rem;
-    gap: 1rem;
-  }
-  .grid {
     display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--panel);
-    overflow: hidden;
-  }
-  .days,
-  .canvas {
-    display: grid;
-    grid-template-columns: 3.2rem repeat(7, 1fr);
-  }
-  .days {
-    border-bottom: 1px solid var(--line);
-  }
-  .day {
-    padding: 0.45rem 0.5rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .day b {
-    margin-left: 0.25rem;
-    color: var(--text);
-  }
-  .day.today b {
-    color: var(--accent);
+    gap: 24px;
   }
   .scroll {
     flex: 1;
-    min-height: 0;
+    min-width: 0;
     overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  .days {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding-left: var(--gutter);
+    background: var(--bg);
+  }
+  .days button {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+  .days .today {
+    color: var(--accent);
+    font-weight: 500;
   }
   .canvas {
     position: relative;
+    margin-bottom: 24px;
   }
-  .hours {
-    position: relative;
-  }
-  .hours span {
+  .hour {
     position: absolute;
-    right: 0.4rem;
-    transform: translateY(-0.45rem);
-    font-size: 0.7rem;
+    left: 0;
+    transform: translateY(-50%);
+    font-size: 12px;
     color: var(--muted);
   }
-  .column {
-    position: relative;
+  .rule {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--gutter) + (100% - var(--gutter)) * var(--day) / 7);
     border-left: 1px solid var(--line);
-    background-image: linear-gradient(var(--line) 1px, transparent 1px);
-    background-size: 100% calc(60px * var(--px));
-  }
-  .column.today {
-    background-color: color-mix(in srgb, var(--accent) 4%, transparent);
   }
   .entry {
+    --col: calc((100% - var(--gutter)) / 7);
+    --hue: var(--accent);
     position: absolute;
+    left: calc(var(--gutter) + var(--col) * (var(--day) + var(--lane)) + 4px);
+    width: calc(var(--col) * var(--share) - 8px);
+    border-radius: 8px;
+    overflow: hidden;
+    transition:
+      background-color var(--quick),
+      opacity var(--quick),
+      box-shadow var(--quick);
+  }
+  .face {
     display: flex;
     flex-direction: column;
-    gap: 0.05rem;
-    padding: 0.15rem 0.35rem;
-    overflow: hidden;
-    border: 0;
-    border-left: 3px solid var(--muted);
-    border-radius: 6px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 6px 10px;
+    border-radius: inherit;
+    background: none;
     text-align: left;
-    font-size: 0.72rem;
-    line-height: 1.25;
-    color: var(--text);
-    background: var(--panel-2);
-    --hue: var(--accent);
+    cursor: inherit;
+    font-size: 13px;
+    line-height: 16px;
   }
-  .entry .line {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-width: 0;
+  .face:hover:not(:disabled) {
+    background: none;
   }
-  .entry .name {
+  .face:active:not(:disabled) {
+    transform: none;
+  }
+  .short .face {
+    padding: 1px 10px;
+  }
+  .name {
+    flex: none;
+    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 500;
   }
-  .entry .when {
+  .time {
     color: var(--muted);
-    font-size: 0.68rem;
+    font-size: 12px;
+    white-space: nowrap;
   }
-  .entry.task,
-  .entry.hobby,
-  .entry.project {
-    border-left-color: var(--hue);
-    background: color-mix(in srgb, var(--hue) 22%, var(--panel));
+  .fixed {
+    background: var(--panel-2);
   }
-  .entry.hobby,
-  i.hobby {
-    --hue: oklch(var(--folder-l) var(--folder-c) 160);
+  .task,
+  .hobby,
+  .project {
+    background: color-mix(in srgb, var(--hue) 16%, var(--bg));
   }
-  .entry.project,
-  i.project {
-    --hue: oklch(var(--folder-l) var(--folder-c) 80);
+  .task .name,
+  .hobby .name,
+  .project .name {
+    color: var(--hue);
   }
-  .entry.trip,
-  .entry.ready {
-    border-left-color: var(--line);
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--panel-2) 0 6px,
-      color-mix(in srgb, var(--panel-2) 60%, var(--panel)) 6px 12px
-    );
+  .hobby {
+    --hue: var(--hobby);
+  }
+  .project {
+    --hue: var(--project);
+  }
+  .movable {
+    cursor: grab;
+    touch-action: none;
+  }
+  .movable:hover {
+    background: color-mix(in srgb, var(--hue) 24%, var(--bg));
+  }
+  /* Getting ready and travelling: a dotted line, not a thing to do. */
+  .trip,
+  .ready {
+    border-radius: 0;
+    border-left: 2px dotted var(--muted);
+    margin-left: 4px;
+  }
+  .trip .name,
+  .ready .name {
     color: var(--muted);
+    font-size: 12px;
   }
-  .entry.squeezed {
-    outline: 1px dashed var(--danger);
+  .past {
+    opacity: 0.5;
   }
-  .entry.past {
-    opacity: 0.55;
+  .lifted {
+    opacity: 0.25;
+  }
+  .ghosted {
+    z-index: 3;
+    box-shadow: var(--lift);
+    transform: scale(1.02);
+    pointer-events: none;
+  }
+  .pin {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: inline-flex;
+    color: var(--hue);
+  }
+  .edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 8px;
+    cursor: ns-resize;
   }
   .now {
     position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--danger);
+    left: calc(var(--gutter) + (100% - var(--gutter)) * var(--day) / 7);
+    width: calc((100% - var(--gutter)) / 7);
+    height: 1.5px;
+    background: var(--accent);
     z-index: 2;
+    pointer-events: none;
   }
-  .side {
+  .now::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: -2.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  aside {
+    flex: 0 0 208px;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 6px;
     overflow: auto;
+    padding: 6px 2px 24px;
   }
-  h2 {
-    margin: 0 0 0.4rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+  .loose {
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 13px;
+    line-height: 18px;
+    cursor: grab;
+    touch-action: none;
+    transition: transform var(--quick);
+  }
+  .loose:hover {
+    transform: translateY(-1px);
+  }
+  .open {
+    margin-top: 12px;
   }
   ul {
-    list-style: none;
-    margin: 0;
+    margin: 8px 0 20px;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
+    list-style: none;
   }
   li {
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    font-size: 0.88rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 12px;
   }
-  li .muted {
-    font-size: 0.8rem;
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
+  li .link:first-child {
     color: var(--text);
     text-align: left;
-    font-weight: 500;
   }
-  .link:hover {
-    color: var(--accent);
+  li p,
+  li .track {
+    width: 100%;
   }
-  .bar .row {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .track {
-    height: 0.35rem;
-    border-radius: 999px;
-    background: var(--panel-2);
-    overflow: hidden;
-  }
-  .track span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-  }
-  .legend {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .legend i {
-    display: inline-block;
-    width: 0.7rem;
-    height: 0.7rem;
-    margin-right: 0.4rem;
-    border-radius: 3px;
-    vertical-align: -1px;
-    background: var(--panel-2);
-  }
-  .legend i.task {
-    background: var(--accent);
-  }
-  .legend i.hobby,
-  .legend i.project {
-    background: var(--hue);
-  }
-  .legend i.trip {
-    background: repeating-linear-gradient(-45deg, var(--panel-2) 0 3px, var(--line) 3px 6px);
-  }
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-  }
-  .popover {
-    position: fixed;
-    z-index: 21;
-    width: 18rem;
-    padding: 0.85rem 0.95rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--panel);
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .popover h3 {
-    margin: 0;
-    font-size: 1rem;
-  }
-  .popover p {
-    margin: 0;
-    font-size: 0.86rem;
-  }
-  .popover .warn {
-    color: var(--danger);
-  }
-  .popover button {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
-  }
-  @container (max-width: 50rem) {
-    .body {
-      grid-template-columns: 1fr;
-    }
+  .all {
+    width: 100%;
   }
 </style>
