@@ -16,7 +16,7 @@ The map's tiles come from OpenFreeMap over the internet. If the map stays grey, 
 
 ## Google Calendar doesn't connect
 
-- **"Access blocked" or "app not verified"**: in the Google Cloud console, add your Google account as a **test user** of your sign-in client, or publish the app. The [Planner](Planner) page has every step.
+- **"Access blocked" or "app not verified"**: in the Google Cloud console, add your Google account as a **test user** of your sign-in client, or publish the app. The [Your week](Planner) page has every step.
 - **Signed out every 7 days**: Google does that while the app is still in _Testing_. Press **Publish app** in the Google Auth Platform.
 - **The browser says it can't reach the page after you sign in**: LifeHQ waits 5 minutes for Google's answer on your computer. Press **Connect** again and finish within that time.
 
@@ -25,6 +25,14 @@ The map's tiles come from OpenFreeMap over the internet. If the map stays grey, 
 - **"The GitHub App doesn't allow device sign-in"**: on your GitHub App's page, tick **Enable Device Flow**.
 - **A repository is missing**: the app isn't installed on it. Press **Install on repositories** in **Settings → GitHub** and add it.
 - **Tasks don't move**: the project needs a `key:` and a `repo:`, and the commit or pull request has to name the task's id (`LIF-3`). Only one computer moves tasks: check **This computer moves tasks** on the one you want. LifeHQ reads GitHub every 5 minutes; **Read now** does it at once.
+
+## A local repository isn't updated
+
+**Projects** (or **Settings → GitHub**) says why next to its name. The usual reasons:
+
+- **Uncommitted changes or commits to push**: LifeHQ leaves the copy alone on purpose. Commit, push or pull it yourself.
+- **Not updated: could not read Username** (or _Permission denied_): Git has no saved access for it. Run `git fetch` in that folder once in a terminal; if it asks for a password there, set up an SSH key or a credential helper.
+- **Git isn't installed on this computer**: install Git and start LifeHQ again.
 
 See [GitHub](GitHub) for the whole setup.
 
@@ -44,9 +52,11 @@ On Windows this does not happen (it uses Microsoft Edge's engine).
   - `device.json`: this computer's sync identity
   - `google.json` and `github.json`: the Google and GitHub sign-ins (readable by you only)
   - `popouts.json`: where your pop-out dashboards sit
+  - `repos.json`: the folder with your repositories, and the ones to leave alone
 - **In your vault**, in `.lifehq/`, so they travel and sync with your notes:
-  - `settings.json`: theme, keys, planner and GitHub choices
+  - `settings.json`: theme, shortcuts, week and GitHub choices
   - `dashboards.json`, `icons.json`, `workspace.json`
+  - `plan-choices.json`: what you pinned or skipped on the Week page
   - `github-tasks.json`: which GitHub events already moved which tasks
 - `.lifehq/plan.json` (the planned week) and `.lifehq/github.json` (what was read from GitHub) are in the vault but don't sync: each computer keeps its own.
 

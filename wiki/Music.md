@@ -1,17 +1,17 @@
 # Music
 
-Open the **Music** page (**Space a m**), or use the Music widget on a dashboard.
+**Music**, at the bottom of the sidebar, opens a small player. The dashboard has a widget for it too.
 
 ## Local files
 
-- **Choose music folder** (desktop app): every MP3, FLAC, OGG, Opus, WAV, M4A and AAC file in that folder and its sub-folders is added. LifeHQ remembers the folder.
+- **Choose a folder** (desktop app): every MP3, FLAC, OGG, Opus, WAV, M4A and AAC file in that folder and its sub-folders is added. LifeHQ remembers the folder.
 - **Add files**: pick individual files.
 
-Click a track to play it. Play, pause, next and previous work from the Music page and the widget.
+Click a track to play it. Play, pause, next and previous work from the player and the widget.
 
 ## YouTube Music (including Premium)
 
-Click **Open YouTube Music**. A separate window opens the real music.youtube.com.
+Click **YouTube Music**. A separate window opens the real music.youtube.com.
 
 1. Sign in with your Google account once (the window remembers it).
 2. Play any playlist or mix there.

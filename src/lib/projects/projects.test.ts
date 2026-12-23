@@ -103,7 +103,7 @@ describe("moving tasks from GitHub", () => {
   const tasks = projectTasks(project, notes);
   const activity: Activity[] = [
     {
-      repo: "nathandsanta/lifehq",
+      repo: "demo/lifehq",
       pulls: [
         pull({ number: 40, title: "Map view", branch: "lif-7-map", state: "open" }),
         pull({

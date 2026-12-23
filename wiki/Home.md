@@ -1,23 +1,23 @@
 # LifeHQ guides
 
-LifeHQ is your life's headquarters: a diary, notes, tasks and music, kept as plain Markdown files in a folder you choose. It also plans your week around your timetable, pins your places on a map and follows your GitHub projects. Everything is keyboard-first (Vim keys, or plain Ctrl shortcuts if you prefer), and your computers sync with each other, end-to-end encrypted.
+LifeHQ is a quiet place to write, with your week arranged around it. Your diary, notes and tasks are plain Markdown files in a folder you choose. LifeHQ plans your week around your timetable, pins your places on a map and follows your GitHub projects, and your computers sync with each other, end-to-end encrypted.
 
 **New here? Start with these three pages:**
 
 1. [Install LifeHQ](Install) (Windows, CachyOS, Manjaro and other Linux)
-2. [First steps](First-steps): your vault, the diary and the dashboard in five minutes
-3. [Keys and commands](Keys-and-commands): the Space menu, the command line and jumping around
+2. [First steps](First-steps): the whole app in five minutes
+3. [Shortcuts](Shortcuts): find or do anything, and jump around a note
 
-**Write and find**
+**Write**
 
-- [Diary and notes](Diary-and-notes): time stamps, links, folder indexes, tasks, the graph, contacts
-- [Dashboard](Dashboard): several dashboards, widgets, and popping one out to another screen
+- [Diary and notes](Diary-and-notes): times in the margin, links, properties, tasks, people, the graph
+- [Dashboard](Dashboard): widgets, and popping a dashboard out to another screen
 
 **Plan**
 
-- [Planner](Planner): a timetable around your Google Calendar, with tasks, hobbies, projects and trips
+- [Your week](Planner): tasks, hobbies, projects and trips around your Google Calendar
 - [Places and map](Places-and-map): place notes with pictures, and a map of them
-- [GitHub](GitHub): repository notes, project boards, and tasks that move with your pull requests
+- [GitHub](GitHub): boards, tasks that move with your pull requests, and local copies kept up to date
 
 **Keep it safe**
 

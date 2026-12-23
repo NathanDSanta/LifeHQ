@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>LifeHQ in four pages</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,406 +17,302 @@
       }
       body {
         margin: 0;
-        font-family: Inter, sans-serif;
-        color: #1d1d2b;
-        font-size: 10.5pt;
-        line-height: 1.5;
+        font:
+          10.5pt/1.5 "Instrument Sans",
+          sans-serif;
+        color: #1b1b1a;
       }
       .page {
+        position: relative;
         width: 210mm;
         height: 297mm;
-        padding: 16mm 17mm;
+        padding: 18mm 20mm;
         page-break-after: always;
-        position: relative;
         overflow: hidden;
       }
       .page:last-child {
         page-break-after: auto;
       }
-      .cover {
-        background: linear-gradient(160deg, #1b1f3b, #0d1024);
-        color: #e8e6f0;
+      h1,
+      h2 {
+        margin: 0 0 4mm;
+        font-family: Newsreader, serif;
+        font-weight: 400;
+        letter-spacing: -0.015em;
+        line-height: 1.12;
       }
       h1 {
-        font-size: 30pt;
-        letter-spacing: -0.03em;
-        margin: 6mm 0 2mm;
+        font-size: 34pt;
       }
       h2 {
-        font-size: 17pt;
-        margin: 0 0 3mm;
-        letter-spacing: -0.02em;
+        font-size: 24pt;
       }
       h3 {
-        font-size: 11.5pt;
-        margin: 4mm 0 1mm;
-        color: #5b4fd6;
+        margin: 5mm 0 1mm;
+        font-size: 10.5pt;
+        font-weight: 500;
       }
-      .cover h3 {
-        color: #4fd1c5;
-      }
-      p {
-        margin: 0 0 2mm;
-      }
+      p,
       ul,
       ol {
         margin: 0 0 2mm;
-        padding-left: 5mm;
+        color: #45453f;
+      }
+      ul,
+      ol {
+        padding-left: 4.5mm;
       }
       li {
         margin-bottom: 1mm;
       }
+      b {
+        font-weight: 500;
+        color: #1b1b1a;
+      }
       img {
+        display: block;
         width: 100%;
         border-radius: 3mm;
-        display: block;
-      }
-      .grad {
-        background: linear-gradient(90deg, #8b7bff, #4fd1c5);
-        background-clip: text;
-        color: transparent;
-      }
-      .lead {
-        font-size: 12.5pt;
-        color: #b8bce0;
+        margin: 5mm 0;
       }
       .two {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 6mm;
+        gap: 10mm;
       }
-      .shots {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3mm;
-        margin: 3mm 0;
+      .two h3:first-child {
+        margin-top: 0;
       }
       code,
       kbd {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 9pt;
-        background: #efedf8;
-        border-radius: 1.5mm;
-        padding: 0 1mm;
-      }
-      .cover code,
-      .cover kbd {
-        background: #2a3057;
-        color: #e8e6f0;
+        padding: 0 1.2mm;
+        border-radius: 1mm;
+        background: #ececea;
+        font:
+          9.5pt "Instrument Sans",
+          sans-serif;
       }
       table {
-        border-collapse: collapse;
         width: 100%;
-        font-size: 9.5pt;
-        margin-bottom: 2mm;
+        border-collapse: collapse;
       }
-      td,
-      th {
-        border-bottom: 1px solid #e3e1ee;
-        padding: 1.2mm 1.5mm;
-        text-align: left;
+      td {
+        padding: 1mm 0;
+        color: #45453f;
         vertical-align: top;
       }
-      th {
-        color: #5b4fd6;
-      }
-      .box {
-        background: #f4f2fb;
-        border-radius: 3mm;
-        padding: 3mm 4mm;
-        margin: 2mm 0;
-      }
-      .cover .box {
-        background: #1d2240;
+      td:first-child {
+        width: 34mm;
       }
       .foot {
         position: absolute;
-        bottom: 9mm;
-        left: 17mm;
-        right: 17mm;
-        font-size: 8.5pt;
-        color: #8a8fb0;
+        bottom: 10mm;
+        left: 20mm;
+        right: 20mm;
         display: flex;
         justify-content: space-between;
+        font-size: 8.5pt;
+        color: #6f6f69;
       }
     </style>
   </head>
   <body>
-    <!-- Page 1: what it is and how to install -->
-    <section class="page cover">
-      <img src="img/logo.svg" alt="" style="width: 22mm; border-radius: 5mm" />
-      <h1>Life<span class="grad">HQ</span></h1>
-      <p class="lead">
-        Your life's headquarters: a diary, notes and tasks in plain Markdown files, a planner that
-        fits your week around your timetable, your places on a map and your GitHub projects on a
-        board.
+    <section class="page">
+      <img src="img/logo.svg" alt="" style="width: 14mm; margin: 0 0 8mm" />
+      <h1>LifeHQ, a quiet place to write</h1>
+      <p style="font-size: 12.5pt; max-width: 140mm">
+        Diary, notes and tasks in plain Markdown files, with a week that plans itself, your places
+        on a map and your projects on a board.
       </p>
-      <img src="img/dashboard.webp" alt="" style="margin: 6mm 0" />
+      <img src="img/today.webp" alt="" />
       <div class="two">
         <div>
           <h3>Install</h3>
-          <ol>
+          <ul>
+            <li>Download it from <b>github.com/NathanDSanta/LifeHQ/releases</b>.</li>
             <li>
-              Open <b>github.com/NathanDSanta/LifeHQ/releases</b> and download the latest version.
+              <b>Windows:</b> run the <code>.exe</code>. If SmartScreen appears: More info, then Run
+              anyway.
             </li>
             <li>
-              <b>Windows:</b> run <code>LifeHQ_x.y.z_x64-setup.exe</code>. If SmartScreen appears,
-              click <i>More info → Run anyway</i>.
+              <b>Arch-based Linux:</b> install <code>fuse2</code> and <code>webkit2gtk-4.1</code>,
+              then make the <code>.AppImage</code> runnable.
             </li>
-            <li>
-              <b>CachyOS / Manjaro:</b> <code>sudo pacman -S fuse2 webkit2gtk-4.1</code>, then
-              <code>chmod +x LifeHQ_*.AppImage</code> and run it.
-            </li>
-            <li>
-              <b>Debian / Ubuntu / Fedora:</b> the <code>.deb</code> or the <code>.rpm</code>.
-            </li>
-          </ol>
+            <li><b>Others:</b> the <code>.deb</code> or the <code>.rpm</code>.</li>
+          </ul>
         </div>
         <div>
           <h3>Where your things live</h3>
-          <div class="box">
-            <p>
-              <b>Your vault</b> is a normal folder, <code>Documents/LifeHQ</code> by default. Every
-              note is a <code>.md</code> file; Obsidian can open the same folder.
-            </p>
-            <p>
-              Settings, dashboards and icons are in the vault too, in <code>.lifehq/</code>, so they
-              travel with your notes. Sign-ins (Google, GitHub) stay on each computer.
-            </p>
-          </div>
+          <p>
+            One folder, <code>Documents/LifeHQ</code> to begin with. Every note is a
+            <code>.md</code> file that any editor can open. It starts empty.
+          </p>
+          <p>
+            Your settings travel with it, in <code>.lifehq/</code>. Sign-ins stay on each computer.
+          </p>
         </div>
       </div>
-      <div class="foot">
-        <span>LifeHQ guide · page 1 of 4</span><span>nathandsanta.github.io/LifeHQ</span>
-      </div>
+      <div class="foot"><span>LifeHQ guide</span><span>1 of 4</span></div>
     </section>
 
-    <!-- Page 2: writing -->
     <section class="page">
-      <h2>Write, link and find</h2>
+      <h2>Write</h2>
       <img
-        src="img/contact.webp"
+        src="img/quickadd.webp"
         alt=""
         style="height: 82mm; object-fit: cover; object-position: top"
       />
-      <div class="two" style="margin-top: 3mm">
+      <div class="two">
         <div>
-          <h3>Diary</h3>
+          <h3>Today</h3>
           <p>
-            One page per day (<kbd>Space</kbd> <kbd>d</kbd> <kbd>d</kbd>). Press
-            <kbd>Ctrl</kbd>+<kbd>T</kbd> when you <i>start</i> writing to stamp the time (<code
-              >## 21:40</code
-            >).
+            LifeHQ opens on today's page. <kbd>Ctrl</kbd> <kbd>T</kbd> stamps the time in the
+            margin. Click the date to go to another day.
           </p>
-          <h3>Links and the graph</h3>
+          <h3>Notes</h3>
           <p>
-            Type <code>[[</code> and a note's name to link it, or <code>[[Ana Ruiz|Ana]]</code> for
-            another label. Each note lists what links to it. The <b>Graph</b> shows every note and
-            link; <kbd>Space</kbd> <kbd>a</kbd> <kbd>l</kbd> shows one note's neighbourhood.
+            Type over the title to rename a note. The grey line under it holds its properties: click
+            it to change them. <code>[[</code> links another note; rest the pointer on a link to
+            peek at it.
           </p>
           <h3>Tasks</h3>
           <p>
-            Any <code>- [ ] line</code> in any note is a task. Add <code>📅 2026-12-20</code> for a
-            due date and <code>⏱ 2h</code> for how long it takes. The <b>Tasks</b> page sorts them
-            into overdue, today and upcoming.
+            Write <code>- [ ] something</code> anywhere, or <kbd>Ctrl</kbd> <kbd>Shift</kbd>
+            <kbd>N</kbd> and say it: <b>lab report friday 2h high</b>. The Tasks page gathers them
+            all.
           </p>
-          <h3>Contacts</h3>
+          <h3>Right-click</h3>
           <p>
-            <code>:Contact Ana Ruiz</code> makes a note with their picture, birthday, Instagram and
-            phone, and your stories together.
+            Most of what you can do with a note, a task, a card or a pin is in its right-click menu.
           </p>
         </div>
         <div>
-          <h3>Keys</h3>
+          <h3>Shortcuts</h3>
           <table>
             <tr>
-              <td><kbd>Space</kbd></td>
-              <td>shows what you can press next</td>
+              <td>Ctrl K</td>
+              <td>find or do anything</td>
             </tr>
             <tr>
-              <td><kbd>Space</kbd> <kbd>Space</kbd></td>
-              <td>find a note</td>
+              <td>Ctrl Shift N</td>
+              <td>add a task or a thought</td>
             </tr>
             <tr>
-              <td><kbd>:</kbd></td>
-              <td>commands: <code>:Today</code>, <code>:vs Name</code>, <code>:Rename</code></td>
+              <td>Ctrl N</td>
+              <td>new note</td>
             </tr>
             <tr>
-              <td><kbd>s</kbd></td>
-              <td>jump anywhere on screen</td>
+              <td>Ctrl D</td>
+              <td>today's page</td>
             </tr>
             <tr>
-              <td><kbd>Space</kbd> <kbd>?</kbd></td>
-              <td>every key</td>
+              <td>Ctrl J</td>
+              <td>jump to a word on screen</td>
+            </tr>
+            <tr>
+              <td>Ctrl F</td>
+              <td>find in this note</td>
+            </tr>
+            <tr>
+              <td>Alt Left</td>
+              <td>back</td>
+            </tr>
+            <tr>
+              <td>Ctrl 1 to 6</td>
+              <td>the pages in the sidebar</td>
+            </tr>
+            <tr>
+              <td>Ctrl /</td>
+              <td>all of them</td>
             </tr>
           </table>
-          <p>Not a Vim user? Turn Vim off in <b>Settings → Editor</b>: Ctrl shortcuts take over.</p>
-          <h3>Dashboards</h3>
-          <ol>
-            <li>Click the dashboard's name to switch, or make a new one.</li>
-            <li><b>Edit</b>: drag a widget's title to move it, its corner to resize it.</li>
-            <li><b>Pop out</b> puts it in its own window, for another screen (<kbd>F11</kbd>).</li>
-          </ol>
-          <h3>Music</h3>
+          <h3>Dashboards and music</h3>
           <p>
-            Play a local folder, or open YouTube Music in its own window and sign in once: your
-            Premium account works as usual, and LifeHQ controls it.
+            A dashboard is a grid of widgets. Click its name to edit it or open it in its own
+            window, for another screen. Music, at the bottom of the sidebar, plays a folder or
+            YouTube Music.
           </p>
         </div>
       </div>
-      <div class="foot">
-        <span>LifeHQ guide · page 2 of 4</span
-        ><span>More: the wiki's "Diary and notes" and "Keys and commands"</span>
-      </div>
+      <div class="foot"><span>LifeHQ guide</span><span>2 of 4</span></div>
     </section>
 
-    <!-- Page 3: planning -->
     <section class="page">
-      <h2>Plan your week</h2>
-      <div class="shots">
-        <img src="img/timetable.webp" alt="" />
-        <img src="img/map.webp" alt="" />
-      </div>
+      <h2>Your week</h2>
+      <img src="img/timetable.webp" alt="" />
       <div class="two">
         <div>
-          <h3>The Timetable</h3>
-          <p>
-            <b>Space a p</b> plans this week and the next around your timetable. It reads the Google
-            calendars you pick, and keeps a <b>LifeHQ</b> calendar there up to date.
-          </p>
+          <h3>What it plans</h3>
           <ul>
+            <li><b>Tasks</b> with a day get time before they're due.</li>
             <li>
-              <b>Tasks</b> with a due date get time before it (<code>⏱ 2h</code>). Priority signs
-              (⏫ 🔼 🔽) order them; <code>#skippable</code> lets one wait.
+              <b>Hobbies</b> (<kbd>Ctrl</kbd> <kbd>K</kbd>, Hobbies) and <b>projects</b> get their
+              hours each week.
             </li>
-            <li>
-              <b>Hobbies</b> live in one <code>Hobbies.md</code> note, a heading each, with their
-              time each week (<code>- weekly: 3h</code>). <b>Space a y</b> shows them as cards.
-            </li>
-            <li>
-              <b>Projects</b> (<code>type: project</code>) with <code>weekly: 4h</code> get theirs.
-            </li>
-            <li>
-              <b>Trips</b>: uni classes get getting ready and the bus before them, church gets the
-              car. Set yours in <b>Settings → Planner</b>.
-            </li>
+            <li><b>Trips</b>: getting ready and the bus go around your classes.</li>
           </ul>
-          <h3>Connect Google Calendar (once)</h3>
+          <h3>Change it</h3>
           <p>
-            Make a free sign-in client in the Google Cloud console, paste it in Settings → Planner,
-            and press <b>Connect</b>. The wiki's Planner page has every click.
+            Drag a block, or its bottom edge. It stays where you put it and the rest moves. Skip a
+            hobby for a week from its right-click menu.
           </p>
         </div>
         <div>
+          <h3>Google Calendar</h3>
+          <p>
+            Settings, Week. Once connected, LifeHQ plans around the calendars you pick and keeps one
+            of its own. The guide "Your week" has every click.
+          </p>
           <h3>Places</h3>
           <p>
-            <code>:Place Uni</code> makes a place note: its kind (home, uni, church, restaurant…),
-            address, location (or a pasted Google Maps link), how you get there, and pictures.
+            Right-click the map to add a place, or search an address and press <kbd>Enter</kbd>. How
+            you get there (<code>bus 45m</code>) becomes the trip in your week.
           </p>
-          <h3>The map</h3>
-          <ul>
-            <li><b>Space a w</b> pins every place, and every <code>[Café](geo:…)</code> link.</li>
-            <li>
-              Click a pin for a preview: picture, distance from home, address, its notes, what's
-              nearby, <b>Open note</b> and <b>Directions</b>.
-            </li>
-            <li>Type to filter your places; <b>Enter</b> finds an address.</li>
-            <li>Right-click the map to add a place there.</li>
-          </ul>
-          <div class="box">
-            <p>
-              The map is OpenStreetMap's: no account, no key. Addresses are found with Nominatim,
-              one search at a time, as its rules ask.
-            </p>
-          </div>
         </div>
       </div>
-      <div class="foot">
-        <span>LifeHQ guide · page 3 of 4</span
-        ><span>More: the wiki's "Planner" and "Places and map"</span>
-      </div>
+      <div class="foot"><span>LifeHQ guide</span><span>3 of 4</span></div>
     </section>
 
-    <!-- Page 4: GitHub, sync and the project -->
     <section class="page">
-      <h2>GitHub, sync and backups</h2>
+      <h2>Projects, sync and backups</h2>
       <img
         src="img/board.webp"
         alt=""
-        style="height: 70mm; object-fit: cover; object-position: top left; margin-bottom: 3mm"
+        style="height: 88mm; object-fit: cover; object-position: top"
       />
       <div class="two">
         <div>
-          <h3>Projects that follow GitHub</h3>
-          <ul>
-            <li>
-              Give a project a <b>key</b> (<code>LIF</code>) and its <b>repository</b>. Its tasks
-              get ids: <code>LIF-1</code>, <code>LIF-2</code>…
-            </li>
-            <li>
-              Name ids in a commit, a branch (<code>lif-4-map</code>) or a pull request (<code
-                >Closes LIF-4, LIF-5</code
-              >).
-            </li>
-            <li>
-              They move by themselves: a commit → <b>In progress</b>, an open pull request →
-              <b>Verification</b>, merged → <b>Done</b>. Change the states in Settings → GitHub.
-            </li>
-            <li>
-              Each repository gets a note with its details, and a gallery of the screenshots in its
-              pull requests.
-            </li>
-          </ul>
-          <h3>Connect GitHub (once, 5 minutes)</h3>
+          <h3>Tasks that follow GitHub</h3>
           <p>
-            Make your own GitHub App with <b>Enable Device Flow</b> and read-only Contents and Pull
-            requests. Paste its client ID in Settings → GitHub, install it on your repositories, and
-            sign in with the code it shows. No token, no secret.
+            Give a project a repository and a task key (<code>LIF</code>). Name <code>LIF-3</code>
+            in a commit, a branch or a pull request and the task moves by itself. You need your own
+            GitHub App, once, about 5 minutes: the guide "GitHub" shows how.
+          </p>
+          <h3>Local copies</h3>
+          <p>
+            Settings, GitHub, Local copies: choose the folder your repositories are in. LifeHQ
+            updates them every 15 minutes and leaves alone any with work of yours in it.
           </p>
         </div>
         <div>
-          <h3>Sync and backups</h3>
-          <ul>
-            <li>
-              <b>Settings → Sync → Start</b> gives a pairing code; <b>Join</b> with it on your other
-              computers. They sync directly, end-to-end encrypted.
-            </li>
-            <li>
-              <b>Settings → Backups</b> saves the whole vault in one encrypted file, daily or
-              weekly.
-            </li>
-            <li>
-              Optional: your own <b>LifeHQ server</b> in Docker, for backups and syncing from afar.
-            </li>
-          </ul>
-          <h3>How the project is run</h3>
-          <div class="box">
-            <ul>
-              <li><b>develop</b>: all work, through pull requests, with checks on each.</li>
-              <li>
-                <b>main</b>: only working code. Merging into it tests everything on Linux and
-                Windows and publishes a release.
-              </li>
-              <li>The website and these guides are published automatically.</li>
-            </ul>
-          </div>
-          <h3>If something looks wrong</h3>
-          <ul>
-            <li>
-              Blank window on Wayland + NVIDIA: start with
-              <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code>.
-            </li>
-            <li>Anything else: the wiki's Troubleshooting page, or open an issue.</li>
-          </ul>
+          <h3>Sync</h3>
           <p>
-            Website <b>nathandsanta.github.io/LifeHQ</b> · Downloads
-            <b>github.com/NathanDSanta/LifeHQ/releases</b> · Guides <b>…/LifeHQ/wiki</b>
+            Settings, Sync, <b>Start</b> gives a pairing code. <b>Join</b> with it on your other
+            computers. They sync directly, encrypted.
+          </p>
+          <h3>Backups</h3>
+          <p>
+            Settings, Backups: set a passphrase and how often. Each backup is one encrypted file.
+            Nobody can recover the passphrase, so write it down.
+          </p>
+          <h3>More help</h3>
+          <p>
+            <b>github.com/NathanDSanta/LifeHQ/wiki</b> has a guide for each part, and
+            Troubleshooting.
           </p>
         </div>
       </div>
-      <div class="foot">
-        <span>LifeHQ guide · page 4 of 4</span><span>MIT licensed · made with care</span>
-      </div>
+      <div class="foot"><span>LifeHQ guide</span><span>4 of 4</span></div>
     </section>
   </body>
 </html>

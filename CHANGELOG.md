@@ -6,13 +6,37 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- **A new interface**, built around writing. The app opens on today's page; Tasks, Week, Map, Projects and Dashboard share one named sidebar with your notes. Settings, hobbies, the graph, music and a note's properties open over what you're doing, and most actions moved from buttons to right-click menus. Buttons, ticks, menus, cards and dragged blocks respond as you use them, and hold still if your system asks for less motion.
+- **Find or do** (Ctrl+K): notes, actions and days ("next friday") from one line. Ctrl+Enter opens a note beside the one you're in.
+- **Add a task or a thought** (Ctrl+Shift+N): "Finish the lab report friday 2h high" becomes a task with its day, length and priority; `@project` files it in a project, Tab switches to a diary entry or a note.
+- **Lighter notes**: the title renames the file as you type over it, properties are one grey line that opens a small window, diary times stand in the margin, task signs show as words, and resting the pointer on a link shows what's behind it. Clicking a day's date opens a month.
+- **Rearrange the week**: drag a block to another time or stretch it, keep it there, let it move again, or skip a hobby or project for a week. Tasks without a day can be dragged on. The plan works around your choices, and they sync.
+- **Projects page**: every project with its progress and next task, and the repositories none of them follow.
+- **Local copies of your repositories stay up to date** (Settings → GitHub → Local copies): every 15 minutes LifeHQ fetches them and moves a branch forward when nothing of yours is in the way. Copies with uncommitted changes or unpushed commits are left alone, and it tells you.
+- Right-click a task for its day, priority, length and state; back and forward (Alt+Left, Alt+Right); shortcuts set by pressing them.
+
+### Changed
+
+- Opening a note replaces the current one, like a link in a browser; Ctrl+click opens a new tab. Tabs show once there are two.
+- New shortcuts, without a leader key. Your own changes to the old ones, and your folder colours, start again from the defaults.
+- A diary page's file is made when you write in it, not when you look at it.
+- A new logo.
+
 ### Removed
 
-- The **3D hub** and the **desktop companion**. They're becoming a project of their own, so LifeHQ is the notes-and-planning app alone. The top bar's hub button, `:Hub`, Space a h, the tray's companion and hub graphics, and the Desktop settings category are gone, and so are the 3D models, which makes the download much smaller. Your notes aren't touched; the room, character and pets saved in your settings stay in the file, unused.
+- **Vim mode and the command line.** The flash jumps stay, for everyone: Ctrl+J for a word, Ctrl+Alt+J for a paragraph, Ctrl+F to search.
+- **Example notes** on the first run: a new folder starts empty.
+- Line numbers, the banner setting and the profile.
+- The **3D hub** and the **desktop companion**. They're becoming a project of their own, so LifeHQ is the notes-and-planning app alone, and the download is much smaller. Your notes aren't touched; the room, character and pets saved in your settings stay in the file, unused.
 
 ### Fixed
 
-- Short previews (the diary widget, search results, "Linked from") show a link's words instead of its address, so a place link reads "Café Le Bistrot", not `[Café Le Bistrot](geo:…)`.
+- Short previews (the diary widget, search results, links to a note) show a link's words instead of its address, so a place link reads "Café Le Bistrot", not `[Café Le Bistrot](geo:…)`.
+- A note changed elsewhere (a ticked task, a sync) shows the change even while you're in it, and the cursor stays where it was.
 
 ## [0.3.0] - 2026-12-17
 
@@ -144,7 +168,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Desktop companion window.
 - Website, guides (wiki) and a Blender example script.
 
-[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/NathanDSanta/LifeHQ/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/NathanDSanta/LifeHQ/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/NathanDSanta/LifeHQ/releases/tag/v0.1.0

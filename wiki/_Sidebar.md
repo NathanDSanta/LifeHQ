@@ -4,7 +4,7 @@
 
 - [Install](Install)
 - [First steps](First-steps)
-- [Keys and commands](Keys-and-commands)
+- [Shortcuts](Shortcuts)
 
 **Write**
 
@@ -13,7 +13,7 @@
 
 **Plan**
 
-- [Planner](Planner)
+- [Your week](Planner)
 - [Places and map](Places-and-map)
 - [GitHub](GitHub)
 
