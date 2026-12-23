@@ -28,6 +28,8 @@ const TYPE_ICONS: Record<string, string> = {
   person: "user-round",
   contact: "user-round",
   project: "rocket",
+  board: "kanban",
+  repo: "git-branch",
   book: "book-open",
   place: "map-pin",
   index: "list",

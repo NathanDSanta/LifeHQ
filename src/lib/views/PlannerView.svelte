@@ -8,7 +8,8 @@
   import { hash, priorityLabel, readItems, taskMeta, taskTitle, type Item } from "../planner/items";
   import { planner } from "../planner/plannerStore.svelte";
   import { minutesBetween, planWindow, type Block, type Fixed } from "../planner/schedule";
-  import { editTask, taskMenu } from "../planner/taskMenu";
+  import { deleteTask, editTask, taskMenu } from "../planner/taskMenu";
+  import { studyTimer } from "../timer/timer.svelte";
   import { dialog } from "../ui/dialog.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { contextMenu, type MenuEntry } from "../ui/menu.svelte";
@@ -116,6 +117,12 @@
         item,
         skipped: planner.choices.skips.some(
           (k) => k.item === item.id && k.week === isoDate(monday),
+        ),
+        timed: studyTimer.minutes(
+          (s) =>
+            (s.item === item.id || (item.kind === "project" && s.project === item.path)) &&
+            new Date(s.start) >= monday &&
+            new Date(s.start) < addDays(monday, 7),
         ),
         minutes: (planner.plan?.blocks ?? [])
           .filter((b) => b.item === item.id && b.kind === item.kind)
@@ -275,11 +282,31 @@
     if (!block?.item || entry.kind === "trip") {
       return contextMenu.show(event, [
         { label: "What is it?", icon: "clock", run: () => show(entry) },
+        ...(entry.fixed
+          ? [
+              {
+                label: "Start a timer",
+                icon: "timer",
+                run: () =>
+                  studyTimer.begin({
+                    title: entry.title,
+                    goal: minutesBetween(entry.fixed!.start, entry.fixed!.end),
+                  }),
+              },
+              "-" as const,
+              { label: "Hide it here", icon: "ban", hint: "Del", run: () => remove(entry) },
+            ]
+          : []),
       ]);
     }
     const task = entry.kind === "task" && block.path && block.line !== undefined;
     const list: MenuEntry[] = [
       { label: "Open its note", icon: "file-text", run: () => app.open(block.path!, block.line) },
+      {
+        label: "Start a timer",
+        icon: "timer",
+        run: () => studyTimer.begin(studyTimer.subjectOf(block)),
+      },
       block.pinned
         ? { label: "Let it move", icon: "calendar-clock", run: () => planner.unpin(block) }
         : {
@@ -287,7 +314,7 @@
             icon: "pin",
             run: () => planner.pin(block.item!, entry.start, entry.end, block),
           },
-      { label: "Change length…", icon: "timer", run: () => changeLength(block) },
+      { label: "Change length…", icon: "hourglass", run: () => changeLength(block) },
       ...(task
         ? [
             {
@@ -303,6 +330,14 @@
               run: () => skip(block.item!, entry.title),
             },
           ]),
+      "-",
+      {
+        label: task ? "Delete the task…" : "Take this one off",
+        icon: "trash-2",
+        hint: "Del",
+        danger: true,
+        run: () => remove(entry),
+      },
     ];
     contextMenu.show(event, list);
   }
@@ -315,12 +350,55 @@
     });
   }
 
+  /** Delete, on what is open or has the keyboard. */
+  function onDelete(event: KeyboardEvent) {
+    const target = event.target as Element;
+    if (event.key !== "Delete" || dialog.current || target.closest("input, textarea")) return;
+    const key = target.closest<HTMLElement>("[data-key]")?.dataset.key;
+    const entry = details?.entry ?? entries.find((e) => e.key === key);
+    if (!entry) return;
+    event.preventDefault();
+    void remove(entry);
+  }
+
+  /** Deleting means what the thing is: a task goes, a hobby's time is given up, an event hides. */
+  async function remove(entry: Entry) {
+    const { block, fixed, title } = entry;
+    details = null;
+    if (fixed) {
+      await planner.hide(fixed);
+      return notify.show(`${title} is hidden here. It's still in Google Calendar`, "info", 6000, {
+        label: "Undo",
+        run: () => planner.hide(fixed, false),
+      });
+    }
+    if (!block?.item || entry.kind === "trip")
+      return notify.show("It goes with what it's for: delete that instead", "warn");
+    if (entry.kind !== "task") {
+      await planner.remove(block);
+      return notify.show(`${title} is off ${dayName(entry.start)}`, "info", 6000, {
+        label: "Undo",
+        run: () => planner.putBack(block),
+      });
+    }
+    const sure = await dialog.confirm({
+      title: `Delete "${title}"?`,
+      body: "The task is deleted from its note too.",
+      confirm: "Delete",
+      danger: true,
+    });
+    if (sure) await deleteTask({ path: block.path!, line: block.line! });
+  }
+
+  const dayName = (day: Date) => day.toLocaleDateString(undefined, { weekday: "long" });
+
   function itemOf(block: Block | undefined): Item | undefined {
     return items.find((i) => i.id === block?.item);
   }
 </script>
 
 <svelte:window
+  onkeydown={onDelete}
   onpointermove={onMove}
   onpointerup={onUp}
   onkeydowncapture={(e) => {
@@ -511,12 +589,32 @@
       <p class="muted">
         {priorityLabel(item.priority)} priority{item.skippable ? ", skippable" : ""}
       </p>
-      <button
-        class="open"
-        onclick={() => ((details = null), app.open(entry.block!.path!, entry.block!.line))}
-      >
-        Open its note
-      </button>
+    {/if}
+    {#if entry.fixed || (item && entry.kind !== "trip")}
+      <div class="actions">
+        {#if item}
+          {@const block = entry.block!}
+          <button onclick={() => ((details = null), app.open(block.path!, block.line))}>
+            Open its note
+          </button>
+          <button
+            class="ghost icon"
+            title="Start a timer"
+            aria-label="Start a timer"
+            onclick={() => ((details = null), void studyTimer.begin(studyTimer.subjectOf(block)))}
+          >
+            <LucideIcon name="timer" />
+          </button>
+        {/if}
+        <button
+          class="ghost icon"
+          title="{entry.fixed ? 'Hide it here' : 'Delete'} (Del)"
+          aria-label={entry.fixed ? "Hide it here" : "Delete"}
+          onclick={() => remove(entry)}
+        >
+          <LucideIcon name="trash-2" />
+        </button>
+      </div>
     {/if}
   </Popover>
 {/if}
@@ -540,7 +638,7 @@
     {#if progress.length}
       <h3>Time this week</h3>
       <ul>
-        {#each progress as { item, minutes, skipped } (item.id)}
+        {#each progress as { item, minutes, timed, skipped } (item.id)}
           <li>
             <button class="link" onclick={() => ((times = null), app.open(item.path, item.line))}>
               {item.title}
@@ -550,7 +648,11 @@
                 Skipped, put it back
               </button>
             {:else}
-              <span class="muted">{formatDuration(minutes)} of {formatDuration(item.minutes)}</span>
+              <span class="muted">
+                {timed ? `${formatDuration(timed)} timed, ` : ""}{formatDuration(minutes)} of {formatDuration(
+                  item.minutes,
+                )}
+              </span>
               <span class="track">
                 <span style:transform="scaleX({Math.min(1, minutes / item.minutes)})"></span>
               </span>
@@ -800,7 +902,7 @@
   .loose:hover {
     transform: translateY(-1px);
   }
-  .open {
+  .actions {
     margin-top: 12px;
   }
   ul {

@@ -20,7 +20,7 @@
 
 <div class="tabs" role="tablist" data-tauri-drag-region>
   {#if (pane?.tabs.length ?? 0) > 1}
-    {#each pane.tabs as t, i (t.kind + (t.path ?? ""))}
+    {#each pane.tabs as t, i (t.kind + (t.path ?? t.repo ?? ""))}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="tab"

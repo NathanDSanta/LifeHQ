@@ -13,5 +13,14 @@ export function repoMenu(repo: LocalRepo): MenuEntry[] {
       icon: alone ? "square" : "square-check",
       run: () => localRepos.leaveAlone(repo, !alone),
     },
+    ...(repo.repo && localRepos.links[repo.repo] === repo.path
+      ? [
+          {
+            label: "Stop matching this folder",
+            icon: "unlink",
+            run: () => localRepos.link(repo.repo!, null),
+          },
+        ]
+      : []),
   ];
 }

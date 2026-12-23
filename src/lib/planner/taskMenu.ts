@@ -50,7 +50,7 @@ export function markTask(task: TaskSpot, mark: string) {
   return changeNote(task.path, (content) => setTaskMark(content, task.line, mark));
 }
 
-async function deleteTask(task: TaskSpot) {
+export async function deleteTask(task: TaskSpot) {
   let before = "";
   await changeNote(task.path, (content) => {
     before = content;
@@ -92,7 +92,10 @@ async function askLength(task: TaskSpot, now: number | null) {
 }
 
 /** Right-click on a task, wherever it shows up. */
-export function taskMenu(task: TaskSpot): MenuEntry[] {
+export function taskMenu(
+  task: TaskSpot,
+  move: (mark: string) => unknown = (mark) => markTask(task, mark),
+): MenuEntry[] {
   const content = noteIndex.notes.find((n) => n.path === task.path)?.content ?? "";
   const meta = taskMeta(content.split("\n")[task.line] ?? "");
   const day = (away: number) => isoDate(addDays(new Date(), away));
@@ -140,7 +143,7 @@ export function taskMenu(task: TaskSpot): MenuEntry[] {
           [...states(), CANCELLED].map((s) => ({
             label: s.label,
             icon: pick(s.mark === task.mark?.toLowerCase()),
-            run: () => markTask(task, s.mark),
+            run: () => move(s.mark),
           })),
         ),
     },

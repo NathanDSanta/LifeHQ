@@ -11,7 +11,7 @@ import { DEFAULT_SETTINGS, SETTINGS_PATH, parseSettings, type Settings } from ".
 
 /** The app's places: pages, and the windows that open over them. */
 export type ViewId =
-  "today" | "tasks" | "planner" | "map" | "projects" | "dashboard" | SheetId | "music";
+  "today" | "tasks" | "planner" | "map" | "projects" | "github" | "dashboard" | SheetId | "music";
 
 /** App-wide state: the vault, its settings, and opening notes and places. */
 class AppState {
@@ -68,6 +68,7 @@ class AppState {
   open(path: string, line?: number) {
     if (this.forward) return this.forward({ kind: "note", path, line });
     ui.sheet = null;
+    ui.asText = line === undefined ? null : path;
     workspace.openNote(path, line);
   }
 

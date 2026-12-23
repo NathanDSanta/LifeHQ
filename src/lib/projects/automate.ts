@@ -82,6 +82,12 @@ export function linkTasks(tasks: ProjectTask[], activity: Activity[]): Map<strin
   return links;
 }
 
+/** What must be true on GitHub before a task belongs in a state: it is why it moves there. */
+export function needs(state: TaskState | undefined): "open" | "merged" | null {
+  if (state?.when.includes("pr-merged")) return "merged";
+  return state?.when.includes("pr-open") ? "open" : null;
+}
+
 export interface Move {
   task: ProjectTask;
   to: string;

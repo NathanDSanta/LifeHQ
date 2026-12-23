@@ -1,6 +1,7 @@
 //! GitHub for projects: sign in as a GitHub App (your own, installed on the repositories
 //! you choose), read those repositories, their pull requests, branches and commits, and
-//! save the pictures in pull requests.
+//! save the pictures in pull requests; and, when you ask for it, make the changes the
+//! GitHub page offers (open and merge pull requests, branches, releases, issues).
 //!
 //! Sign-in is GitHub's device flow: LifeHQ shows a short code, you type it at
 //! github.com/login/device, and LifeHQ gets a user token limited to what both you and the
@@ -394,12 +395,7 @@ impl GitHub {
     fn get_as(&self, path: &str, accept: &str) -> Result<Value> {
         let url = format!("{}{path}", self.endpoints.api);
         let key = format!("{accept} {url}");
-        let mut request = self
-            .agent
-            .get(&url)
-            .set("Accept", accept)
-            .set("Authorization", &format!("Bearer {}", self.token))
-            .set("X-GitHub-Api-Version", "2022-11-28");
+        let mut request = self.request("GET", path, accept);
         let known = self.cache.lock().expect("github cache").get(&key).cloned();
         if let Some((etag, _)) = &known {
             request = request.set("If-None-Match", etag);
@@ -420,28 +416,117 @@ impl GitHub {
                 Ok(body)
             }
             Err(ureq::Error::Status(304, _)) => Ok(known.map(|(_, body)| body).unwrap_or_default()),
-            Err(ureq::Error::Status(401, _)) => Err(Error::Web(
-                "GitHub refused the sign-in: sign in again in Settings → GitHub".into(),
-            )),
-            Err(ureq::Error::Status(403, r)) | Err(ureq::Error::Status(429, r)) => {
-                let resets = r.header("x-ratelimit-reset").unwrap_or("").to_string();
-                let body: Value = r.into_json().unwrap_or_default();
-                let message = body["message"]
-                    .as_str()
-                    .unwrap_or("not allowed")
-                    .to_string();
-                Err(Error::Web(if resets.is_empty() {
-                    format!("GitHub said no: {message}")
-                } else {
-                    "GitHub's hourly limit is used up: LifeHQ tries again later".into()
-                }))
-            }
-            Err(ureq::Error::Status(code, _)) => {
-                Err(Error::Web(format!("GitHub answered {code} for {path}")))
-            }
-            Err(e) => Err(Error::Web(format!("can't reach GitHub: {e}"))),
+            Err(error) => Err(failure(error, path)),
         }
     }
+
+    /// A repository's README as HTML, or nothing when it has none.
+    pub fn readme(&self, repo: &str) -> Result<String> {
+        let path = format!("/repos/{repo}/readme");
+        if !allowed("GET", &path) {
+            return Err(Error::Web(format!("{repo} isn't a repository's name")));
+        }
+        match self
+            .request("GET", &path, "application/vnd.github.html+json")
+            .call()
+        {
+            Ok(response) => response.into_string().map_err(io),
+            Err(ureq::Error::Status(404, _)) => Ok(String::new()),
+            Err(error) => Err(failure(error, &path)),
+        }
+    }
+
+    /// Reads or changes something in a repository, in GitHub's own words. Only what the
+    /// GitHub page does is let through (see `allowed`). Texts come with their HTML.
+    pub fn call(&self, method: &str, path: &str, body: Option<Value>) -> Result<Value> {
+        const FULL: &str = "application/vnd.github.full+json";
+        if !allowed(method, path) {
+            return Err(Error::Web(format!("LifeHQ doesn't do {method} {path}")));
+        }
+        if method == "GET" {
+            return self.get_as(path, FULL);
+        }
+        let request = self.request(method, path, FULL);
+        let response = match body {
+            Some(body) => request.send_json(body),
+            None => request.call(),
+        };
+        match response {
+            Ok(response) if response.status() == 204 => Ok(Value::Null),
+            Ok(response) => response.into_json().map_err(io),
+            Err(error) => Err(failure(error, path)),
+        }
+    }
+
+    fn request(&self, method: &str, path: &str, accept: &str) -> ureq::Request {
+        self.agent
+            .request(method, &format!("{}{path}", self.endpoints.api))
+            .set("Accept", accept)
+            .set("Authorization", &format!("Bearer {}", self.token))
+            .set("X-GitHub-Api-Version", "2022-11-28")
+    }
+}
+
+/// What the app may ask of a repository: reading anything in it, and the few changes the
+/// GitHub page has a button for.
+fn allowed(method: &str, path: &str) -> bool {
+    let (path, _) = path.split_once('?').unwrap_or((path, ""));
+    let Some(rest) = path.strip_prefix("/repos/") else {
+        return false;
+    };
+    let parts: Vec<&str> = rest.split('/').collect();
+    let plain = |part: &&str| {
+        !part.is_empty()
+            && *part != "."
+            && *part != ".."
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-_.~%+".contains(&b))
+    };
+    if parts.len() < 2 || !parts.iter().all(plain) {
+        return false;
+    }
+    let number = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
+    match (method, &parts[2..]) {
+        ("GET", _) => true,
+        ("POST", ["pulls" | "issues" | "releases"] | ["git", "refs"]) => true,
+        ("POST", ["issues", n, "comments"]) => number(n),
+        ("PUT", ["pulls", n, "merge"]) => number(n),
+        ("PATCH", ["pulls" | "issues", n]) => number(n),
+        ("DELETE", ["git", "refs", "heads", _, ..]) => true,
+        _ => false,
+    }
+}
+
+/// Why GitHub refused, in words that say what to do about it.
+fn failure(error: ureq::Error, path: &str) -> Error {
+    let (code, response) = match error {
+        ureq::Error::Status(code, response) => (code, response),
+        e => return Error::Web(format!("can't reach GitHub: {e}")),
+    };
+    // Every answer carries the limit's headers; only a used-up one says 0 left.
+    let limited = response.header("x-ratelimit-remaining") == Some("0")
+        || response.header("retry-after").is_some();
+    let body: Value = response.into_json().unwrap_or_default();
+    let mut message = text(&body, "message");
+    for detail in body["errors"].as_array().into_iter().flatten() {
+        let detail = detail["message"].as_str().or(detail.as_str());
+        if let Some(detail) = detail {
+            message = format!("{message}: {detail}");
+        }
+    }
+    Error::Web(match code {
+        401 => "GitHub refused the sign-in: sign in again in Settings → GitHub".into(),
+        403 | 429 if limited => {
+            "GitHub's hourly limit is used up: LifeHQ tries again later".into()
+        }
+        403 if message.contains("not accessible by integration") => {
+            "Your GitHub App isn't allowed to do that yet: give it “Read and write” for it in its permissions, then accept them on GitHub".into()
+        }
+        403 => format!("GitHub said no: {message}"),
+        405 | 409 | 422 if !message.is_empty() => format!("GitHub said no: {message}"),
+        _ => format!("GitHub answered {code} for {path}"),
+    })
 }
 
 impl Tokens {
@@ -737,5 +822,81 @@ mod tests {
                 "https://img.shields.io/badge.svg"
             ]
         );
+    }
+
+    #[test]
+    fn only_does_what_the_app_offers() {
+        for (method, path) in [
+            ("GET", "/repos/me/app/commits?sha=main&page=2"),
+            ("GET", "/repos/me/app/compare/main...fix%2Fone"),
+            ("POST", "/repos/me/app/pulls"),
+            ("PUT", "/repos/me/app/pulls/4/merge"),
+            ("PATCH", "/repos/me/app/issues/4"),
+            ("DELETE", "/repos/me/app/git/refs/heads/fix/one"),
+        ] {
+            assert!(allowed(method, path), "{method} {path}");
+        }
+        for (method, path) in [
+            ("GET", "/user"),
+            ("GET", "/repos/me/../../user"),
+            ("GET", "/repos/me"),
+            ("DELETE", "/repos/me/app"),
+            ("DELETE", "/repos/me/app/git/refs/tags/v1"),
+            ("PATCH", "/repos/me/app"),
+            ("PUT", "/repos/me/app/pulls/x/merge"),
+            ("PUT", "/repos/me/app/collaborators/someone"),
+        ] {
+            assert!(!allowed(method, path), "{method} {path}");
+        }
+    }
+
+    #[test]
+    fn changes_things_and_says_why_not() {
+        let (endpoints, log) = stub(vec![
+            (
+                "PUT /repos/me/app/pulls/4/merge",
+                200,
+                "application/json",
+                r#"{"merged":true}"#,
+            ),
+            (
+                "POST /repos/me/app/pulls ",
+                422,
+                "application/json",
+                r#"{"message":"Validation Failed","errors":[{"message":"No commits between main and fix"}]}"#,
+            ),
+            (
+                "POST /repos/me/app/releases ",
+                403,
+                "application/json",
+                r#"{"message":"Resource not accessible by integration"}"#,
+            ),
+            (
+                "GET /repos/me/app/readme ",
+                200,
+                "text/html",
+                "<h1>App</h1>",
+            ),
+        ]);
+        let github = GitHub::new(endpoints, "ghu_1");
+        let merged = github
+            .call(
+                "PUT",
+                "/repos/me/app/pulls/4/merge",
+                Some(serde_json::json!({"merge_method": "squash"})),
+            )
+            .unwrap();
+        assert_eq!(merged["merged"], true);
+        assert!(log.lock().unwrap()[0].contains("squash"));
+        let why = |path: &str| {
+            github
+                .call("POST", path, Some(serde_json::json!({})))
+                .unwrap_err()
+                .to_string()
+        };
+        assert!(why("/repos/me/app/pulls").contains("No commits between main and fix"));
+        assert!(why("/repos/me/app/releases").contains("Read and write"));
+        assert_eq!(github.readme("me/app").unwrap(), "<h1>App</h1>");
+        assert_eq!(github.readme("me/none").unwrap(), "");
     }
 }

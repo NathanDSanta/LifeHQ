@@ -3,7 +3,8 @@ import { noteIndex } from "../app/noteIndex.svelte";
 import { app } from "../app/state.svelte";
 import { saveAll } from "../editor/editors";
 import { noteTitle } from "../fs/path";
-import { addProjectTask, readProjects, type Project } from "../projects/projects";
+import { boardOf } from "../projects/folder";
+import { addProjectTask, readProjects, takenIds, type Project } from "../projects/projects";
 import { notify } from "../ui/notify.svelte";
 import { addDiaryEntry } from "../vault/diary";
 import { appendTask } from "../vault/tasks";
@@ -30,13 +31,18 @@ export async function addTask(task: QuickTask): Promise<void> {
   const vault = app.vault;
   if (!vault || !task.title) return;
   const project = projectNamed(task.project);
-  const path = project?.path ?? INBOX;
+  const path = project ? (boardOf(project.path, noteIndex.notes) ?? project.path) : INBOX;
   await saveAll();
   const content = (await app.fileStore?.exists(path)) ? await vault.read(path) : "";
   const next = project
-    ? addProjectTask(content, taskText(task), project.key)
+    ? addProjectTask(
+        content,
+        taskText(task),
+        project.key,
+        project.key ? takenIds(project.key, noteIndex.notes) : [],
+      )
     : appendTask(content, taskText(task));
-  await done(path, `Added to ${noteTitle(path)}`, () => vault.save(path, next));
+  await done(path, `Added to ${project?.name ?? noteTitle(path)}`, () => vault.save(path, next));
 }
 
 export async function addEntry(text: string) {

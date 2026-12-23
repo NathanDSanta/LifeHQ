@@ -6,6 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **GitHub page**: every repository with its pull requests, issues, release, last push and local copy, and a tab for each one. In a repository: its README, your uncommitted changes (commit, push, pull, discard), commits with their differences, pull requests and issues (read, comment, open, close, merge), branches and releases. Making changes needs new permissions on your GitHub App; the GitHub guide says which.
+- **Match a repository with a folder** anywhere on this computer, or clone it.
+- **READMEs** in repository notes.
+- **Projects are folders**: an overview with tasks, GitHub, time and notes, a board note, and any other notes. Single-note projects keep working and can be turned into a folder.
+- **The board checks GitHub**: moving a task to a state that needs a pull request asks which one, and can open or merge it there. Starting a task offers to make its branch.
+- **Timer**: asks if you're doing what your week says, and starts only if you say yes. Optional breaks, and the time you spent on each thing.
+- **Pick several notes** in the sidebar with Shift+click, to drag or delete them together.
+- **Delete** in the week, with the key or a button.
+- **Instagram pictures**: a person with an Instagram name and no picture of your own gets theirs when you open the note, if Instagram allows it.
+
+### Changed
+
+- The dashboard is first in the sidebar, and Ctrl+1 to Ctrl+7 follow its order.
+- A project opens on its overview instead of its board.
+
+### Fixed
+
+- Dragging cards and notes didn't work in the desktop app on some systems.
+- A missing permission on GitHub was reported as a used-up limit.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

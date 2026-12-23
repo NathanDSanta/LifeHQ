@@ -89,11 +89,11 @@ class Planner {
   async pin(item: string, start: Date, end: Date, from?: Block) {
     await this.choose(
       (c) => ({
+        ...c,
         pins: [
           ...c.pins.filter((p) => !(from?.pinned && p.item === item && p.start === from.start)),
           { item, start: start.toISOString(), end: end.toISOString() },
         ],
-        skips: c.skips,
       }),
       from,
     );
@@ -102,8 +102,42 @@ class Planner {
   /** Lets the planner move a block again. */
   async unpin(block: Block) {
     await this.choose((c) => ({
+      ...c,
       pins: c.pins.filter((p) => !(p.item === block.item && p.start === block.start)),
-      skips: c.skips,
+    }));
+  }
+
+  /** Takes one block of a hobby or project off the week, without planning it elsewhere. */
+  async remove(block: Block) {
+    const same = (x: { item: string; start: string }) =>
+      x.item === block.item && x.start === block.start;
+    await this.choose(
+      (c) => ({
+        ...c,
+        pins: c.pins.filter((p) => !same(p)),
+        cuts: [...(c.cuts ?? []), { item: block.item!, start: block.start, end: block.end }],
+      }),
+      block,
+    );
+  }
+
+  /** Puts a removed block back where it was. */
+  async putBack(block: Block) {
+    await this.choose((c) => ({
+      ...c,
+      cuts: (c.cuts ?? []).filter((x) => !(x.item === block.item && x.start === block.start)),
+    }));
+    await this.pin(block.item!, new Date(block.start), new Date(block.end));
+  }
+
+  /** Leaves an event of your calendar out of the week, or shows it again. */
+  async hide(event: Fixed, on = true) {
+    await this.choose((c) => ({
+      ...c,
+      hidden: [
+        ...(c.hidden ?? []).filter((h) => h.id !== event.id),
+        ...(on ? [{ id: event.id, end: event.end }] : []),
+      ],
     }));
   }
 
@@ -112,6 +146,7 @@ class Planner {
     const week = isoDate(monday);
     const inWeek = (start: string) => isoDate(planWindow(new Date(start)).from) === week;
     await this.choose((c) => ({
+      ...c,
       pins: c.pins.filter((p) => !(on && p.item === item && inWeek(p.start))),
       skips: [
         ...c.skips.filter((k) => !(k.item === item && k.week === week)),
@@ -127,6 +162,8 @@ class Planner {
     this.choices = {
       pins: next.pins.filter((p) => Date.parse(p.end) > from.getTime()),
       skips: next.skips.filter((k) => k.week >= isoDate(from)),
+      cuts: (next.cuts ?? []).filter((c) => Date.parse(c.end) > from.getTime()),
+      hidden: (next.hidden ?? []).filter((h) => Date.parse(h.end) > from.getTime()),
     };
     // The block that was dragged away must not be kept where it was.
     if (moved && this.plan)
@@ -170,6 +207,8 @@ class Planner {
           this.error = String(error);
         }
       } else this.fixed = [];
+      const hidden = new Set(this.choices.hidden?.map((h) => h.id));
+      this.fixed = this.fixed.filter((f) => !hidden.has(f.id));
       const plan = makePlan({
         now,
         fixed: this.fixed,

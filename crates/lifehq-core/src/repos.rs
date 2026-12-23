@@ -8,6 +8,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -16,6 +17,8 @@ use serde::Serialize;
 /// How deep below the chosen folder clones are looked for: folder/owner/name.
 const DEPTH: usize = 3;
 const TIMEOUT: Duration = Duration::from_secs(120);
+/// One thing at a time changes clones: the background update, or you.
+pub(crate) static CHANGING: Mutex<()> = Mutex::new(());
 
 /// One clone, and how it stands next to its remote.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -95,6 +98,7 @@ pub fn status(path: &Path) -> LocalRepo {
 
 /// Fetches, then moves the branch forward if that loses nothing.
 pub fn update(path: &Path) -> LocalRepo {
+    let _turn = CHANGING.lock().unwrap_or_else(|e| e.into_inner());
     let fetched = git(path, &["fetch", "--quiet", "--prune", "origin"]);
     let before = status(path);
     if let Err(error) = fetched {
@@ -151,18 +155,31 @@ fn github_name(url: &str) -> Option<String> {
 
 /// Runs git in a clone and returns what it printed, or the last line of its complaint. It
 /// never waits for a password, runs the clone's hooks, or takes longer than two minutes.
-fn git(path: &Path, args: &[&str]) -> Result<String, String> {
+pub(crate) fn git(path: &Path, args: &[&str]) -> Result<String, String> {
+    run_git(path, args, false)
+}
+
+/// The same for something you asked for yourself: the clone's hooks run, your password
+/// window may open, and it may take ten minutes.
+pub(crate) fn git_asked(path: &Path, args: &[&str]) -> Result<String, String> {
+    run_git(path, args, true)
+}
+
+fn run_git(path: &Path, args: &[&str], asked: bool) -> Result<String, String> {
     let mut command = Command::new("git");
+    command.arg("-C").arg(path);
+    if !asked {
+        command
+            .args(["-c", "core.hooksPath=/dev/null"])
+            // No password windows either: this runs by itself, every few minutes.
+            .env("GIT_ASKPASS", "")
+            .env("SSH_ASKPASS_REQUIRE", "never")
+            .env("GIT_OPTIONAL_LOCKS", "0");
+    }
+    let timeout = if asked { TIMEOUT * 5 } else { TIMEOUT };
     command
-        .arg("-C")
-        .arg(path)
-        .args(["-c", "core.hooksPath=/dev/null"])
         .args(args)
-        // No password windows either: this runs by itself, every few minutes.
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("GIT_ASKPASS", "")
-        .env("SSH_ASKPASS_REQUIRE", "never")
-        .env("GIT_OPTIONAL_LOCKS", "0")
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -183,7 +200,7 @@ fn git(path: &Path, args: &[&str]) -> Result<String, String> {
     let status = loop {
         match child.try_wait().map_err(|e| e.to_string())? {
             Some(status) => break status,
-            None if started.elapsed() > TIMEOUT => {
+            None if started.elapsed() > timeout => {
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err("Git took too long".to_string());
@@ -196,6 +213,11 @@ fn git(path: &Path, args: &[&str]) -> Result<String, String> {
         return Ok(text(out).trim_end().to_string());
     }
     let complaint = text(err);
+    if asked && complaint.lines().count() > 1 {
+        // A hook or a refused push explains itself over several lines.
+        let lines: Vec<&str> = complaint.lines().filter(|l| !l.trim().is_empty()).collect();
+        return Err(lines[lines.len().saturating_sub(8)..].join("\n"));
+    }
     let line = complaint.lines().rfind(|l| !l.trim().is_empty());
     Err(line
         .unwrap_or("Git failed")

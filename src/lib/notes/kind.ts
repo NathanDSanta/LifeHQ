@@ -5,13 +5,15 @@ import { diaryDay } from "../vault/tasks";
 import { photoFolder } from "./contact";
 import { unquote } from "./fields";
 
-export type NoteKind = "day" | "person" | "place" | "project" | "repo" | "hobbies" | "note";
+export type NoteKind =
+  "day" | "person" | "place" | "project" | "board" | "repo" | "hobbies" | "note";
 
 const KINDS: Record<string, NoteKind> = {
   person: "person",
   contact: "person",
   place: "place",
   project: "project",
+  board: "board",
   repo: "repo",
   hobbies: "hobbies",
 };

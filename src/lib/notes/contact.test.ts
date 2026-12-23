@@ -9,6 +9,7 @@ import {
   photoName,
   readContact,
 } from "./contact";
+import { wantsPicture } from "./instagram";
 
 describe("contact notes", () => {
   it("recognises people", () => {
@@ -45,5 +46,19 @@ describe("contact notes", () => {
   it("starts new contacts with every field", () => {
     expect(isContact(contactTemplate("Bo"))).toBe(true);
     expect(readContact("People/Bo.md", contactTemplate("Bo")).relationship).toBe(5);
+  });
+});
+
+describe("Instagram pictures", () => {
+  const now = Date.parse("2026-12-23");
+  const auto = "Attachments/People/Ana/2026-12-01 instagram.jpg";
+  it("never replace one of your own, and are asked for once a week", () => {
+    const ask = (photo: string | null, asked?: string) =>
+      wantsPicture({ instagram: "@ana", photo }, asked, now);
+    expect(ask(null)).toBe(true);
+    expect(ask(auto, "2026-12-01")).toBe(true);
+    expect(ask(auto, "2026-12-20")).toBe(false);
+    expect(ask("Attachments/People/Ana/2026-12-04 153012.jpg")).toBe(false);
+    expect(wantsPicture({ instagram: "", photo: null }, undefined, now)).toBe(false);
   });
 });

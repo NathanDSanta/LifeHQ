@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
-  import { openExternal } from "../app/external";
+  import { repoPage } from "../github/page.svelte";
   import { notify } from "../ui/notify.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { github } from "../github/githubStore.svelte";
@@ -110,12 +110,12 @@
 {#if project?.repo}
   {@const repo = project.repo}
   <div class="actions">
-    <button class="ghost" onclick={() => openExternal(`https://github.com/${repo}`)}>
-      <LucideIcon name="external-link" /> GitHub
+    <button class="ghost" onclick={() => repoPage.open(repo)}>
+      <LucideIcon name="git-branch" /> Repository
     </button>
     {#if github.notePath(repo)}
       <button class="ghost" onclick={() => app.open(github.notePath(repo)!)}>
-        <LucideIcon name="git-branch" /> Its note
+        <LucideIcon name="file-text" /> Its note
       </button>
     {/if}
   </div>
