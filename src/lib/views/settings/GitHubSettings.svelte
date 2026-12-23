@@ -3,12 +3,16 @@
   import { app } from "../../app/state.svelte";
   import { openExternal } from "../../app/external";
   import { isTauri } from "../../fs/tauriStore";
-  import { notify } from "../../cmdline/notify.svelte";
+  import { notify } from "../../ui/notify.svelte";
   import LucideIcon from "../../ui/icons/LucideIcon.svelte";
   import { gh, type DeviceCode } from "../../github/api";
   import { github } from "../../github/githubStore.svelte";
   import type { GitHubSettings } from "../../github/settings";
   import { TRIGGERS, type TaskState, type Trigger } from "../../projects/states";
+  import { describeRepo } from "../../repos/repos";
+  import { repoMenu } from "../../repos/repoMenu";
+  import { localRepos } from "../../repos/repoStore.svelte";
+  import { contextMenu } from "../../ui/menu.svelte";
   import Row from "./Row.svelte";
 
   const GUIDE = "https://github.com/NathanDSanta/LifeHQ/wiki/GitHub#make-your-github-app";
@@ -103,6 +107,39 @@
   }
 </script>
 
+<h3>Local copies</h3>
+<p class="note">
+  LifeHQ fetches every 15 minutes and moves a branch forward when that loses nothing. A copy with
+  changes or commits of your own is left alone, and you're told.
+</p>
+<Row label="Folder with your repositories" hint={localRepos.folder ?? "Not chosen yet"}>
+  {#if localRepos.folder}
+    <button class="ghost" onclick={() => localRepos.setFolder(null)}>Stop</button>
+    <button disabled={localRepos.busy} onclick={() => localRepos.update()}>
+      {localRepos.busy ? "Updating" : "Update now"}
+    </button>
+  {/if}
+  <button onclick={() => localRepos.chooseFolder()}>
+    {localRepos.folder ? "Change…" : "Choose…"}
+  </button>
+</Row>
+{#each localRepos.list as repo (repo.path)}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="repo" oncontextmenu={(e) => contextMenu.show(e, repoMenu(repo))}>
+    <label title="Update it by itself">
+      <input
+        type="checkbox"
+        checked={!localRepos.alone.includes(repo.path)}
+        onchange={(e) => localRepos.leaveAlone(repo, !e.currentTarget.checked)}
+      />
+      {repo.repo ?? repo.name}
+    </label>
+    <span class="muted small" title={repo.path}>
+      {[repo.branch, describeRepo(repo).long].filter(Boolean).join(" · ")}
+    </span>
+  </div>
+{/each}
+
 <h3>Your GitHub App</h3>
 <p class="note">
   LifeHQ signs in as a GitHub App that you make once (about 5 minutes), installed only on the
@@ -123,7 +160,7 @@
     type="text"
     value={s.appSlug}
     spellcheck="false"
-    placeholder="lifehq-yourname"
+    placeholder="my-lifehq"
     onchange={(e) => update({ appSlug: (e.currentTarget as HTMLInputElement).value })}
   />
 </Row>
@@ -172,6 +209,7 @@
     >
       <input
         type="checkbox"
+        class="switch"
         checked={status.moves}
         onchange={(e) => github.setMoves((e.currentTarget as HTMLInputElement).checked)}
       />
@@ -270,89 +308,94 @@
 
 <style>
   h3 {
-    margin: 1.4rem 0 0.2rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+    margin: 32px 0 4px;
+    color: var(--text);
+    font-size: 15px;
   }
   h3:first-child {
     margin-top: 0;
   }
   .note {
-    margin: 0.2rem 0 0.5rem;
-    font-size: 0.86rem;
+    margin: 4px 0 8px;
+    font-size: 14px;
     color: var(--muted);
     line-height: 1.45;
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
   }
   .code {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.9rem 1rem;
-    margin: 0.4rem 0;
-    border: 1px solid var(--line);
+    gap: 8px;
+    padding: 14px 16px;
+    margin: 6px 0;
+    background: var(--deep);
     border-radius: var(--radius-sm);
   }
   .code p {
     margin: 0;
   }
   .big {
-    font: 600 1.8rem var(--mono, monospace);
-    letter-spacing: 0.12em;
-    padding: 0.3rem 0.9rem;
+    font: 500 28px var(--mono, monospace);
+    padding: 4px 14px;
   }
   .buttons {
     display: flex;
-    gap: 0.4rem;
+    gap: 6px;
+  }
+  .repo {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 6px 0;
+  }
+  .repo label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .repo span {
+    text-align: right;
   }
   .state {
-    padding: 0.6rem 0.75rem;
-    margin: 0.45rem 0;
-    border: 1px solid var(--line);
+    padding: 10px 12px;
+    margin: 8px 0;
+    background: var(--deep);
     border-radius: var(--radius-sm);
   }
   .state-row {
     display: flex;
-    gap: 0.35rem;
+    gap: 6px;
     align-items: center;
   }
   .mark {
-    width: 2.4rem;
+    width: 40px;
     text-align: center;
     font-family: var(--mono, monospace);
   }
   .label {
     flex: 1;
-    font-weight: 600;
+    font-weight: 500;
   }
   .icon {
-    padding: 0.3rem;
+    padding: 4px;
   }
   .triggers {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 1rem;
-    margin-top: 0.5rem;
-    font-size: 0.84rem;
+    gap: 4px 16px;
+    margin-top: 8px;
+    font-size: 13px;
   }
   .triggers label {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 6px;
   }
   .add {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
+    gap: 6px;
+    margin-top: 4px;
   }
 </style>

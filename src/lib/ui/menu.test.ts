@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tidy } from "./menu.svelte";
 import { movePaths } from "../sidebar/icons.svelte";
-import { foldersOf } from "../cmdline/completions";
 
 const item = (label: string) => ({ label, run: () => {} });
 
@@ -21,15 +20,5 @@ describe("icon choices", () => {
       "Workshop.md": "hammer",
     });
     expect(movePaths(chosen, "Work", null)).toEqual({ "Workshop.md": "hammer" });
-  });
-});
-
-describe("folder completion", () => {
-  it("lists every folder that holds a note", () => {
-    const notes = [
-      { path: "A/B/c.md", title: "c", content: "" },
-      { path: "d.md", title: "d", content: "" },
-    ];
-    expect(foldersOf(notes)).toEqual(["A", "A/B"]);
   });
 });

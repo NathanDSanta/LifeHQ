@@ -79,7 +79,7 @@ impl Vault {
         Ok(fs::read(self.resolve(rel)?)?)
     }
 
-    /// Like [`Vault::write`], for binary files such as 3D models.
+    /// Like [`Vault::write`], for binary files such as pictures.
     pub fn write_bytes(&self, rel: &str, bytes: &[u8]) -> Result<()> {
         let path = self.resolve(rel)?;
         if let Some(parent) = path.parent() {

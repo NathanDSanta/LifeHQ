@@ -1,29 +1,53 @@
 # First steps
 
-## 1. Your vault
+## 1. Write
 
-Everything you write is saved as `.md` files in your **vault** folder (by default `Documents/LifeHQ`). You can open the same folder in Obsidian or any text editor. Change it in **Settings → General → Vault folder**.
+LifeHQ opens on **Today**: a blank page with the date. Start typing. It saves by itself.
 
-## 2. Write in your diary
+- Press **Ctrl+T** when you _start_ writing. The time stands in the margin, so a long entry keeps the time you began.
+- Click the date to pick another day, or use the arrows that show next to it.
 
-Click the diary icon in the top bar (or press **Space d d**). You land on today's page.
+Everything is saved as `.md` files in one folder (`Documents/LifeHQ` unless you change it in **Settings → General → Folder**). A new folder starts empty: LifeHQ doesn't put example notes in it, and a day only gets a file once you write something.
 
-- Press **Ctrl+T** when you _start_ writing. LifeHQ adds a heading with the current time, like `## 21:40`, so a long entry keeps the time you began.
-- Use the arrows on the banner to move between days.
-- LifeHQ uses Vim keys by default: press **i** to type and **Esc** to stop. Don't use Vim? Turn it off in **Settings → Editor** and LifeHQ behaves like a normal editor with Ctrl shortcuts. See [Keys and commands](Keys-and-commands).
+## 2. Find or do
 
-## 3. The dashboard
+**Ctrl+K** opens one line for everything: type a note's name, something the app can do ("new person", "light") or a day ("next friday"). **Enter** opens it, **Ctrl+Enter** opens a note beside the one you're in.
 
-**Dashboard** shows widgets: clock, today's diary, tasks, calendar, music, notes and a quick-note box. Click **Edit** to rearrange it (see [Dashboard](Dashboard)).
+## 3. Add a task without leaving
 
-## 4. Try the 3D hub
+**Ctrl+Shift+N** opens a small window. Write the task as you'd say it:
 
-Click **3D hub** in the top bar. Click the desk to write in your diary through a little console, or click the sofa to sit down. See [The 3D hub](3D-Hub).
+> Finish the lab report friday 2h high
 
-## 5. Keep it running
+The day, the length and the priority light up as LifeHQ understands them. Click one below the line to keep it as plain words. `@thesis` puts the task in that project. **Tab** switches to a diary entry or a new note.
 
-Closing the window hides LifeHQ to the tray (the icon near your clock). Use the tray menu to open it again, show the desktop companion, or quit.
+## 4. Look around
+
+The pages are in the sidebar:
+
+- **Tasks**: every task in every note, by when it's due.
+- **Week**: your week, planned around your timetable. Drag anything to move it. See [Your week](Planner).
+- **Map**: your places. See [Places and map](Places-and-map).
+- **Projects**: how far along each one is, and a board for each. See [GitHub](GitHub).
+- **Dashboard**: widgets, for a second screen. See [Dashboard](Dashboard).
+
+Your notes and folders are under them. **Music** and **Settings** are at the bottom.
+
+## 5. Right-click
+
+Most of what you can do with something is in its right-click menu: a note, a folder, a task, a block of the week, a pin on the map, a card, a project, a note's title. If you're looking for a button, try that first.
+
+## 6. Keep it running
+
+Closing the window hides LifeHQ to the tray (the icon near your clock), so the week, sync and your local repositories stay up to date. Use the tray menu to open it again or to quit.
 
 ## Settings
 
-**Settings** (the gear in the top bar, **Space a s** or `:Settings`) opens over the app, not as a tab: **Esc**, the **×** or a click outside closes it and you are back where you were. It has a list of categories on the left: **General** (vault name and folder), **Appearance**, **Editor**, **Keymaps**, **Desktop**, **Sync**, **Backups**, **Server**, and the **Danger zone** at the bottom. The danger zone holds what can't be undone easily: emptying the trash, resetting keymaps, the dashboards or the whole app, and deleting the vault. Each one asks first; resetting the app and deleting the vault want you to type a word to be sure. Deleting the vault moves its folder to your system trash.
+**Settings** (at the bottom of the sidebar, or **Ctrl+,**) opens over the app; **Esc** or a click outside closes it.
+
+- **General**: light or dark, folder colours, and where your notes are.
+- **Shortcuts**: click one, then press the keys you want.
+- **Week**: your day, Google Calendar, and how you get to places.
+- **GitHub**: local copies, your GitHub App, and the states project tasks go through.
+- **Sync**, **Backups** and **Server**.
+- The **Danger zone**: emptying the trash, resetting shortcuts, dashboards or the whole app, and deleting everything. Each one asks first; the last two want you to type a word to be sure.

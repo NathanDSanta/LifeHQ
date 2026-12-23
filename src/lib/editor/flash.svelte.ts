@@ -1,13 +1,12 @@
 import { StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemirror/view";
-import { getCM } from "@replit/codemirror-vim";
 import { blockStarts, findMatches, labelMatches, nextMatch, type FlashMatch } from "./flashLabels";
 
 /**
- * flash.nvim for notes. Three ways in, as in the config:
- *  s  jump: type a few letters, then the label of the match to teleport there.
- *  S  blocks: every heading, list item and paragraph gets a label straight away.
- *  /  search: like Vim's search with labels on top; Enter goes to the next match, <C-s> hides labels.
+ * Moving around a note without the mouse, after flash.nvim. Three ways in:
+ *  jump: type a few letters, then the label of the match to land there.
+ *  blocks: every heading, list item and paragraph gets a label straight away.
+ *  search: Enter goes to the next match, Ctrl+S hides the labels.
  */
 export type FlashMode = "jump" | "blocks" | "search";
 
@@ -58,7 +57,7 @@ class Flash {
   mode = $state<FlashMode | null>(null);
   pattern = $state("");
   showLabels = $state(true);
-  /** The last search, for n and N. */
+  /** The last search, for F3 and Shift+F3. */
   lastPattern = "";
   private view: EditorView | null = null;
   private matches: FlashMatch[] = [];
@@ -144,7 +143,7 @@ class Flash {
     this.view = null;
   }
 
-  /** n and N: the next or previous match of the last search, centred like "nzzzv". */
+  /** F3 and Shift+F3: the next or previous match of the last search. */
   repeat(view: EditorView, backwards: boolean) {
     if (!this.lastPattern) return;
     const doc = view.state.doc.toString();
@@ -153,12 +152,11 @@ class Flash {
   }
 }
 
-/** Moves the cursor (extending a visual selection), keeping it centred like "zz". */
+/** Moves the cursor to the middle of the screen; with text selected, the selection grows to it. */
 export function moveCursor(view: EditorView, pos: number) {
-  const visual = getCM(view)?.state.vim?.visualMode;
-  const anchor = view.state.selection.main.anchor;
+  const { anchor, empty } = view.state.selection.main;
   view.dispatch({
-    selection: visual ? { anchor, head: pos } : { anchor: pos },
+    selection: empty ? { anchor: pos } : { anchor, head: pos },
     effects: EditorView.scrollIntoView(pos, { y: "center" }),
   });
 }

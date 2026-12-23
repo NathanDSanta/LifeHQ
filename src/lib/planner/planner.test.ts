@@ -397,4 +397,52 @@ describe("planning the week", () => {
     const thisWeek = plan.blocks.filter((b) => b.item === "g" && b.start < at(21, 0));
     expect(thisWeek.map((b) => b.id).sort()).toEqual(["g~1", "g~2"]);
   });
+
+  it("plans around what you put somewhere yourself, and only there", () => {
+    const items = [
+      item({ id: "report", title: "Report", due: "2026-12-18", minutes: 120 }),
+      item({ id: "guitar", title: "Guitar", kind: "hobby", minutes: 120 }),
+    ];
+    const pins = [{ item: "guitar", start: at(16, 10), end: at(16, 11, 30) }];
+    const plan = makePlan({
+      now: NOW,
+      fixed: [],
+      items,
+      places: [],
+      settings,
+      choices: { pins, skips: [] },
+    });
+    const guitar = plan.blocks.filter((b) => b.item === "guitar" && b.start < at(21, 0));
+    expect(guitar[0]).toMatchObject({ start: at(16, 10), end: at(16, 11, 30), pinned: true });
+    // The week's other half hour is planned as usual, and nothing lands on the pin.
+    expect(guitar.reduce((sum, b) => sum + minutesBetween(b.start, b.end), 0)).toBe(120);
+    expect(overlaps(plan)).toBeNull();
+
+    // Moved to the evening: the old place is free again.
+    const moved = makePlan({
+      now: NOW,
+      fixed: [],
+      items,
+      places: [],
+      settings,
+      previous: plan,
+      choices: { pins: [{ item: "guitar", start: at(16, 20), end: at(16, 22) }], skips: [] },
+    });
+    const now = moved.blocks.filter((b) => b.pinned);
+    expect(now.map((b) => b.start)).toEqual([at(16, 20)]);
+    expect(overlaps(moved)).toBeNull();
+  });
+
+  it("leaves a hobby out of one week without calling it a miss", () => {
+    const items = [item({ id: "guitar", title: "Guitar", kind: "hobby", minutes: 120 })];
+    const input = { now: NOW, fixed: [], items, places: [], settings };
+    const plan = makePlan({
+      ...input,
+      previous: makePlan(input),
+      choices: { pins: [], skips: [{ item: "guitar", week: "2026-12-14" }] },
+    });
+    expect(plan.blocks.every((b) => b.start >= new Date(2026, 11, 21).toISOString())).toBe(true);
+    expect(plan.blocks.length).toBeGreaterThan(0);
+    expect(plan.unplaced).toEqual([]);
+  });
 });

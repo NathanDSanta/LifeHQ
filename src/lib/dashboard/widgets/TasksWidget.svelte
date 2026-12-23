@@ -1,28 +1,39 @@
 <script lang="ts">
-  import { app } from "../../app/state.svelte";
   import { noteIndex } from "../../app/noteIndex.svelte";
+  import { taskTitle } from "../../planner/items";
+  import { changeNote, taskMenu } from "../../planner/taskMenu";
+  import { contextMenu } from "../../ui/menu.svelte";
+  import { ease } from "../../ui/motion";
+  import { dayLabel } from "../../vault/daily";
+  import { plainLinks } from "../../vault/links";
+  import { slide } from "svelte/transition";
   import { findTasks, toggleTaskLine, type Task } from "../../vault/tasks";
 
-  const open = $derived(noteIndex.notes.flatMap(findTasks).filter((t) => !t.done));
+  const open = $derived(
+    noteIndex.notes
+      .flatMap(findTasks)
+      .filter((t) => !t.done)
+      .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999")),
+  );
 
-  async function toggle(task: Task) {
-    if (!app.vault) return;
-    const content = await app.vault.read(task.path);
-    await app.vault.save(task.path, toggleTaskLine(content, task.line));
-    await noteIndex.reload();
-  }
+  const toggle = (task: Task) =>
+    changeNote(task.path, (content) => toggleTaskLine(content, task.line));
 </script>
 
 <ul>
   {#each open as task (task.path + task.line)}
-    <li>
+    <li
+      out:slide={{ duration: 260, delay: 300, easing: ease }}
+      oncontextmenu={(e) => contextMenu.show(e, taskMenu(task))}
+    >
       <label>
         <input type="checkbox" onchange={() => toggle(task)} />
-        <span>{task.text}</span>
+        <span class="title">{plainLinks(taskTitle(task.text))}</span>
+        {#if task.due}<span class="muted small">{dayLabel(task.due)}</span>{/if}
       </label>
     </li>
   {:else}
-    <li class="muted">All done. Nice.</li>
+    <li class="muted">Nothing to do.</li>
   {/each}
 </ul>
 
@@ -31,17 +42,15 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    overflow: auto;
-    height: 100%;
   }
   label {
     display: flex;
-    gap: 0.5rem;
-    align-items: baseline;
-    padding: 0.25rem 0;
+    gap: 10px;
+    align-items: center;
+    min-height: 32px;
     cursor: pointer;
   }
-  input {
-    accent-color: var(--accent);
+  .title {
+    flex: 1;
   }
 </style>

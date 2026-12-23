@@ -1,7 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
-import { notify } from "../cmdline/notify.svelte";
+import { notify } from "../ui/notify.svelte";
 import { isTauri } from "../fs/tauriStore";
 import { noteIcons } from "../sidebar/icons.svelte";
 import { boards, BOARDS_PATH } from "../dashboard/boardStore.svelte";

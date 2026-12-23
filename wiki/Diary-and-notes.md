@@ -1,100 +1,66 @@
 # Diary and notes
 
-## Diary
+## The diary
 
-Each day is one file: `Diary/2026/12 December/2026-12-03.md`. It is created the first time you open that day.
+**Today** is today's page. Each day is one file, `Diary/2026/12 December/2026-12-03.md`, made when you write the first words in it.
 
-| Action            | How                                          |
-| ----------------- | -------------------------------------------- |
-| Open today        | **Space d d** (Vim mode) or **Ctrl+D**       |
-| Stamp the time    | **Ctrl+T**                                   |
-| Move between days | the arrows on the banner, or **Space d n/p** |
-| Fix a time        | Just edit the text: `## 21:15`               |
-| Backdate an entry | `## 08:30 (written later)`                   |
-
-Every diary page starts with a **banner**: the date, the week and day of the year, how many entries and open tasks it has, and arrows to the next and previous day.
+- **Ctrl+T** stamps the time. In the file it's a heading, `## 21:40`; on the page the time stands in the margin. Click it to change it.
+- Click the date for a month to pick a day from. Days with something written have a dot.
+- The grey line under the date sums the day up: events, when you're home, time planned, tasks due. Click it to see them.
 
 ## Writing
 
-Notes look rendered while you write, like Obsidian: headings are big, `**bold**` is bold, `- [ ]` is a checkbox you can click. The Markdown marks come back only on the line your cursor is on. Open several notes at once as tabs, and split the window to see two side by side (see [Keys and commands](Keys-and-commands)).
+Notes look finished while you write: `**bold**` is bold, `- [ ]` is a box you can tick. The Markdown marks come back only on the line you're on.
 
-## Banners
-
-Every note can have a banner at the top. Add these lines to the note's frontmatter, or run `:Banner https://…`:
-
-```yaml
----
-banner: https://example.com/picture.jpg # or a picture in your vault: Pictures/lake.jpg
-banner_icon: 🌱
----
-```
-
-Choose where banners show in **Settings → Appearance** (every note, only diary notes and notes with a picture, or none).
+- **The title** is the file's name. Click it and type to rename the note; links to it follow.
+- **The grey line** under it says what the note knows: a person's birthday, a place's address, a project's open tasks. Click it to change those **properties** in a small window. A note without any shows nothing; right-click its title → **Properties** to add some.
+- **Links here** lists the notes that link to this one, beside the text when there's room and below it when there isn't.
+- The number of words is at the bottom right.
 
 ## Links
 
-Type `[[` and a list of everything you can link to opens: notes first, then pictures and other files. Keep typing to narrow it (letters in order work too: `lhq` finds LifeHQ), move with the arrows or **Ctrl+N** / **Ctrl+P**, and pick with **Enter** or **Tab**. Type `#` after a note's name to link to one of its headings, e.g. `[[LifeHQ#Plans]]`. If nothing fits, the last line makes a link to a new note. Show a different label with `[[Ana Ruiz|Ana]]`. Links show as coloured chips; click one to open it (Ctrl+click on the line you are editing). At the bottom of each note, **Linked from** lists every note that links to it, with the line around the link. It stays at the bottom while you scroll.
+Type `[[` and pick a note, a picture or another file. Letters in order are enough: `lhq` finds LifeHQ. `#` after a note's name links to one of its headings, and `[[Ana Ruiz|Ana]]` shows another word. If nothing fits, the last line makes a link to a new note.
 
-## Folder indexes (hubs)
-
-Any folder can have an **index**: a plain `Index.md` file that lists everything inside the folder and keeps that list up to date. It makes folders show up as hubs in Obsidian's graph and gives you a page to write an introduction to the folder.
-
-- Right-click a folder in the sidebar and pick **Add an Index note**. A **≡** shows next to the folder.
-- Click the **≡** (or right-click → **Remove the Index note**) to turn it off. If you wrote your own text in `Index.md`, LifeHQ asks before deleting it.
-- The list sits between `%% Begin LifeHQ index %%` and `%% End LifeHQ index %%`. Write anything you like above or below it; LifeHQ only rewrites the part between the markers.
-- A sub-folder that also has an index is linked as `[[Folder/Index|Folder]]`.
+Rest the pointer on a link to peek at what's behind it; click it to go there.
 
 ## Tasks
 
-Write `- [ ] Something to do` in any note: a project note, today's diary, anywhere. Add `📅 2026-12-24` to give it a due date.
+Write `- [ ] Something to do` in any note, or use **Ctrl+Shift+N** (see [First steps](First-steps)). A task can carry a few signs, which show as small grey words:
 
-The **Tasks** page (the checklist icon in the top bar, or **Space a t**) is for checking, not writing: it shows what is **overdue**, what is for **today** (due today, or written in today's diary), what is **upcoming** and the rest. Ticking a box there edits the original note; click a task's note name to jump to that line.
+| In the file     | Means                                                       |
+| --------------- | ----------------------------------------------------------- |
+| `📅 2026-12-24` | due that day                                                |
+| `⏳ 2026-12-20` | do it that day                                              |
+| `⏱ 2h`          | how long it takes                                           |
+| `⏫`            | priority: 🔺 highest, ⏫ high, 🔼 medium, 🔽 low, ⏬ lowest |
+| `#skippable`    | leave it out when the week is full                          |
+
+You don't have to write them: right-click a task on the **Tasks** page to set its day, priority, length or state.
+
+The **Tasks** page gathers them all: late, today, coming up, someday. Ticking one there ticks it in its note. Tasks without a project go to `Inbox.md`.
+
+## People
+
+**Ctrl+K → New person** makes a note in `People/`. Its grey line holds their birthday, Instagram, phone and how close you are (drag the ring). Drop or paste a picture on the note to give them a face; every picture stays in a gallery under your stories, in `Attachments/People/<name>/`.
+
+## Covers and icons
+
+A `cover` is a picture across the top of a note: set the property `banner` to a picture's path or web address. Right-click a note or a folder in the sidebar → **Change icon** for another icon.
 
 ## The sidebar
 
-The sidebar on the left shows your vault under its name (double-click the name to change it, or set it in **Settings → General**). Folders and notes each have an icon that fits what they are (a notebook for the diary, people for contacts…); run `:Icon heart` in a note for another one (`:Icon!` puts the default back). Folders are coloured along one gradient, and the folders inside a folder share its colour, so related things look related. Pick the gradient (or none) in **Settings → Appearance**. **Space e** or **Ctrl+B** hides the sidebar.
+Drag a note onto a folder to move it there, or onto the empty space to move it to the top. **+** makes a note, a person, a place, a project or a folder. Double-click the list's heading to rename it. Folders are plain grey; give them colours in **Settings → General**.
 
-Drag a note or folder onto a folder to move it there, or onto the empty space below to move it to the top. Links to it are updated for you.
+**Delete** moves a note to the `.trash` folder, and a message lets you **Undo**. Empty it in **Settings → Danger zone**.
 
-## Right-click menus
+### Folder indexes
 
-Right-click shows only what you can do with the thing under the pointer:
+Right-click a folder → **Add an Index note** for an `Index.md` that lists what's inside and stays up to date. Write above or below the list; LifeHQ only rewrites the part between its two markers. Removing it asks first if you wrote something there.
 
-- **A note** in the sidebar: open it to the right or below, change its icon, copy its link or path, duplicate, show it in your file manager, rename, delete.
-- **A folder**: new note or folder inside it, add or remove its Index note, change its icon, rename, delete.
-- **The sidebar's empty space or the vault name**: new note, new folder, collapse every folder, rename the vault.
-- **A tab**: close it, close the others or those to the right, open it in a split, and the note actions above.
-- **Inside a note**: on a `[[link]]`, open it (or to the right, or create the note if it does not exist yet); on a web link, open or copy it; on a task, tick it; on selected words, cut, copy, turn them into a `[[link]]` or find them in the vault; and paste.
-- **A dot in the graph**: open, open to the right, show the notes around it, copy its link, rename, delete.
+## The graph
 
-## Deleting and renaming
+**Ctrl+G** shows the notes around the one you're in; **Ctrl+K → Graph of all notes** shows everything.
 
-**Delete** moves a note or folder into the vault's `.trash` folder, and a message lets you **Undo** it. Empty the trash in **Settings → Danger zone**. In a note, `:Delete` does the same (`:Delete!` skips the question).
-
-**Rename** (right-click, or `:Rename New name`) also rewrites every `[[link]]` to the note, so nothing breaks. Moving a folder fixes links that use its path.
-
-## Graph
-
-The **Graph** (the branching icon in the top bar, **Space a g**, or `:Graph`) draws every note as a dot and every link as a line. Dots are coloured like their top-level folder in the sidebar and grow with the number of links.
-
-- Click a dot to open the note; **Ctrl+click** or middle-click opens it to the right.
-- Drag a dot to move it, drag the background to pan, scroll to zoom, double-click the background to fit everything on screen.
-- Hover a dot to light up its links. Type in **Find a note** to pick out matching notes; **Enter** opens the first.
-- **Space a l** (or right-click a dot → **Local graph of this note**) shows only the notes a few links away from one note.
-- Tick **Missing notes** to see links to notes that don't exist yet (as rings); click one to create it. Untick **Unlinked notes** to hide notes with no links.
-
-Add a **Graph** widget to the dashboard for a small version.
-
-## Contacts
-
-A contact is a note in `People/` with `type: person`. Run `:Contact Ana Ruiz` to make one (or open it if it exists). The top of a contact shows:
-
-- **Name, Birthday, Instagram and Phone** on the right. Click a value to change it; Enter saves.
-- **Relationship**: a ring with a number from 0 to 10. Drag it up or down (or scroll, or use the arrow keys) to change it.
-- **A picture** on the left, sized for square and vertical photos (like Instagram's). Click it to upload one, drop an image on it, or copy a picture and press Ctrl+V while the contact is open. The arrow next to their Instagram handle opens their profile.
-
-Under the book icon you write your stories with that person, one `##` heading each. At the bottom, the **Gallery** keeps every picture you've uploaded, newest first; click one to see it big or to use it as their picture again. Pictures are saved in `Attachments/People/<name>/` in your vault.
-
-## Quick notes
-
-The **Quick note** widget appends a line to `Inbox.md`, to sort out later.
+- Click a dot to open its note, **Ctrl+click** to open it beside this one, right-click for the rest.
+- Drag a dot or the background, scroll to zoom, double-click to fit everything.
+- **Missing notes** shows links to notes that don't exist yet; click one to make it.

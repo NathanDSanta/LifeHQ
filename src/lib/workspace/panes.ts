@@ -1,23 +1,22 @@
 /**
- * Open files and how the window is split, as plain data so it is easy to test and save.
- * Like Neovim with splitright/splitbelow: a vertical split adds a column to the right,
- * a horizontal split adds a row below, inside the current column.
+ * Open tabs and how the window is split, as plain data so it is easy to test and save.
+ * A vertical split adds a column to the right, a horizontal one a row below, inside the
+ * current column.
  */
 
 export type TabKind =
-  "note" | "dashboard" | "tasks" | "music" | "graph" | "map" | "planner" | "hobbies" | "project";
+  "today" | "note" | "tasks" | "planner" | "map" | "projects" | "project" | "dashboard";
 
-/** Every kind of tab; saved tabs of any other kind (like the old Settings tab) are dropped. */
+/** Every kind of tab; saved tabs of any other kind (like the old Music tab) are dropped. */
 const TAB_KINDS: readonly string[] = [
+  "today",
   "note",
-  "dashboard",
   "tasks",
-  "music",
-  "graph",
-  "map",
   "planner",
-  "hobbies",
+  "map",
+  "projects",
   "project",
+  "dashboard",
 ];
 
 export interface Tab {
@@ -41,7 +40,7 @@ export interface Layout {
 
 export type Direction = "left" | "right" | "up" | "down";
 
-export const HOME: Tab = { kind: "dashboard" };
+export const HOME: Tab = { kind: "today" };
 
 export function emptyLayout(): Layout {
   return { columns: [[{ tabs: [HOME], active: 0 }]], focus: { col: 0, row: 0 } };
@@ -90,10 +89,12 @@ export function openTab(layout: Layout, tab: Tab): Layout {
   });
 }
 
-/** Replaces the current tab instead of adding one, like :e in Vim. */
+/** Shows a tab in place of the current one, or goes to it if it is already open. */
 export function replaceTab(layout: Layout, tab: Tab): Layout {
   const pane = focusedPane(layout);
-  if (!pane.tabs.length || pane.tabs.some((t) => sameTab(t, tab))) return openTab(layout, tab);
+  const open = pane.tabs.some((t) => sameTab(t, tab));
+  const onBoard = tab.kind === "dashboard" && !tab.board && activeTab(layout)?.kind === "dashboard";
+  if (!pane.tabs.length || open || onBoard) return openTab(layout, tab);
   return withFocusedPane(layout, (p) => ({
     ...p,
     tabs: p.tabs.map((t, i) => (i === p.active ? tab : t)),
@@ -120,7 +121,7 @@ export function closeTab(layout: Layout): Layout {
   return next;
 }
 
-/** Closes the focused pane and every tab in it, like :close. */
+/** Closes the focused pane and every tab in it. */
 export function closePane(layout: Layout): Layout {
   if (paneCount(layout) === 1) return layout;
   const { col, row } = layout.focus;
@@ -132,7 +133,7 @@ export function closePane(layout: Layout): Layout {
   return { columns, focus: { col: newCol, row: Math.max(newRow, 0) } };
 }
 
-/** Keeps only the focused pane, like :only. */
+/** Keeps only the focused pane. */
 export function onlyPane(layout: Layout): Layout {
   return { columns: [[focusedPane(layout)]], focus: { col: 0, row: 0 } };
 }
@@ -157,7 +158,7 @@ export function split(layout: Layout, kind: "vertical" | "horizontal", tab?: Tab
   return { columns, focus: { col, row: row + 1 } };
 }
 
-/** Moves the focus to the neighbouring pane, like <C-w>h/j/k/l. */
+/** Moves the focus to the neighbouring pane. */
 export function moveFocus(layout: Layout, direction: Direction): Layout {
   const { col, row } = layout.focus;
   if (direction === "up" || direction === "down") {

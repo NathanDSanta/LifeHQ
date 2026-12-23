@@ -1,21 +1,23 @@
 # Places and the map
 
-Places are notes too. Home, uni, church, the restaurant you like: each one is a note in `Places/`, with a card on top for its picture, address and location. The **map** (top bar, **Space a w** or `:Map`) pins them all.
+Places are notes too. Home, uni, church, the restaurant you like: each one is a note in `Places/`, with its address, location and pictures. The **Map** page pins them all.
 
 ## Make a place
 
-- `:Place Uni` makes `Places/Uni.md` (or opens it if it exists).
-- Or on the map: search an address and press **Enter**, pick a result and **Add as a place**. Right-clicking the map also works: **New place here…**.
+- On the map, right-click a spot → **New place here…**.
+- Or search an address there, press **Enter**, pick a result and **Add as a place**.
+- Or **Ctrl+K → New place**, and fill in where it is later.
 
-On the place's card:
+Click the grey line under the place's name to change:
 
 - **Kind**: home, uni, work, church, restaurant, café, shop, sport, outdoors, friends and family, health or other. It sets the pin's icon.
 - **Address**: write it, then the search button next to it finds it on the map.
 - **Location**: coordinates, or paste a **Google Maps** or **OpenStreetMap** link: LifeHQ keeps the coordinates.
-- **Getting there**: how you usually get there from home, like `bus 45m` or `car 15m`. The planner uses it for trips.
-- **Picture**: click, drop or paste (Ctrl+V) a picture. Every picture you add stays in the gallery under the note (`Attachments/Places/<place>/`); any of them can become the picture.
+- **Trip**: how you usually get there from home, like `bus 45m` or `car 15m`. The planner uses it for trips.
 
-What you write under the card shows in the map's preview.
+Drop or paste (Ctrl+V) a picture on the note, or right-click its title → **Add pictures**. Every picture you add stays in the gallery under the note (`Attachments/Places/<place>/`); any of them can become the picture.
+
+What you write in the note shows in the map's preview.
 
 In the file it looks like this:
 
@@ -40,7 +42,7 @@ Any note can also have a `location:`, and a link like `[Café Le Bistrot](geo:41
 
 - Click a pin for a preview like Google Maps': picture, kind, distance from home, address, the first lines of the note and what's **nearby**. **Open note** opens the full note; **Directions** opens Google Maps directions in your browser.
 - Typing in the search box filters your own places at once. **Enter** searches addresses.
-- The crosshair button shows all your places. The map follows the light or dark theme.
+- The crosshair button shows all your places. Right-click a pin for the same actions and to copy its coordinates.
 
 ## Where the map comes from
 

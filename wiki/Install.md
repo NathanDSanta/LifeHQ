@@ -25,7 +25,18 @@ The AppImage works on any Arch-based system.
    ./LifeHQ_*.AppImage
    ```
 
-To get a menu entry, move the AppImage to `~/Applications` and use a tool such as _Gear Lever_ or _AppImageLauncher_, or add a `.desktop` file (see [Desktop companion](Desktop-companion) for a niri example).
+To get a menu entry, move the AppImage to `~/Applications` and use a tool such as _Gear Lever_ or _AppImageLauncher_, or add a file `~/.local/share/applications/lifehq.desktop` yourself:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=LifeHQ
+Comment=Your life's headquarters
+Exec=/home/YOU/Applications/LifeHQ_amd64.AppImage
+Categories=Office;Utility;
+```
+
+Change `Exec=` to where your AppImage is. On Wayland with an NVIDIA card, see [Troubleshooting](Troubleshooting#the-window-is-blank-or-white-on-linux-wayland-nvidia) for a variable you may need there.
 
 ## Debian, Ubuntu, Fedora
 
@@ -33,7 +44,7 @@ Use `LifeHQ_x.y.z_amd64.deb` (Debian/Ubuntu: `sudo apt install ./LifeHQ_*.deb`) 
 
 ## First launch
 
-LifeHQ creates a vault folder at `Documents/LifeHQ` with a few welcome notes. You can pick a different folder (for example your existing Obsidian vault) in **Settings → General → Vault folder**. Continue with [First steps](First-steps).
+LifeHQ makes an empty folder at `Documents/LifeHQ` and opens on today's page. To use a folder you already have (an Obsidian vault, for example), choose it in **Settings → General → Folder**. LifeHQ doesn't add any example notes. Continue with [First steps](First-steps).
 
 ## Updating
 

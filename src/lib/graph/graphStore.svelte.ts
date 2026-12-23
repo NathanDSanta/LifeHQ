@@ -17,6 +17,10 @@ class GraphState {
 
 export const graphState = new GraphState();
 
+export function graphPalette() {
+  return app.settings.folderColors === "off" ? "ocean" : app.settings.folderColors;
+}
+
 /**
  * Node colours that match the sidebar: each top-level folder's colour from the
  * gradient, and the muted colour for notes at the top of the vault.
@@ -26,13 +30,13 @@ export function nodeColors(element: Element): (node: GraphNode) => string {
   const v = (name: string) => css.getPropertyValue(name).trim();
   const l = Number(v("--folder-l")) || 0.75;
   const c = Number(v("--folder-c")) || 0.12;
-  const palette = app.settings.folderColors;
+  // Plain folders in the sidebar still need telling apart here.
+  const palette = graphPalette();
   const range = paletteRange(palette);
   const folders = graphState.folders;
   const cache = new Map<string, string>();
   return (node) => {
     if (!node.group) return v("--muted");
-    if (palette === "off") return v("--muted");
     if (!range || palette === "accent") return v("--accent");
     let color = cache.get(node.group);
     if (!color) {

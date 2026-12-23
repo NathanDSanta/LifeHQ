@@ -2209,11 +2209,10 @@ dependencies = [
 
 [[package]]
 name = "lifehq"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "data-encoding",
- "libc",
  "lifehq-core",
  "serde",
  "serde_json",
@@ -2229,7 +2228,7 @@ dependencies = [
 
 [[package]]
 name = "lifehq-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "argon2",
  "base64 0.22.1",

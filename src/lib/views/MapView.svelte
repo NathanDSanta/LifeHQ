@@ -4,7 +4,7 @@
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { openExternal } from "../app/external";
-  import { notify } from "../cmdline/notify.svelte";
+  import { notify } from "../ui/notify.svelte";
   import { contextMenu } from "../ui/menu.svelte";
   import { dialog } from "../ui/dialog.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
@@ -164,6 +164,21 @@
       event.stopPropagation();
       select(pin, false);
     });
+    el.addEventListener("contextmenu", (event) =>
+      contextMenu.show(event, [
+        { label: "Open note", icon: "file-text", run: () => app.open(pin.path, pin.line) },
+        {
+          label: "Directions",
+          icon: "navigation",
+          run: () => openExternal(directionsUrl(pin.location)),
+        },
+        {
+          label: "Copy coordinates",
+          icon: "copy",
+          run: () => copy(formatLatLng(pin.location)),
+        },
+      ]),
+    );
     return el;
   }
 
@@ -204,7 +219,6 @@
 
   /** Enter searches addresses; typing only filters your own places. */
   async function searchKey(event: KeyboardEvent) {
-    event.stopPropagation();
     if (event.key === "Escape") {
       query = "";
       hits = [];
@@ -292,10 +306,9 @@
     if (!spot || !app.vault) return;
     const name = await dialog.prompt({
       title: "New place",
-      body: "It becomes a note in Places/, where you can add pictures and write about it.",
       value: spot.name,
       placeholder: "Name",
-      confirm: "Add place",
+      confirm: "Add",
     });
     if (!name?.trim()) return;
     const { path, content } = newPlace({
@@ -334,14 +347,14 @@
     <p class="failed">The map couldn't load: {failed}</p>
   {/if}
 
-  <aside class="panel" onkeydown={(e) => e.stopPropagation()} role="presentation">
+  <aside class="panel float">
     {#if selected}
       <article class="preview">
         <div class="cover" class:empty={!picture}>
           {#if picture}<img src={picture} alt="" />{:else}
             <LucideIcon name={category(selected.category).icon} size={34} />
           {/if}
-          <button class="close" title="Close (Esc)" onclick={() => (selectedId = null)}>
+          <button class="icon close" title="Close (Esc)" onclick={() => (selectedId = null)}>
             <LucideIcon name="x" size={15} />
           </button>
         </div>
@@ -354,17 +367,10 @@
           </p>
           <div class="actions">
             <button class="primary" onclick={() => app.open(selected!.path, selected!.line)}>
-              <LucideIcon name="external-link" size={14} /> Open note
+              Open note
             </button>
-            <button onclick={() => openExternal(directionsUrl(selected!.location))}>
+            <button class="ghost" onclick={() => openExternal(directionsUrl(selected!.location))}>
               <LucideIcon name="navigation" size={14} /> Directions
-            </button>
-            <button
-              class="icon"
-              title="Copy coordinates"
-              onclick={() => copy(formatLatLng(selected!.location))}
-            >
-              <LucideIcon name="copy" size={14} />
             </button>
           </div>
           {#if selected.address}
@@ -376,7 +382,7 @@
             <ul class="list">
               {#each nearby(selected, pins).slice(0, 5) as near (near.pin.id)}
                 <li>
-                  <button onclick={() => select(near.pin, true)}>
+                  <button class="ghost" onclick={() => select(near.pin, true)}>
                     <LucideIcon name={category(near.pin.category).icon} size={14} />
                     <span class="name">{near.pin.name}</span>
                     <span class="muted">{formatDistance(near.km)}</span>
@@ -393,7 +399,7 @@
         <input
           bind:value={query}
           onkeydown={searchKey}
-          placeholder="Your places, or an address + Enter"
+          placeholder="Find a place or an address"
           spellcheck="false"
         />
         {#if searching}<span class="muted">…</span>{/if}
@@ -404,10 +410,8 @@
           {#if spot.address}<p class="row">{spot.address}</p>{/if}
           <p class="muted small">{formatLatLng(spot.location)}</p>
           <div class="actions">
-            <button class="primary" onclick={addPlace}>
-              <LucideIcon name="map-pin" size={14} /> Add as a place
-            </button>
-            <button onclick={() => ((spot = null), draft?.remove())}>Cancel</button>
+            <button class="primary" onclick={addPlace}> Add as a place </button>
+            <button class="ghost" onclick={() => ((spot = null), draft?.remove())}>Cancel</button>
           </div>
         </article>
       {/if}
@@ -416,7 +420,7 @@
         <ul class="list">
           {#each matches as pin (pin.id)}
             <li>
-              <button onclick={() => select(pin, true)}>
+              <button class="ghost" onclick={() => select(pin, true)}>
                 <LucideIcon name={category(pin.category).icon} size={14} />
                 <span class="name">{pin.name}</span>
                 <span class="muted">{pin.address.split(",")[0]}</span>
@@ -430,7 +434,7 @@
         <ul class="list">
           {#each hits as hit (hit.lat + "," + hit.lng)}
             <li>
-              <button onclick={() => pickHit(hit)}>
+              <button class="ghost" onclick={() => pickHit(hit)}>
                 <LucideIcon name="map-pin" size={14} />
                 <span class="name">{hit.name}</span>
                 <span class="muted">{hit.address.split(",").slice(1, 3).join(",")}</span>
@@ -443,17 +447,15 @@
         <p class="muted small">No address found for “{searched}”.</p>
       {/if}
       {#if !query && !spot}
-        <p class="muted small hint">
-          {pins.length
-            ? `${pins.length} place${pins.length === 1 ? "" : "s"} on the map. Right-click the map to add one.`
-            : "No places yet: search an address, or right-click the map, to add your first."}
-        </p>
+        {#if !pins.length}
+          <p class="muted small hint">Right-click the map to add your first place.</p>
+        {/if}
       {/if}
     {/if}
   </aside>
 
   {#if pins.length}
-    <button class="fit" title="Show all my places" onclick={fitAll}>
+    <button class="icon fit" title="Show all my places" onclick={fitAll}>
       <LucideIcon name="locate" size={16} />
     </button>
   {/if}
@@ -472,6 +474,7 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
+    border-radius: var(--radius) 0 0 0;
     background: var(--panel-2);
   }
   .canvas {
@@ -486,51 +489,35 @@
   }
   .panel {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    width: min(22rem, calc(100% - 1.5rem));
-    max-height: calc(100% - 1.5rem);
-    overflow: auto;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--panel) 94%, transparent);
-    backdrop-filter: blur(8px);
-    box-shadow: var(--shadow);
-    z-index: 2;
+    width: min(320px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 6px;
+    overflow: auto;
   }
   .search {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.7rem;
-    border-radius: var(--radius-sm);
-    background: var(--panel-2);
+    gap: 10px;
+    padding: 0 10px;
     color: var(--muted);
   }
   .search input {
     flex: 1;
     min-width: 0;
-    border: 0;
-    background: transparent;
+    height: 36px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
     color: var(--text);
-    outline: none;
-    font: inherit;
-  }
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
   }
   h3 {
-    margin: 0.4rem 0.3rem 0;
-    font-size: 0.78rem;
-    font-weight: 600;
+    margin: 8px 10px 4px;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .list {
     list-style: none;
@@ -539,22 +526,16 @@
   }
   .list button {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
     width: 100%;
-    padding: 0.4rem 0.45rem;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-  }
-  .list button:hover {
-    background: var(--panel-2);
+    padding: 0 10px;
+    gap: 10px;
+    color: var(--muted);
   }
   .list .name {
     flex: 1;
     min-width: 0;
+    text-align: left;
+    color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -564,32 +545,32 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.82rem;
-  }
-  .muted {
-    color: var(--muted);
+    font-size: 13px;
   }
   .small {
-    margin: 0.2rem 0.3rem;
-    font-size: 0.85rem;
+    margin: 4px 10px 8px;
   }
   .credit {
-    margin: 0 0.3rem;
-    font-size: 0.72rem;
+    margin: 4px 10px;
+    font-size: 12px;
     color: var(--muted);
   }
   .preview {
-    margin: -0.6rem;
+    margin: -6px;
   }
   .cover {
     position: relative;
-    height: 10.5rem;
-    border-radius: var(--radius) var(--radius) 0 0;
-    overflow: hidden;
     display: grid;
     place-items: center;
-    background: color-mix(in srgb, var(--accent) 16%, var(--panel-2));
-    color: var(--accent);
+    height: 168px;
+    overflow: hidden;
+    color: var(--muted);
+  }
+  .cover.empty {
+    height: 56px;
+  }
+  .cover.empty :global(> svg) {
+    display: none;
   }
   .cover img {
     width: 100%;
@@ -598,100 +579,92 @@
   }
   .close {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    padding: 0.3rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    top: 10px;
+    right: 10px;
   }
   .body {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding: 0.85rem 0.9rem 0.9rem;
+    gap: 12px;
+    padding: 16px;
+  }
+  .cover.empty + .body {
+    margin-top: -56px;
+    padding-right: 56px;
   }
   .meta {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    margin: -0.25rem 0 0;
+    gap: 6px;
+    margin-top: -8px;
     color: var(--muted);
-    font-size: 0.88rem;
   }
-  .actions {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+  .body h3 {
+    margin: 8px 0 -8px;
   }
-  .actions button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-  .actions .icon {
-    padding: 0.35rem 0.5rem;
+  .body .list {
+    margin: 0 -10px;
   }
   .row {
     display: flex;
-    gap: 0.45rem;
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    gap: 8px;
   }
   .row :global(svg) {
     flex: none;
-    margin-top: 0.15rem;
+    margin-top: 3px;
     color: var(--muted);
   }
   .excerpt {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.45;
+    color: var(--soft);
   }
   .spot {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.5rem 0.4rem;
+    gap: 8px;
+    padding: 10px;
+  }
+  .spot .small {
+    margin: 0;
   }
   .fit {
     position: absolute;
-    right: 0.6rem;
-    bottom: 7.4rem;
+    right: 10px;
+    bottom: 120px;
     z-index: 2;
-    padding: 0.4rem;
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow);
   }
   .map-page :global(.pin) {
-    padding: 0 0 0.25rem;
-    border: 0;
+    min-height: 0;
+    padding: 0 0 4px;
     background: none;
     cursor: pointer;
+    transition: none;
   }
   .map-page :global(.pin .drop) {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 32px;
+    height: 32px;
     border: 2px solid var(--panel);
     border-radius: 50% 50% 50% 0;
     transform: rotate(-45deg);
     background: var(--accent);
-    color: var(--panel);
-    box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
-    transition: transform var(--quick);
+    color: var(--on-accent);
+    transition: transform var(--move);
   }
   .map-page :global(.pin .drop svg) {
     transform: rotate(45deg);
   }
+  .map-page :global(.pin:hover .drop) {
+    transform: rotate(-45deg) scale(1.1);
+  }
   .map-page :global(.pin.home .drop) {
     background: var(--text);
+    color: var(--bg);
   }
   .map-page :global(.pin.spot .drop) {
-    width: 1.55rem;
-    height: 1.55rem;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     background: color-mix(in srgb, var(--accent) 60%, var(--panel));
   }
   .map-page :global(.pin.draft .drop) {
@@ -701,12 +674,31 @@
     z-index: 3;
   }
   .map-page :global(.pin.selected .drop) {
-    transform: rotate(-45deg) scale(1.3);
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent),
-      0 3px 10px rgb(0 0 0 / 0.35);
+    transform: rotate(-45deg) scale(1.25);
+    box-shadow: 0 0 0 4px var(--accent-bg);
+  }
+  .map-page :global(.maplibregl-ctrl-group) {
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+  .map-page :global(.maplibregl-ctrl-group button) {
+    border-radius: 0;
+    background: none;
+  }
+  :global([data-theme="dark"]) .map-page :global(.maplibregl-ctrl-icon) {
+    filter: invert(1);
   }
   .map-page :global(.maplibregl-ctrl-attrib) {
-    font-size: 0.7rem;
+    font-size: 11px;
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    color: var(--muted);
+  }
+  .map-page :global(.maplibregl-ctrl-attrib a) {
+    color: inherit;
+  }
+  :global([data-theme="dark"]) .map-page :global(.maplibregl-ctrl-attrib-button) {
+    filter: invert(1);
   }
 </style>

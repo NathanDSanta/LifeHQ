@@ -485,6 +485,6 @@ mod tests {
             "a (conflict pc d) 2.md"
         );
         assert_eq!(free_name(dir.path(), "b.md"), "b.md");
-        assert_eq!(device_label("Alyosha's laptop!"), "Alyosha s laptop");
+        assert_eq!(device_label("Kitchen's laptop!"), "Kitchen s laptop");
     }
 }

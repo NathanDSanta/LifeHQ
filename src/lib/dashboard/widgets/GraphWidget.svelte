@@ -45,16 +45,15 @@
     overflow: hidden;
   }
   p {
-    margin: 0.5rem 0;
-    font-size: 0.85rem;
+    margin: 8px 0;
   }
   .more {
     position: absolute;
     right: 0;
     bottom: 0;
-    font-size: 0.78rem;
+    font-size: 13px;
     color: var(--muted);
-    padding: 0.2rem 0.4rem;
+    padding: 4px 6px;
   }
   .more:hover {
     color: var(--text);

@@ -135,7 +135,7 @@ export class Vault {
     return this.store.exists(indexPath(folder));
   }
 
-  /** Turns a folder into a hub by adding Index.md with a live list of its contents. */
+  /** Adds an Index.md to a folder, with a live list of its contents. */
   async enableIndex(folder: string): Promise<void> {
     if (await this.isIndexed(folder)) return;
     const list = await this.buildList(folder);

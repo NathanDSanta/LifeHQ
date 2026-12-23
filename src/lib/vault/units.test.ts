@@ -1,6 +1,6 @@
 import { insertStamp } from "./daily";
 import { parseNote, writeNote } from "./frontmatter";
-import { findLinks } from "./links";
+import { findLinks, plainLinks } from "./links";
 import { hasOwnText, indexList, withIndexList } from "./folderIndex";
 
 describe("insertStamp", () => {
@@ -34,6 +34,15 @@ describe("findLinks", () => {
       { target: "Ana Ruiz", label: "Ana", embed: false },
       { target: "2026-12-02", label: "2026-12-02", embed: true },
     ]);
+  });
+});
+
+describe("plainLinks", () => {
+  it("keeps the words of note links and web or place links", () => {
+    expect(plainLinks("Coffee with [[Ana Ruiz|Ana]] at [Café](geo:41.98,2.82)")).toBe(
+      "Coffee with Ana at Café",
+    );
+    expect(plainLinks("![pic](a.png) and [site](https://x.org)")).toBe("![pic](a.png) and site");
   });
 });
 

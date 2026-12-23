@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { notify } from "../../cmdline/notify.svelte";
+  import { notify } from "../../ui/notify.svelte";
   import { ago } from "../../sync/api";
   import { syncApi } from "../../sync/api";
   import { sync } from "../../sync/sync.svelte";
@@ -75,6 +75,7 @@
   >
     <input
       type="checkbox"
+      class="switch"
       checked={o.syncEnabled}
       disabled={!o.paired}
       onchange={(e) => setOptions({ enabled: e.currentTarget.checked })}
@@ -103,6 +104,7 @@
   <Row label="Local network" hint="Find devices on the same Wi-Fi or LAN.">
     <input
       type="checkbox"
+      class="switch"
       checked={o.lan}
       onchange={(e) => setOptions({ lan: e.currentTarget.checked })}
     />
@@ -166,23 +168,23 @@
 
 <style>
   .devices {
-    margin-top: 0.6rem;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--line);
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--panel-2);
     border-radius: var(--radius-sm);
   }
   .head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.4rem;
+    margin-bottom: 6px;
     font-weight: 500;
   }
   .now {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
+    gap: 6px;
+    font-size: 13px;
   }
   .spin {
     display: inline-flex;
@@ -197,32 +199,32 @@
     display: grid;
     grid-template-columns: auto auto 1fr;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.3rem 0;
+    gap: 10px;
+    padding: 4px 0;
   }
   .name {
     font-weight: 500;
   }
   .dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--muted);
   }
   .dot.ok {
-    background: oklch(0.75 0.15 150);
+    background: var(--good);
   }
   .dot.bad {
     background: var(--danger);
   }
   .small {
-    font-size: 0.83rem;
-    margin: 0.2rem 0;
+    font-size: 13px;
+    margin: 4px 0;
   }
   .error {
     color: var(--danger);
   }
   .note {
-    margin-top: 0.9rem;
+    margin-top: 14px;
   }
 </style>

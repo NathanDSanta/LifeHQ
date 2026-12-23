@@ -12,7 +12,8 @@
     type Layout,
     type Placement,
   } from "./grid";
-  import Icon from "../ui/Icon.svelte";
+  import LucideIcon from "../ui/icons/LucideIcon.svelte";
+  import { contextMenu } from "../ui/menu.svelte";
 
   /**
    * One dashboard's grid of widgets. The dashboard tab and a popped-out dashboard
@@ -25,7 +26,6 @@
   }: { layout: Layout; editing: boolean; onchange: (next: Layout) => void } = $props();
 
   let gridEl = $state<HTMLElement>();
-  let picking = $state(false);
 
   /** The widget being dragged or resized, and where it would land. */
   let drag = $state<{
@@ -43,7 +43,6 @@
   function add(kind: string) {
     const type = widgetType(kind);
     if (type) onchange(addWidget(layout, kind, ...type.size));
-    picking = false;
   }
 
   function pointerCell(event: PointerEvent) {
@@ -116,21 +115,16 @@
         onchange={(e) => setGrid(layout.cols, +e.currentTarget.value)}
       />
     </label>
-    <div class="picker">
-      <button onclick={() => (picking = !picking)}>
-        <Icon name="plus" size={16} /> Add widget
-      </button>
-      {#if picking}
-        <div class="menu card">
-          {#each WIDGETS as type (type.kind)}
-            <button class="ghost" onclick={() => add(type.kind)}>
-              <Icon name={type.icon} size={16} />
-              {type.name}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </div>
+    <button
+      class="ghost"
+      onclick={(e) =>
+        contextMenu.showBelow(
+          e.currentTarget,
+          WIDGETS.map((w) => ({ label: w.name, icon: w.icon, run: () => add(w.kind) })),
+        )}
+    >
+      <LucideIcon name="plus" /> Add a widget
+    </button>
   </div>
 {/if}
 
@@ -154,22 +148,21 @@
   {#each layout.widgets as widget (widget.id)}
     {@const type = widgetType(widget.kind)}
     <article
-      class="widget card"
+      class="widget"
       class:lifted={drag?.id === widget.id}
       style:grid-area={area(widget)}
       animate:flip={{ duration: 240 }}
     >
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="title" onpointerdown={(e) => startDrag(e, widget, "move")}>
-        <Icon name={type?.icon ?? "file"} size={14} />
         <span>{type?.name ?? widget.kind}</span>
         {#if editing}
           <button
-            class="ghost remove"
+            class="ghost icon remove"
             onclick={() => onchange(removeWidget(layout, widget.id))}
             aria-label="Remove widget"
           >
-            <Icon name="x" size={14} />
+            <LucideIcon name="x" size={14} />
           </button>
         {/if}
       </div>
@@ -189,65 +182,42 @@
 </div>
 
 {#if editing && !layout.widgets.length}
-  <p class="empty muted">An empty dashboard: add widgets with “Add widget”.</p>
+  <p class="empty muted">Nothing on it yet.</p>
 {/if}
 
 <style>
   .edit-bar {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-  }
-  .edit-bar button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
+    gap: 16px;
   }
   label {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 8px;
     color: var(--muted);
   }
   label input {
-    width: 4rem;
-  }
-  .picker {
-    position: relative;
-  }
-  .menu {
-    position: absolute;
-    left: 0;
-    top: 2.6rem;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    padding: 0.3rem;
-    min-width: 12rem;
-  }
-  .menu button {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-start;
+    width: 64px;
   }
   /* Rows and columns share the space evenly, so widgets grow with the window. */
   .grid {
     flex: 1;
     display: grid;
-    gap: 0.9rem;
+    gap: 12px;
     min-height: 0;
     position: relative;
   }
-  /* Dashed cells behind the widgets while editing. */
+  /* The cells behind the widgets while editing. */
   .guides {
     grid-area: 1 / 1 / -1 / -1;
     display: grid;
-    gap: 0.9rem;
+    gap: 12px;
     pointer-events: none;
   }
   .slot {
-    border: 1px dashed var(--line);
     border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .widget {
     display: flex;
@@ -256,25 +226,29 @@
     overflow: hidden;
     position: relative;
     container-type: inline-size;
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
     transition:
       box-shadow var(--quick),
+      opacity var(--quick),
       transform var(--quick);
   }
   .grid.editing .widget {
     z-index: 1;
   }
   .widget.lifted {
-    transform: rotate(-1deg) scale(1.02);
+    transform: scale(1.02);
     opacity: 0.85;
+    box-shadow: var(--lift);
   }
   .title {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 0.8rem 0;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    flex: none;
+    height: 36px;
+    padding: 4px 8px 0 16px;
+    font-size: 13px;
     color: var(--muted);
   }
   .grid.editing .title {
@@ -282,38 +256,37 @@
   }
   .remove {
     margin-left: auto;
-    padding: 0.1rem;
+    width: 24px;
+    min-height: 24px;
   }
   .body {
     flex: 1;
     min-height: 0;
-    padding: 0.5rem 0.8rem 0.8rem;
+    padding: 4px 16px 16px;
     overflow: auto;
   }
   .resize {
     position: absolute;
-    right: 4px;
-    bottom: 4px;
-    width: 16px;
-    height: 16px;
+    right: 6px;
+    bottom: 6px;
+    width: 14px;
+    height: 14px;
     cursor: nwse-resize;
-    border-right: 3px solid var(--accent);
-    border-bottom: 3px solid var(--accent);
-    border-radius: 0 0 6px 0;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 8px 0;
   }
   .ghost-box {
     z-index: 2;
-    border: 2px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
     border-radius: var(--radius);
+    background: var(--accent-bg);
+    box-shadow: inset 0 0 0 2px var(--accent);
     pointer-events: none;
   }
   .ghost-box.bad {
-    border-color: var(--danger);
-    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    box-shadow: inset 0 0 0 2px var(--danger);
   }
   .empty {
     text-align: center;
-    margin: 0;
   }
 </style>

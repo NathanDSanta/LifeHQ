@@ -24,6 +24,20 @@ export function isoDate(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** How people name a day: "Today", "Friday" for the week ahead, "5 Jan" beyond it. */
+export function dayLabel(iso: string, now = new Date()): string {
+  const day = new Date(`${iso}T12:00`);
+  const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const away = Math.round((day.getTime() - noon.getTime()) / 86_400_000);
+  if (away >= -1 && away <= 1) return ["Yesterday", "Today", "Tomorrow"][away + 1];
+  if (away > 1 && away < 7) return day.toLocaleDateString(undefined, { weekday: "long" });
+  return day.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    ...(day.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+  });
+}
+
 /** 21:40 */
 export function clockTime(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;

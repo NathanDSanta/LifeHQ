@@ -1,7 +1,9 @@
 import type { EditorView } from "@codemirror/view";
 import { openExternal } from "../app/external";
-import { cmdline } from "../cmdline/cmdline.svelte";
-import { notify } from "../cmdline/notify.svelte";
+import { ui } from "../app/ui.svelte";
+import { runAction } from "../keys/actions";
+import { keys } from "../keys/keys.svelte";
+import { notify } from "../ui/notify.svelte";
 import type { MenuEntry } from "../ui/menu.svelte";
 import { toggleCheckbox } from "./livePreview";
 
@@ -84,13 +86,26 @@ export function editorMenu(view: EditorView, pos: number, links: LinkOpeners): M
       { label: "Copy", icon: "copy", run: () => copy(text) },
     );
   }
-  entries.push({ label: "Paste", icon: "clipboard-paste", run: () => paste(view) });
+  entries.push({ label: "Paste", icon: "clipboard-paste", run: () => paste(view) }, "-", {
+    label: "Stamp the time",
+    icon: "clock",
+    hint: keys.hint("diary.stamp"),
+    run: () => runAction("diary.stamp"),
+  });
+  if (!spot.task)
+    entries.push({
+      label: "Make this line a task",
+      icon: "square-check",
+      run: () => makeTask(view, pos),
+    });
   if (spot.selection && !spot.selection.includes("\n")) {
     const text = spot.selection.trim();
     entries.push(
       "-",
       { label: "Make it a link", icon: "link", hint: "[[ ]]", run: () => wrapLink(view) },
-      { label: "Find in the vault", icon: "search", run: () => cmdline.openSearch(text) },
+      { label: "Bold", icon: "bold", hint: "Ctrl+B", run: () => wrap(view, "**") },
+      { label: "Italic", icon: "italic", hint: "Ctrl+I", run: () => wrap(view, "*") },
+      { label: "Find in all notes", icon: "search", run: () => (ui.palette = text) },
     );
   }
   return entries;
@@ -122,6 +137,38 @@ function wrapLink(view: EditorView) {
   view.dispatch({
     changes: { from, to, insert: `[[${text}]]` },
     selection: { anchor: from + text.length + 4 },
+  });
+  view.focus();
+}
+
+/** Puts marks around the selected words, or takes them away when they are there. */
+export function wrap(view: EditorView, mark: string): boolean {
+  const { from, to } = view.state.selection.main;
+  const n = mark.length;
+  const { doc } = view.state;
+  const on =
+    doc.sliceString(from - n, from) === mark && doc.sliceString(to, to + n) === mark && from >= n;
+  view.dispatch({
+    changes: on
+      ? [
+          { from: from - n, to: from },
+          { from: to, to: to + n },
+        ]
+      : [
+          { from, insert: mark },
+          { from: to, insert: mark },
+        ],
+    selection: { anchor: on ? from - n : from + n, head: on ? to - n : to + n },
+  });
+  view.focus();
+  return true;
+}
+
+function makeTask(view: EditorView, pos: number) {
+  const line = view.state.doc.lineAt(pos);
+  const lead = /^(\s*)(?:[-*+] )?/.exec(line.text)!;
+  view.dispatch({
+    changes: { from: line.from + lead[1].length, to: line.from + lead[0].length, insert: "- [ ] " },
   });
   view.focus();
 }

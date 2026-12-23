@@ -11,7 +11,7 @@
     event.preventDefault();
     if (!text.trim() || !app.vault) return;
     const vault = app.vault;
-    const before = noteIndex.notes.find((n) => n.path === INBOX)?.content ?? "# Inbox\n\n";
+    const before = noteIndex.notes.find((n) => n.path === INBOX)?.content ?? "";
     await vault.save(INBOX, `${before}- ${text.trim()}\n`);
     text = "";
     saved = true;
@@ -21,7 +21,7 @@
 </script>
 
 <form onsubmit={capture}>
-  <input placeholder={saved ? "Saved to Inbox ✓" : "Capture a thought…"} bind:value={text} />
+  <input placeholder={saved ? "Saved to Inbox" : "Capture a thought"} bind:value={text} />
 </form>
 
 <style>
