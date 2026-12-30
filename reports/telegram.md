@@ -1,15 +1,19 @@
-LifeHQ progress (Claude)
+LifeHQ: project numbers, a full calendar and your diary's own names (Claude)
 
-Done:
+Two rounds. The first is merged (#51), the second is pull request #52. Not released yet.
 
-- App skeleton, CI and release workflows
-- Normal mode: diary (Ctrl+T), notes with Index.md folder toggle, tasks, music, editable widget dashboard
-- 3D hub: 4 rooms, 4 skins, character + pet, keyboard/mouse/controller, roaming, seats, console pop-ups, Blender import
-- Desktop companion, logo, website, wiki guides, 4-page PDF
+New:
+- Projects open on an overview: this week's time, what's due, a chart of four weeks and a ring of the tasks. Tabs for the board, the README, and everything on GitHub in columns.
+- A list of how a day felt, in the diary note's properties. Lists from Obsidian show as they are.
+- Month and year in the calendar, and any date.
+- Diary notes named like the ones from Obsidian, or in your own format. Old ones can be renamed with their links.
+- The graph plays how your notes were made and linked.
+- The music player shows and controls what other apps play.
+- Icons, figures and loading move a little.
 
-Now: building and testing on your Windows VM.
-Next: Windows screenshots, then release v0.1.0.
+Not tried yet: Windows, a real Google Calendar and a real GitHub account.
 
-PRs: https://github.com/NathanDSanta/LifeHQ/pulls?q=is%3Apr
-Guides: https://github.com/NathanDSanta/LifeHQ/wiki
-Sent 15:04 UTC.
+Pull request: https://github.com/NathanDSanta/LifeHQ/pull/52
+Screenshots and PDF: https://github.com/NathanDSanta/LifeHQ/tree/claude/round-report-1798670000/reports/round
+Website: https://nathandsanta.github.io/LifeHQ/
+Releases: https://github.com/NathanDSanta/LifeHQ/releases
