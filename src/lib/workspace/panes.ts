@@ -5,7 +5,7 @@
  */
 
 export type TabKind =
-  "today" | "note" | "tasks" | "planner" | "map" | "projects" | "project" | "dashboard";
+  "today" | "note" | "tasks" | "planner" | "map" | "projects" | "project" | "github" | "dashboard";
 
 /** Every kind of tab; saved tabs of any other kind (like the old Music tab) are dropped. */
 const TAB_KINDS: readonly string[] = [
@@ -16,6 +16,7 @@ const TAB_KINDS: readonly string[] = [
   "map",
   "projects",
   "project",
+  "github",
   "dashboard",
 ];
 
@@ -25,6 +26,8 @@ export interface Tab {
   path?: string;
   /** Which dashboard design, for dashboard tabs (none: the first one). */
   board?: string;
+  /** Which repository, for the GitHub page (none: all of them). */
+  repo?: string;
 }
 
 export interface Pane {
@@ -48,7 +51,10 @@ export function emptyLayout(): Layout {
 
 export function sameTab(a: Tab, b: Tab): boolean {
   return (
-    a.kind === b.kind && (a.path ?? "") === (b.path ?? "") && (a.board ?? "") === (b.board ?? "")
+    a.kind === b.kind &&
+    (a.path ?? "") === (b.path ?? "") &&
+    (a.board ?? "") === (b.board ?? "") &&
+    (a.repo ?? "") === (b.repo ?? "")
   );
 }
 

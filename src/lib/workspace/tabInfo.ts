@@ -12,15 +12,25 @@ export const PAGE_INFO: Record<PageKind, { title: string; icon: string }> = {
   map: { title: "Map", icon: "map" },
   projects: { title: "Projects", icon: "kanban" },
   project: { title: "Board", icon: "kanban" },
+  github: { title: "GitHub", icon: "git-branch" },
   dashboard: { title: "Dashboard", icon: "layout-dashboard" },
 };
 
 /** The pages in the sidebar, in order. */
-export const PAGES = ["today", "tasks", "planner", "map", "projects", "dashboard"] as const;
+export const PAGES = [
+  "dashboard",
+  "today",
+  "tasks",
+  "planner",
+  "map",
+  "projects",
+  "github",
+] as const;
 
 export function tabLabel(tab: Tab): string {
   if (tab.kind === "note") return noteTitle(tab.path ?? "");
   if (tab.kind === "project") return `${noteTitle(tab.path ?? "")} board`;
+  if (tab.kind === "github" && tab.repo) return tab.repo.split("/")[1];
   // A dashboard tab is named after the design it shows.
   if (tab.kind === "dashboard" && boards.list.length) return boards.get(tab.board).name;
   return PAGE_INFO[tab.kind].title;

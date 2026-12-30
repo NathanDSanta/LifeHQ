@@ -1,9 +1,10 @@
 <script lang="ts">
   import { noteIndex } from "../app/noteIndex.svelte";
   import { openExternal } from "../app/external";
-  import { workspace } from "../workspace/workspace.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { github } from "../github/githubStore.svelte";
+  import { repoPage } from "../github/page.svelte";
+  import { openBoard } from "../projects/open";
   import { pullStatus } from "../projects/automate";
   import { mentions, readProjects } from "../projects/projects";
   import { parseNote } from "../vault/frontmatter";
@@ -42,10 +43,7 @@
 {#if projects.length}
   <h3>Followed by</h3>
   {#each projects as project (project.path)}
-    <button
-      class="ghost item"
-      onclick={() => workspace.go({ kind: "project", path: project.path })}
-    >
+    <button class="ghost item" onclick={() => openBoard(project.path)}>
       <LucideIcon name="kanban" />
       <span class="title">{project.name}</span>
     </button>
@@ -58,7 +56,11 @@
   <h3>Pull requests</h3>
   {#each [...open, ...merged] as pull (pull.number)}
     {@const status = pullStatus({ state: pull.state, draft: pull.draft, mergedAt: pull.merged_at })}
-    <button class="ghost item" title={STATUS[status]} onclick={() => openExternal(pull.url)}>
+    <button
+      class="ghost item"
+      title={STATUS[status]}
+      onclick={() => repoPage.open(repo, "pulls", pull.number)}
+    >
       <span class={status}>
         <LucideIcon name={status === "merged" ? "git-merge" : "git-pull-request"} />
       </span>
@@ -75,16 +77,21 @@
 {#if commits.length}
   <h3>Latest commits</h3>
   {#each commits as commit (commit.sha)}
-    <button class="ghost item" onclick={() => commit.url && openExternal(commit.url)}>
+    <button class="ghost item" onclick={() => repoPage.open(repo, "commits", commit.sha)}>
       <LucideIcon name="git-commit-horizontal" />
       <span class="title">{commit.message.split("\n")[0]}</span>
       <span class="muted">{when(commit.date)}</span>
     </button>
   {/each}
 {/if}
-<button class="ghost out" onclick={() => openExternal(fields.url || `https://github.com/${repo}`)}>
-  <LucideIcon name="external-link" /> Open on GitHub
-</button>
+<div class="actions out">
+  <button class="ghost" onclick={() => repoPage.open(repo)}>
+    <LucideIcon name="git-branch" /> Manage it
+  </button>
+  <button class="ghost" onclick={() => openExternal(fields.url || `https://github.com/${repo}`)}>
+    <LucideIcon name="external-link" /> Open on GitHub
+  </button>
+</div>
 
 <style>
   p + p {
@@ -125,7 +132,6 @@
     color: var(--danger);
   }
   .out {
-    width: 100%;
     margin-top: 12px;
   }
 </style>

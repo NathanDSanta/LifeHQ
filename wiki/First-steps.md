@@ -28,7 +28,8 @@ The pages are in the sidebar:
 - **Tasks**: every task in every note, by when it's due.
 - **Week**: your week, planned around your timetable. Drag anything to move it. See [Your week](Planner).
 - **Map**: your places. See [Places and map](Places-and-map).
-- **Projects**: how far along each one is, and a board for each. See [GitHub](GitHub).
+- **Projects**: how far along each one is, with an overview and a board for each. See [GitHub](GitHub).
+- **GitHub**: all your repositories, and what you can do in each.
 - **Dashboard**: widgets, for a second screen. See [Dashboard](Dashboard).
 
 Your notes and folders are under them. **Music** and **Settings** are at the bottom.

@@ -140,6 +140,7 @@ pub fn open(app: &AppHandle, id: &str, title: &str) -> Result<(), String> {
         .title(title)
         .inner_size(1280.0, 800.0)
         .min_inner_size(420.0, 300.0)
+        .disable_drag_drop_handler()
         .build()
         .map_err(|e| e.to_string())?;
     if let (Some(w), Some(h)) = (placed.width, placed.height) {

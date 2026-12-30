@@ -54,6 +54,10 @@ export interface Block {
 export interface Choices {
   pins: { item: string; start: string; end: string }[];
   skips: { item: string; week: string }[];
+  /** Blocks of a hobby or project you deleted: that week asks for that much less. */
+  cuts?: { item: string; start: string; end: string }[];
+  /** Events of your calendar left out of the week here, until they end. */
+  hidden?: { id: string; end: string }[];
 }
 
 export const NO_CHOICES: Choices = { pins: [], skips: [] };
@@ -125,7 +129,13 @@ export function makePlan(input: PlanInput): Plan {
     .sort((a, b) => a.s - b.s);
   const trips = tripBlocks(fixed, input.places, settings.trips);
   const items = new Map(input.items.map((i) => [i.id, i]));
-  const { pins, skips } = input.choices ?? NO_CHOICES;
+  const { pins, skips, cuts = [] } = input.choices ?? NO_CHOICES;
+  /** What a hobby or project still asks for in the week a moment is in. */
+  const wanted = (item: Item, at: number) =>
+    item.minutes -
+    cuts
+      .filter((c) => c.item === item.id && startOfWeek(Date.parse(c.start)) === startOfWeek(at))
+      .reduce((sum, c) => sum + minutesBetween(c.start, c.end), 0);
   const pinned = pins.flatMap((pin, n) => {
     const item = items.get(pin.item);
     const s = Date.parse(pin.start);
@@ -191,7 +201,7 @@ export function makePlan(input: PlanInput): Plan {
     }
   };
   const stillNeeded = (item: Item, block: Block) =>
-    remainingFor(item, block, used) >= minutesBetween(block.start, block.end);
+    remainingFor(item, block, used, wanted) >= minutesBetween(block.start, block.end);
 
   // 4. What must happen first, then the skippable things, each by priority.
   const order = (a: Item, b: Item) =>
@@ -286,8 +296,8 @@ export function makePlan(input: PlanInput): Plan {
     week?: { s: number; e: number },
   ): number {
     let left = week
-      ? item.minutes - minutesIn(used.get(item.id) ?? [], week)
-      : remainingFor(item, null, used);
+      ? wanted(item, week.s) - minutesIn(used.get(item.id) ?? [], week)
+      : remainingFor(item, null, used, wanted);
     const pad = trip ? trip.minutes * MIN : 0;
     for (let tries = 0; left >= SHORTEST && tries < 40; tries++) {
       const length = left < item.session.min ? left : Math.min(left, item.session.max);
@@ -638,14 +648,19 @@ function taskWindow(item: Item, to: Date, earliest: number, settings: PlannerSet
   };
 }
 
-function remainingFor(item: Item, without: Block | null, used: Map<string, Block[]>): number {
+function remainingFor(
+  item: Item,
+  without: Block | null,
+  used: Map<string, Block[]>,
+  wanted: (item: Item, at: number) => number,
+): number {
   const blocks = (used.get(item.id) ?? []).filter((b) => b !== without && b.kind === item.kind);
   if (item.kind === "task")
     return item.minutes - blocks.reduce((sum, b) => sum + minutesBetween(b.start, b.end), 0);
   const block = without ?? blocks.at(-1);
   if (!block) return item.minutes;
   const ws = startOfWeek(Date.parse(block.start));
-  return item.minutes - minutesIn(blocks, { s: ws, e: ws + 7 * DAY });
+  return wanted(item, ws) - minutesIn(blocks, { s: ws, e: ws + 7 * DAY });
 }
 
 function minutesIn(blocks: Block[], week: { s: number; e: number }): number {

@@ -3,7 +3,7 @@
   import { noteIndex } from "../app/noteIndex.svelte";
   import { app } from "../app/state.svelte";
   import { ui } from "../app/ui.svelte";
-  import { moveInto } from "../app/fileActions";
+  import { deleteEntries, moveAll } from "../app/fileActions";
   import { renameVault, vaultMenu } from "../app/menus";
   import { runAction } from "../keys/actions";
   import { keys } from "../keys/keys.svelte";
@@ -16,6 +16,9 @@
   import { workspace } from "../workspace/workspace.svelte";
   import { dragged } from "./drag.svelte";
   import FileTree from "./FileTree.svelte";
+  import { clock, phase } from "../timer/timer";
+  import { studyTimer } from "../timer/timer.svelte";
+  import { selection, topmost } from "./selection.svelte";
   import IconPicker from "./IconPicker.svelte";
 
   let dropping = $state(false);
@@ -38,7 +41,21 @@
     dropping = false;
     const from = dragged.path;
     dragged.path = null;
-    if (from) void moveInto(from, "");
+    if (from) void moveAll(selection.with(from), "");
+  }
+
+  /** Delete deletes what's picked, or the row you're on; Esc picks nothing. */
+  function onKey(event: KeyboardEvent) {
+    if (event.key === "Escape" && selection.paths.length) {
+      event.stopPropagation();
+      return selection.clear();
+    }
+    if (event.key !== "Delete" || event.ctrlKey || event.altKey) return;
+    const row = (event.target as Element).closest<HTMLElement>("[data-path]")?.dataset.path;
+    const paths = selection.paths.length ? topmost(selection.paths) : row ? [row] : [];
+    if (!paths.length) return;
+    event.preventDefault();
+    void deleteEntries(paths);
   }
 
   function onPageMenu(event: MouseEvent, kind: (typeof PAGES)[number]) {
@@ -85,10 +102,12 @@
       {/each}
     </nav>
 
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
     <div
       class="notes"
       class:dropping
+      onkeydown={onKey}
+      onclick={(e) => !(e.target as Element).closest("[data-path]") && selection.clear()}
       oncontextmenu={(e) => contextMenu.show(e, vaultMenu())}
       ondragover={(e) => dragged.path && (e.preventDefault(), (dropping = true))}
       ondragleave={() => (dropping = false)}
@@ -111,6 +130,16 @@
     </div>
 
     <div class="foot">
+      <button class="ghost item" data-timer onclick={() => (ui.timer = !ui.timer)}>
+        <LucideIcon name="timer" />
+        {#if studyTimer.running}
+          {@const at = phase(studyTimer.running, studyTimer.now)}
+          <span>{at.resting ? "Break" : studyTimer.running.title}</span>
+          <span class="count" class:live={studyTimer.running.since !== null}>
+            {clock(at.resting ? (at.left ?? 0) : at.worked)}
+          </span>
+        {:else}<span>Timer</span>{/if}
+      </button>
       <button class="ghost item music" data-music onclick={() => (ui.music = !ui.music)}>
         <LucideIcon name="music" />
         <span>{music.title || "Music"}</span>
@@ -202,6 +231,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .live {
+    color: var(--accent) !important;
   }
   .count {
     font-size: 13px;

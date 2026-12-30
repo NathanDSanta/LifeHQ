@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { linkTasks, moves, pullStatus, type Activity, type PullInfo } from "./automate";
-import { addProjectTask, mentions, numberTasks, projectTasks, readProjects } from "./projects";
+import { linkTasks, moves, needs, pullStatus, type Activity, type PullInfo } from "./automate";
+import { boardOf, projectFolder } from "./folder";
+import {
+  addProjectTask,
+  mentions,
+  numberTasks,
+  projectTasks,
+  readProjects,
+  takenIds,
+} from "./projects";
 import { repoNote, repoPaths, type RepoInfo } from "./repoNotes";
 import { DEFAULT_STATES, normalizeStates } from "./states";
 import { parseNote } from "../vault/frontmatter";
@@ -237,5 +245,32 @@ describe("repository notes", () => {
       [...notes, moved],
     );
     expect([...paths.values()]).toEqual(["GitHub/LifeHQ repo.md", "Code/Kestrel.md"]);
+  });
+});
+
+describe("projects as folders", () => {
+  const inFolder = [
+    { path: "Projects/App/App.md", content: "---\ntype: project\nkey: APP\n---\n" },
+    { path: "Projects/App/App board.md", content: "---\ntype: board\n---\n- [ ] One APP-1" },
+    { path: "Projects/App/Ideas/Later.md", content: "- [ ] Two" },
+    { path: "Projects/Other.md", content: "- [ ] Not this one" },
+  ];
+  it("counts the tasks of every note in the folder", () => {
+    const [app] = readProjects(inFolder);
+    expect(projectTasks(app, inFolder).map((t) => t.title)).toEqual(["One", "Two"]);
+    expect(boardOf(app.path, inFolder)).toBe("Projects/App/App board.md");
+  });
+  it("still finds the folder when the note was renamed, and none for a single note", () => {
+    const renamed = [{ ...inFolder[0], path: "Projects/App/Main.md" }, inFolder[1]];
+    expect(projectFolder("Projects/App/Main.md", renamed)).toBe("Projects/App");
+    expect(projectFolder("Projects/Other.md", inFolder)).toBeNull();
+    expect(projectFolder("Alone.md", inFolder)).toBeNull();
+  });
+  it("numbers a new task after the ones in other notes", () => {
+    const taken = takenIds("APP", inFolder);
+    expect(addProjectTask("", "Three", "APP", taken)).toContain("Three APP-2");
+  });
+  it("knows which states need a pull request", () => {
+    expect(DEFAULT_STATES.map(needs)).toEqual([null, null, "open", "merged"]);
   });
 });

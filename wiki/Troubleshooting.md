@@ -58,7 +58,7 @@ On Windows this does not happen (it uses Microsoft Edge's engine).
   - `dashboards.json`, `icons.json`, `workspace.json`
   - `plan-choices.json`: what you pinned or skipped on the Week page
   - `github-tasks.json`: which GitHub events already moved which tasks
-- `.lifehq/plan.json` (the planned week) and `.lifehq/github.json` (what was read from GitHub) are in the vault but don't sync: each computer keeps its own.
+- `.lifehq/plan.json` (the planned week), `.lifehq/github.json` (what was read from GitHub) and `.lifehq/timer.json` (the running timer) are in the vault but don't sync: each computer keeps its own.
 
 ## Something else
 

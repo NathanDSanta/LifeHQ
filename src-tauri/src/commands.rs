@@ -176,3 +176,12 @@ pub fn music_scan(app: AppHandle, dir: String) -> CmdResult<Vec<AudioFile>> {
         .map_err(|e| e.to_string())?;
     find_audio_files(&dir).map_err(|e| e.to_string())
 }
+
+/// A person's picture from their public Instagram profile.
+#[tauri::command]
+pub async fn instagram_picture(handle: String) -> Result<lifehq_core::github::Picture, String> {
+    tauri::async_runtime::spawn_blocking(move || lifehq_core::instagram::picture(&handle))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())
+}

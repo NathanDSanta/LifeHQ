@@ -1,4 +1,5 @@
 import { noteTitle } from "../fs/path";
+import { inProject, projectFolder } from "./folder";
 import { parseNote } from "../vault/frontmatter";
 import { findTasks } from "../vault/tasks";
 import { taskMeta, taskTitle } from "../planner/items";
@@ -67,9 +68,10 @@ export function mentions(text: string, keys: string[]): string[] {
   return [...found];
 }
 
-/** The project's tasks: in its note, or anywhere if they link to it or carry its key. */
+/** The project's tasks: in its notes, or anywhere if they link to it or carry its key. */
 export function projectTasks(project: Project, notes: NoteText[]): ProjectTask[] {
   const title = noteTitle(project.path).toLowerCase();
+  const folder = projectFolder(project.path, notes);
   const tasks: ProjectTask[] = [];
   for (const note of notes) {
     const lines = note.content.split("\n");
@@ -79,7 +81,7 @@ export function projectTasks(project: Project, notes: NoteText[]): ProjectTask[]
       const links = [...task.text.matchAll(/\[\[([^\]|#]+)/g)].map((m) =>
         m[1].trim().toLowerCase(),
       );
-      if (note.path !== project.path && !id && !links.includes(title)) continue;
+      if (!inProject(note.path, project.path, folder) && !id && !links.includes(title)) continue;
       tasks.push({
         project,
         path: note.path,
@@ -128,11 +130,21 @@ export function numberTasks(content: string, key: string, taken: number[] = []):
   return changed ? lines.join("\n") : content;
 }
 
-/** A new task at the end of the project's note, with the next id. */
-export function addProjectTask(content: string, text: string, key: string | null): string {
+/** A new task at the end of a project's note, with the next id its other notes don't have. */
+export function addProjectTask(
+  content: string,
+  text: string,
+  key: string | null,
+  taken: number[] = [],
+): string {
   const base = content.replace(/\s*$/, "\n");
   const task = `${base}- [ ] ${text.trim()}\n`;
-  return key ? numberTasks(task, key) : task;
+  return key ? numberTasks(task, key, taken) : task;
+}
+
+/** The ids' numbers already used for a key, anywhere in some notes. */
+export function takenIds(key: string, notes: NoteText[]): number[] {
+  return notes.flatMap((n) => mentions(n.content, [key]).map((id) => Number(id.split("-")[1])));
 }
 
 function clean(value: string): string {

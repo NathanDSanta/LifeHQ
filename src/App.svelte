@@ -28,6 +28,9 @@
   import { planner } from "./lib/planner/plannerStore.svelte";
   import { github } from "./lib/github/githubStore.svelte";
   import { localRepos } from "./lib/repos/repoStore.svelte";
+  import { studyTimer } from "./lib/timer/timer.svelte";
+  import TimerPopover from "./lib/timer/TimerPopover.svelte";
+  import TimerPrompt from "./lib/timer/TimerPrompt.svelte";
   import { useStates } from "./lib/projects/states";
 
   const SHEETS = {
@@ -52,6 +55,7 @@
     void planner.start();
     void github.start();
     void localRepos.start();
+    void studyTimer.start();
     ready = true;
   });
 
@@ -107,6 +111,8 @@
     {/key}
   {/if}
   {#if ui.music}<MusicPopover />{/if}
+  {#if ui.timer}<TimerPopover />{/if}
+  <TimerPrompt />
   {#if ui.palette !== null}{#key ui.palette}<Palette />{/key}{/if}
   {#if ui.quickAdd !== null}{#key ui.quickAdd}<QuickAdd />{/key}{/if}
   <Notifications />

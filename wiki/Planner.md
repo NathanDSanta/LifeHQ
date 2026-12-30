@@ -9,9 +9,20 @@ It covers this week and the next, and plans again by itself a few seconds after 
 - **Drag** a task, hobby or project to another time, or drag its bottom edge to make it longer. It stays there (a pin shows it), and everything else is planned around it. **Esc** while dragging puts it back.
 - **Right-click** one to keep it at its time, let it move again, change its length, open its note or, for a hobby or project, **skip this week**.
 - **Tasks without a day** (top right) lists what the plan leaves alone. Drag one onto the week to give it a time.
+- **Delete**, or the bin in what opens when you click a block, takes it off. A hobby or project gets that much less time this week, a task is deleted from its note (it asks first), and an event of your timetable is only hidden here: it stays in Google Calendar. **Undo** brings any of them back.
 - **Time for each thing** shows how much time each hobby and project got, and what doesn't fit. A skipped one can come back from there.
 
 Your own choices are kept in `.lifehq/plan-choices.json` and sync, so every computer plans around them.
+
+## The timer
+
+When something in your week begins, LifeHQ asks **Are you doing it now?** The timer only starts if you say yes. **Timer**, at the bottom of the sidebar, starts one by hand for anything in today's plan or for something you type.
+
+- **25 and 5** or **50 and 10** tell you when to take a break and when to go back, with a soft sound. Breaks don't count as time spent.
+- It pauses by itself if the computer sleeps or LifeHQ is closed.
+- **Finish** writes the time down and offers to tick the task. The time shows in **Time for each thing** and in the project's overview. It's kept in `.lifehq/time.json`.
+
+It asks inside LifeHQ's window: there are no system notifications.
 
 ## What it plans
 
@@ -64,7 +75,7 @@ Fingerstyle: the songs from the book, then my own.
 
 ### Projects
 
-A project is a note with `type: project`. Its tasks are the ones in its note, plus tasks anywhere that link to it (`[[Band demo]]`). To give a project time every week, add the same lines as a hobby to its frontmatter:
+A project is a folder of notes ([more](GitHub#projects-and-their-repository)). Its tasks are the ones in those notes, plus tasks anywhere that link to it (`[[Band demo]]`). To give a project time every week, add the same lines as a hobby to its frontmatter:
 
 ```yaml
 ---

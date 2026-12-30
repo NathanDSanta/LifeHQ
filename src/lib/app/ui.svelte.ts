@@ -11,8 +11,11 @@ class Ui {
   /** The quick-add window, with the text it starts with. */
   quickAdd = $state<string | null>(null);
   music = $state(false);
+  timer = $state(false);
   /** A note just made: its title is ready to be typed over. */
   naming = $state<string | null>(null);
+  /** A board shown as the text it is, to edit a task's line. */
+  asText = $state<string | null>(null);
 
   openSettings(category?: string) {
     if (category) this.settingsCategory = category;

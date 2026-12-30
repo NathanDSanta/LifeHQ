@@ -1,6 +1,7 @@
 import { noteTitle, parentOf, joinPath } from "../fs/path";
 import { contactTemplate } from "../notes/contact";
 import { newPlace, placeFileName } from "../places/places";
+import { newProjectFiles } from "../projects/folder";
 import { dialog } from "../ui/dialog.svelte";
 import { notify } from "../ui/notify.svelte";
 import { tree } from "../sidebar/tree.svelte";
@@ -66,13 +67,10 @@ export async function newPlaceNote(name?: string | null) {
 export async function newProject(name?: string | null) {
   name ??= await ask("New project", "Its name");
   if (!name) return;
-  const key = name
-    .replace(/[^a-z0-9]/gi, "")
-    .replace(/^\d+/, "")
-    .slice(0, 3)
-    .toUpperCase();
-  const fields = ["type: project", ...(key.length > 1 ? [`key: ${key}`] : [])];
-  const path = joinPath("Projects", `${placeFileName(name)}.md`);
-  await openAt(path, `---\n${fields.join("\n")}\n---\n`);
-  return path;
+  const [main, board] = newProjectFiles(name, placeFileName(name));
+  if (app.vault && !(await app.fileStore?.exists(main.path)))
+    await app.vault.save(board.path, board.content);
+  tree.expand(parentOf(main.path));
+  await openAt(main.path, main.content);
+  return main.path;
 }

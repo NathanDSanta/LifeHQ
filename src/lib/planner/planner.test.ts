@@ -445,4 +445,21 @@ describe("planning the week", () => {
     expect(plan.blocks.length).toBeGreaterThan(0);
     expect(plan.unplaced).toEqual([]);
   });
+
+  it("doesn't plan a deleted block somewhere else", () => {
+    const items = [item({ id: "guitar", title: "Guitar", kind: "hobby", minutes: 120 })];
+    const input = { now: NOW, fixed: [], items, places: [], settings };
+    const before = makePlan(input);
+    const [gone] = before.blocks;
+    const cut = { item: "guitar", start: gone.start, end: gone.end };
+    const after = makePlan({
+      ...input,
+      previous: { ...before, blocks: before.blocks.filter((b) => b !== gone) },
+      choices: { pins: [], skips: [], cuts: [cut] },
+    });
+    const total = (blocks: typeof before.blocks) =>
+      blocks.reduce((sum, b) => sum + minutesBetween(b.start, b.end), 0);
+    expect(total(before.blocks) - total(after.blocks)).toBe(minutesBetween(gone.start, gone.end));
+    expect(after.unplaced).toEqual([]);
+  });
 });

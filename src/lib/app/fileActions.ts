@@ -4,6 +4,7 @@ import { saveAll } from "../editor/editors";
 import { baseName, joinPath, noteTitle, parentOf } from "../fs/path";
 import { isTauri } from "../fs/tauriStore";
 import { noteIcons } from "../sidebar/icons.svelte";
+import { selection } from "../sidebar/selection.svelte";
 import { tree } from "../sidebar/tree.svelte";
 import { dialog } from "../ui/dialog.svelte";
 import { makeLink } from "../vault/links";
@@ -74,38 +75,70 @@ export async function moveInto(path: string, folder: string) {
   await moveEntry(path, joinPath(folder, baseName(path)));
 }
 
-export async function deleteEntry(path: string, isDir: boolean) {
-  const name = shownName(path, isDir);
+/** Moves several at once, one after the other. */
+export async function moveAll(paths: string[], folder: string) {
+  selection.clear();
+  for (const path of paths) await moveInto(path, folder);
+}
+
+/** Asks, then moves notes and folders to the trash together. */
+export async function deleteEntries(paths: string[]) {
+  const isDir = (path: string) => !path.endsWith(".md");
+  const [only] = paths;
+  const folders = paths.filter(isDir).length;
   const sure = await dialog.confirm({
-    title: `Delete "${name}"?`,
-    body: isDir
-      ? "The folder and everything in it go to the vault's trash."
-      : "It goes to the vault's trash, so you can bring it back.",
+    title:
+      paths.length === 1
+        ? `Delete "${shownName(only, isDir(only))}"?`
+        : `Delete ${paths.length} things?`,
+    body: [
+      paths.length > 1 &&
+        paths
+          .slice(0, 6)
+          .map((p) => shownName(p, isDir(p)))
+          .join("\n") + (paths.length > 6 ? `\nand ${paths.length - 6} more` : ""),
+      folders
+        ? "Folders go with everything in them. It all goes to the vault's trash."
+        : `${paths.length === 1 ? "It goes" : "They go"} to the vault's trash, so you can bring ${
+            paths.length === 1 ? "it" : "them"
+          } back.`,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     confirm: "Delete",
     danger: true,
   });
-  if (sure) await trashEntry(path, name);
+  if (sure) await trashEntries(paths);
 }
 
-/** Moves to .trash without asking, with an Undo button. */
-export async function trashEntry(path: string, name = shownName(path, !path.endsWith(".md"))) {
+async function trashEntries(paths: string[]) {
   await saveAll();
-  workspace.forget(path);
-  let where: string;
-  try {
-    where = await vault().trash(path);
-  } catch (error) {
-    return notify.show(`Could not delete: ${String(error)}`, "error");
+  selection.clear();
+  const gone: { path: string; where: string }[] = [];
+  for (const path of paths) {
+    workspace.forget(path);
+    try {
+      gone.push({ path, where: await vault().trash(path) });
+      await noteIcons.forget(path);
+    } catch (error) {
+      notify.show(`Could not delete ${baseName(path)}: ${String(error)}`, "error");
+    }
   }
-  await noteIcons.forget(path);
   await afterChange();
-  notify.show(`Deleted "${name}"`, "info", 6000, {
-    label: "Undo",
-    run: async () => {
-      await vault().restore(where, path);
-      await afterChange();
+  if (!gone.length) return;
+  const name = baseName(gone[0].path).replace(/\.md$/i, "");
+  notify.show(
+    gone.length === 1 ? `Deleted "${name}"` : `Deleted ${gone.length} things`,
+    "info",
+    6000,
+    {
+      label: "Undo",
+      run: async () => {
+        for (const { path, where } of gone) await vault().restore(where, path);
+        await afterChange();
+      },
     },
-  });
+  );
 }
 
 export async function newFolderIn(parent: string) {

@@ -21,7 +21,7 @@ Diary, notes and tasks in plain Markdown files, a week that plans itself, your p
 - **Links and a graph.** `[[Link]]` notes together, rest the pointer on a link to peek at it, and see them all on a graph.
 - **A week that plans itself.** Tasks before they're due, hobbies and projects by the hour, and getting ready and the trip around your classes, all around your Google Calendar. Drag anything to move it.
 - **Places and a map.** Place notes with pictures and how you get there, on an OpenStreetMap map.
-- **GitHub.** Project tasks move on a board as you commit and as pull requests open and merge, with their screenshots in a gallery. Your local copies are kept up to date in the background.
+- **GitHub.** Project tasks move on a board as you commit and as pull requests open and merge, with their screenshots in a gallery. Your local copies are kept up to date in the background, and each repository has a page to commit, push, merge, release and look around.
 - **Dashboards and music.** Widgets on a grid, fullscreen on another monitor if you like. Local files and YouTube Music (your own account, so Premium works).
 - **Sync and backups.** Your computers sync with each other directly, end-to-end encrypted. Backups are single encrypted files you can keep anywhere.
 - **Your own server, if you want one.** [`server/`](server/README.md) is a tiny self-hosted service (Docker or a single binary) that keeps encrypted backups and helps your devices sync. It can't read your notes.

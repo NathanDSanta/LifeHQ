@@ -10,8 +10,12 @@ export function welcomeNotes(today: Date): Record<string, string> {
     "Welcome.md": WELCOME,
     "People/Ana Ruiz.md":
       "---\ntype: person\nname: Ana Ruiz\nbirthday: 1999-05-14\ninstagram: @ana.ruiz\nphone:\nrelationship: 7\n---\n## How we met\nWe shared a desk at uni and never stopped talking.\n",
-    "Projects/Tidepool.md":
-      "---\ntype: project\nkey: TID\nrepo: demo/tidepool\nweekly: 3h\npriority: medium\n---\nAn app that says when the water is right. [[Ana Ruiz|Ana]] draws the screens.\n\n- [x] Read the tide tables TID-1\n- [ ] Tide chart for the week TID-2\n- [/] Saved spots TID-3\n- [ ] Map of swimming spots TID-4\n- [ ] Alert before low tide TID-5\n- [ ] Quiet hours for alerts TID-6\n- [ ] Water temperature TID-7\n",
+    "Projects/Tidepool/Tidepool.md":
+      "---\ntype: project\nkey: TID\nrepo: demo/tidepool\nweekly: 3h\npriority: medium\n---\nAn app that says when the water is right. [[Ana Ruiz|Ana]] draws the screens.\n",
+    "Projects/Tidepool/Tidepool board.md":
+      "---\ntype: board\n---\n- [x] Read the tide tables TID-1\n- [ ] Tide chart for the week TID-2\n- [/] Saved spots TID-3\n- [ ] Map of swimming spots TID-4\n- [ ] Alert before low tide TID-5\n- [ ] Quiet hours for alerts TID-6\n- [ ] Water temperature TID-7\n",
+    "Projects/Tidepool/Harbours to add.md":
+      "Roses, Blanes and Sant Feliu publish their tables too.\n",
     "Projects/Kitchen shelves.md":
       "---\ntype: project\nstatus: active\n---\n- [x] Measure the wall\n- [ ] Buy the brackets\n- [ ] Borrow a drill\n",
     "Uni/Networks.md":

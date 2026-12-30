@@ -90,6 +90,10 @@ import {
   GitCommitHorizontal,
   Kanban,
   Tag,
+  CircleDot,
+  CircleCheck,
+  Unlink,
+  Coffee,
   type IconNode,
 } from "lucide";
 
@@ -159,6 +163,10 @@ export const UI_ICONS: Record<string, IconNode> = {
   "git-commit-horizontal": GitCommitHorizontal,
   kanban: Kanban,
   tag: Tag,
+  "circle-dot": CircleDot,
+  "circle-check": CircleCheck,
+  unlink: Unlink,
+  coffee: Coffee,
   x: X,
   "arrow-left": ArrowLeft,
   "arrow-right": ArrowRight,
