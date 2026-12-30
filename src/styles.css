@@ -156,6 +156,56 @@ button.ghost:hover:not(:disabled) {
   background: var(--panel-2);
   color: var(--text);
 }
+/* An icon answers the pointer with a small move that says what its button does. */
+[data-icon],
+[data-icon] > * {
+  transition: transform 240ms var(--ease);
+}
+:is(button, a):hover:not(:disabled) {
+  [data-icon="settings"] {
+    transform: rotate(60deg);
+  }
+  :is([data-icon="refresh-cw"], [data-icon="rotate-ccw"]) {
+    transform: rotate(90deg);
+  }
+  [data-icon="plus"],
+  [data-icon="x"] {
+    transform: rotate(90deg);
+  }
+  [data-icon="pencil"] {
+    transform: rotate(-12deg);
+  }
+  :is([data-icon="arrow-left"], [data-icon="chevron-left"], [data-icon="skip-back"]) {
+    transform: translateX(-2px);
+  }
+  :is([data-icon="arrow-right"], [data-icon="chevron-right"], [data-icon="skip-forward"]) {
+    transform: translateX(2px);
+  }
+  [data-icon="trash-2"] > :nth-child(n + 4) {
+    transform: translateY(-2px) rotate(-8deg);
+    transform-origin: 4px 6px;
+  }
+  [data-icon="external-link"] > :nth-child(-n + 2) {
+    transform: translate(1.5px, -1.5px);
+  }
+  [data-icon="download"] > :nth-child(odd) {
+    transform: translateY(2px);
+  }
+  [data-icon="timer"] > :nth-child(2) {
+    transform: rotate(90deg);
+    transform-origin: 12px 14px;
+  }
+}
+/* Round an icon while its work is going on. */
+.spin {
+  display: inline-flex;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 button.link {
   min-height: 0;
   padding: 0;

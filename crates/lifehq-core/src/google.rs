@@ -151,7 +151,7 @@ pub struct CalendarInfo {
     pub color: String,
 }
 
-/// An event of a calendar you picked, for the planner to plan around.
+/// An event of a calendar you picked.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Event {
     pub id: String,
@@ -160,6 +160,8 @@ pub struct Event {
     pub start: String,
     pub end: String,
     pub all_day: bool,
+    /// Marked "free": on the calendar, but it takes no time (birthdays, holidays).
+    pub free: bool,
     pub location: String,
     pub calendar: String,
 }
@@ -332,8 +334,6 @@ impl Google {
         Ok(items
             .iter()
             .filter(|item| item["status"].as_str() != Some("cancelled"))
-            // Events marked "free" don't block time.
-            .filter(|item| item["transparency"].as_str() != Some("transparent"))
             .map(|item| {
                 let all_day = item["start"]["date"].is_string();
                 let when = |key: &str| {
@@ -349,6 +349,7 @@ impl Google {
                     start: when("start"),
                     end: when("end"),
                     all_day,
+                    free: item["transparency"].as_str() == Some("transparent"),
                     location: text(item, "location"),
                     calendar: calendar.to_string(),
                 }
@@ -846,9 +847,10 @@ mod tests {
                 "2026-12-28T00:00:00Z",
             )
             .unwrap();
-        assert_eq!(events.len(), 2);
+        assert_eq!(events.len(), 3);
         assert_eq!(events[0].start, "2026-12-17T09:00:00+01:00");
-        assert!(events[1].all_day);
+        assert!(events[1].all_day && !events[1].free);
+        assert!(events[2].free, "shown, but not planned around");
 
         let calendar = google.lifehq_calendar("Europe/Madrid").unwrap();
         assert_eq!(calendar, "lifehq123@group.calendar.google.com");

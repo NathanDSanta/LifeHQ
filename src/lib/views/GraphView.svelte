@@ -6,8 +6,10 @@
   import { openOrCreate } from "../app/create";
   import type { GraphPrefs } from "../app/settings";
   import { buildGraph, type GraphNode } from "../graph/graph";
+  import { graphOf, playTime, timeline, type Moment } from "../graph/timeline";
   import GraphCanvas from "../graph/GraphCanvas.svelte";
   import { graphPalette, graphState, nodeColors } from "../graph/graphStore.svelte";
+  import { rise } from "../ui/motion";
   import { folderColor, childRange, paletteRange } from "../sidebar/folderColors";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { contextMenu } from "../ui/menu.svelte";
@@ -35,6 +37,61 @@
     void app.settings.folderColors;
     void graphState.folders;
     return host ? nodeColors(host) : () => "#888";
+  });
+
+  // The story of the notes: they appear one by one, in the order they were made.
+  let story = $state.raw<Moment[] | null>(null);
+  let shown = $state(0);
+  let playing = $state(false);
+  let clock = 0;
+  const visible = $derived(
+    story ? graphOf(graph, new Set(story.slice(0, shown).map((m) => m.id))) : graph,
+  );
+  const day = $derived(
+    story?.[shown - 1] &&
+      new Date(story[shown - 1].at).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+  );
+
+  async function tell() {
+    const files = await app.fileStore!.times();
+    story = timeline(graph, noteIndex.notes, files);
+    shown = 0;
+    play();
+  }
+
+  function play() {
+    if (!story) return;
+    if (shown >= story.length) shown = 0;
+    playing = true;
+    const each = playTime(story.length) / story.length;
+    const start = performance.now() - shown * each;
+    const next = (now: number) => {
+      if (!story || !playing) return;
+      shown = Math.min(Math.floor((now - start) / each) + 1, story.length);
+      if (shown < story.length) clock = requestAnimationFrame(next);
+      else playing = false;
+    };
+    clock = requestAnimationFrame(next);
+  }
+
+  function pause() {
+    playing = false;
+    cancelAnimationFrame(clock);
+  }
+
+  function closeStory() {
+    pause();
+    story = null;
+  }
+
+  // Another graph is another story.
+  $effect(() => {
+    void graph;
+    return closeStory;
   });
 
   /** Folder colours shown as a legend, so the dots make sense. */
@@ -106,7 +163,8 @@
     {#if host}
       <GraphCanvas
         bind:this={canvas}
-        {graph}
+        graph={visible}
+        growing={!!story}
         {colorOf}
         {matches}
         center={graphState.focus}
@@ -171,6 +229,14 @@
   <div class="corner">
     <button
       class="ghost icon"
+      title="Watch your notes grow"
+      disabled={!!story || !graph.nodes.length}
+      onclick={tell}
+    >
+      <LucideIcon name="play" size={16} />
+    </button>
+    <button
+      class="ghost icon"
       title="Fit to screen (double-click the background)"
       onclick={() => canvas?.fit()}
     >
@@ -181,7 +247,31 @@
     </button>
   </div>
 
-  {#if legend.length}
+  {#if story}
+    <div class="story" transition:rise>
+      <button
+        class="ghost icon"
+        aria-label={playing ? "Pause" : "Play"}
+        onclick={() => (playing ? pause() : play())}
+      >
+        <LucideIcon name={playing ? "pause" : "play"} size={16} />
+      </button>
+      <input
+        type="range"
+        min="0"
+        max={story.length}
+        bind:value={shown}
+        oninput={pause}
+        aria-label="How far along"
+        aria-valuetext={day}
+        style:--done="{(shown / story.length) * 100}%"
+      />
+      <span class="day">{day ?? ""}</span>
+      <button class="ghost icon" aria-label="Show the whole graph" onclick={closeStory}>
+        <LucideIcon name="x" size={16} />
+      </button>
+    </div>
+  {:else if legend.length}
     <ul class="legend">
       {#each legend as item (item.name)}
         <li><span class="dot" style:background={item.color}></span>{item.name}</li>
@@ -189,7 +279,7 @@
     </ul>
   {/if}
 
-  <p class="stats muted">{graph.nodes.length} notes · {graph.links.length} links</p>
+  <p class="stats muted">{visible.nodes.length} notes · {visible.links.length} links</p>
 </section>
 
 <style>
@@ -242,6 +332,39 @@
     top: 12px;
     right: 48px;
     display: flex;
+  }
+  .story {
+    position: absolute;
+    left: 20px;
+    bottom: 8px;
+    width: min(440px, calc(100% - 200px));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--soft);
+  }
+  .story input {
+    flex: 1;
+    min-width: 48px;
+    height: 16px;
+    padding: 0;
+    appearance: none;
+    background: linear-gradient(to right, var(--accent) var(--done), var(--line) var(--done))
+      center / 100% 2px no-repeat;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .story input::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .day {
+    min-width: 88px;
+    font-variant-numeric: tabular-nums;
   }
   .legend {
     position: absolute;

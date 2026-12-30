@@ -4,6 +4,7 @@ import { baseName } from "../fs/path";
 import { isTauri } from "../fs/tauriStore";
 import type { FileStore } from "../fs/types";
 import { dailyPath } from "../vault/daily";
+import { dayNames } from "../vault/dayNames.svelte";
 import { Vault } from "../vault/vault";
 import { announceSettings } from "./settingsSync";
 import { workspace } from "../workspace/workspace.svelte";
@@ -16,7 +17,7 @@ export type ViewId =
 /** App-wide state: the vault, its settings, and opening notes and places. */
 class AppState {
   vault = $state<Vault | null>(null);
-  settings = $state<Settings>({ ...DEFAULT_SETTINGS });
+  #settings = $state<Settings>({ ...DEFAULT_SETTINGS });
   /** Bumped after any write so views can reload. */
   revision = $state(0);
   /** Where the vault lives on disk ("" in the browser preview). */
@@ -31,6 +32,15 @@ class AppState {
       ) => void)
     | null = null;
   private store: FileStore | null = null;
+
+  get settings(): Settings {
+    return this.#settings;
+  }
+
+  set settings(settings: Settings) {
+    this.#settings = settings;
+    dayNames.formats = settings.diaryNames;
+  }
 
   async init(store: FileStore) {
     this.store = store;

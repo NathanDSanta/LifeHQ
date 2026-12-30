@@ -7,7 +7,7 @@
   <div class="info">
     <span class="title">{music.title || "Nothing playing"}</span>
     <span class="muted">
-      {music.artist || (music.source === "youtube" ? "YouTube Music" : "Local files")}
+      {[music.artist, music.from].filter(Boolean).join(" · ") || "Local files"}
     </span>
   </div>
   <div class="controls">

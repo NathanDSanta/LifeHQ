@@ -49,6 +49,10 @@ class Planner {
   busy = $state(false);
   error = $state("");
   pushed = $state<{ at: string; result: Pushed } | null>(null);
+  /** Events of the part of the calendar being looked at, which may be any year. */
+  private seen = $state.raw<Fixed[]>([]);
+  private looks = new Map<string, { at: number; events: Fixed[] }>();
+  private looking = "";
   private timer: ReturnType<typeof setTimeout> | undefined;
   private again = false;
   private started = false;
@@ -186,6 +190,30 @@ class Planner {
     }
   }
 
+  /** Every event known where you're looking, without those you hid. */
+  get eventsSeen(): Fixed[] {
+    const hidden = new Set(this.choices.hidden?.map((h) => h.id));
+    const all = new Map([...this.seen, ...this.fixed].map((e) => [e.id, e]));
+    return [...all.values()].filter((e) => !hidden.has(e.id));
+  }
+
+  /** Gets the events between two days, for a week, month or year on the calendar page. */
+  async look(from: Date, to: Date) {
+    const chosen = app.settings.planner.calendars;
+    const key = [from.getTime(), to.getTime(), ...chosen].join();
+    this.looking = key;
+    const kept = this.looks.get(key);
+    this.seen = kept?.events ?? [];
+    if (!this.google?.connected || (kept && Date.now() - kept.at < 5 * 60_000)) return;
+    try {
+      const events = await google.events(this.calendars, chosen, from, to);
+      this.looks.set(key, { at: Date.now(), events });
+      if (this.looking === key) this.seen = events;
+    } catch (error) {
+      this.error = String(error);
+    }
+  }
+
   /** Plans the two weeks, saves the plan, and updates Google Calendar. */
   async run() {
     if (this.busy) {
@@ -208,7 +236,7 @@ class Planner {
         }
       } else this.fixed = [];
       const hidden = new Set(this.choices.hidden?.map((h) => h.id));
-      this.fixed = this.fixed.filter((f) => !hidden.has(f.id));
+      this.fixed = this.fixed.filter((f) => !f.free && !hidden.has(f.id));
       const plan = makePlan({
         now,
         fixed: this.fixed,

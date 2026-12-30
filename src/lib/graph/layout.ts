@@ -31,15 +31,30 @@ const THETA = 0.81; // Barnes–Hut accuracy: squared, as in d3
 const COOLING = 0.0228; // ~300 steps from hot to rest
 export const RESTING = 0.002;
 
-/** Starts a layout, keeping the positions of points that were already placed. */
+/**
+ * Starts a layout, keeping the positions of points that were already placed. New ones start
+ * beside a placed point they link with, so they grow out of it.
+ */
 export function createLayout(
   ids: string[],
   links: { source: string; target: string }[],
   previous?: Layout,
 ): Layout {
+  const beside = new Map<string, string>();
+  if (previous)
+    for (const { source, target } of links) {
+      if (previous.byId.has(source)) beside.set(target, source);
+      if (previous.byId.has(target)) beside.set(source, target);
+    }
   const points = ids.map((id, i) => {
     const old = previous?.byId.get(id);
     if (old) return { ...old, fixed: false };
+    const near = previous?.byId.get(beside.get(id) ?? "");
+    if (near) {
+      const turn = i * 2.4;
+      const [x, y] = [near.x + 24 * Math.cos(turn), near.y + 24 * Math.sin(turn)];
+      return { id, x, y, vx: 0, vy: 0 };
+    }
     // Phyllotaxis spiral: even, repeatable starting spots without randomness.
     const radius = 12 * Math.sqrt(i + 0.5);
     const angle = i * Math.PI * (3 - Math.sqrt(5));

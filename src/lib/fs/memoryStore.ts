@@ -7,6 +7,8 @@ export class MemoryStore implements FileStore {
   private binaries = new Map<string, Uint8Array>();
   /** Folders made with mkdir, so an empty folder still shows up. */
   private dirs = new Set<string>();
+  /** Notes written here; what it started with has no known time. */
+  private made = new Map<string, number>();
 
   constructor(seed: Record<string, string> = {}) {
     for (const [path, content] of Object.entries(seed)) this.files.set(joinPath(path), content);
@@ -36,6 +38,7 @@ export class MemoryStore implements FileStore {
   }
 
   async write(path: string, content: string): Promise<void> {
+    if (!this.files.has(joinPath(path))) this.made.set(joinPath(path), Date.now());
     this.files.set(joinPath(path), content);
   }
 
@@ -78,6 +81,10 @@ export class MemoryStore implements FileStore {
 
   async mkdir(path: string): Promise<void> {
     if (joinPath(path)) this.dirs.add(joinPath(path));
+  }
+
+  async times(): Promise<Record<string, number>> {
+    return Object.fromEntries(this.made);
   }
 
   async readBytes(path: string): Promise<Uint8Array> {

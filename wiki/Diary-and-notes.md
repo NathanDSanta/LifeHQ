@@ -2,11 +2,19 @@
 
 ## The diary
 
-**Today** is today's page. Each day is one file, `Diary/2026/12 December/2026-12-03.md`, made when you write the first words in it.
+**Today** is today's page. Each day is one file, `Diary/2026/Dec/3rd Dec 26.md`, made when you write the first words in it.
 
 - **Ctrl+T** stamps the time. In the file it's a heading, `## 21:40`; on the page the time stands in the margin. Click it to change it.
 - Click the date for a month to pick a day from. Days with something written have a dot.
 - The grey line under the date sums the day up: events, when you're home, time planned, tasks due. Click it to see them.
+
+### How days are named
+
+**Settings → General → Diary notes** changes the names: pick one, or write **your own** the way Obsidian's daily notes do. `YYYY/MMM/Do MMM YY` is `2025/Aug/10th Aug 25`; `/` makes folders, and words go in brackets, like `[Day] D`.
+
+Days that already have a note keep working under their old name. When some are named another way, a **Rename** button there renames them all, and links to them follow.
+
+**Coming from Obsidian?** Copy your year folders (`2025`, `2026`…) into the `Diary` folder of your notes. If they're named another way, set that name first.
 
 ## Writing
 
@@ -68,6 +76,8 @@ Right-click a folder → **Add an Index note** for an `Index.md` that lists what
 ## The graph
 
 **Ctrl+G** shows the notes around the one you're in; **Ctrl+K → Graph of all notes** shows everything.
+
+The **play** button up there tells their story: notes appear one by one in the order they were made, and link up. Drag the line at the bottom to go to any moment. A diary note counts from its day; others from their `created` property or their file.
 
 - Click a dot to open its note, **Ctrl+click** to open it beside this one, right-click for the rest.
 - Drag a dot or the background, scroll to zoom, double-click to fit everything.

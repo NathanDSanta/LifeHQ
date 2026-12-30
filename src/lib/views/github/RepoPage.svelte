@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Reading from "../../ui/Reading.svelte";
   import { fade } from "svelte/transition";
   import { app } from "../../app/state.svelte";
   import { openExternal } from "../../app/external";
@@ -158,7 +159,7 @@
   <div class="section" class:wide={section !== "readme"} in:fade={{ duration: 160 }}>
     {#if section === "readme"}
       {#await github.readme(repo)}
-        <p class="muted">Reading it</p>
+        <Reading />
       {:then html}
         {#if html}<Html {html} base={{ repo, branch: main }} />
         {:else}<p class="muted">This repository has no README</p>{/if}

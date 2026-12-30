@@ -5,6 +5,7 @@ mod device;
 mod github;
 mod google;
 mod places;
+mod playing;
 mod popouts;
 mod repos;
 mod settings;
@@ -50,6 +51,7 @@ pub fn run() {
             commands::vault_root,
             commands::vault_set_root,
             commands::vault_list,
+            commands::vault_times,
             commands::vault_read,
             commands::vault_write,
             commands::vault_remove,
@@ -81,6 +83,8 @@ pub fn run() {
             commands::vault_read_bytes,
             commands::vault_write_bytes,
             commands::music_scan,
+            playing::media_playing,
+            playing::media_control,
             github::github_status,
             github::github_sign_in_start,
             github::github_sign_in_poll,

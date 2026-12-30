@@ -1,5 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "../fs/tauriStore";
+import { addDays } from "../dashboard/calendar";
+import { isoDate } from "../vault/daily";
 import type { Fixed } from "./schedule";
 
 /**
@@ -43,6 +45,7 @@ interface RawEvent {
   start: string;
   end: string;
   all_day: boolean;
+  free: boolean;
   location: string;
   calendar: string;
 }
@@ -91,7 +94,7 @@ export const google = {
           from: from.toISOString(),
           to: to.toISOString(),
         })
-      : demoEvents(from);
+      : demoEvents(from, to);
     const names = new Map(calendars.map((c) => [c.id, c.name]));
     return raw.map((e) => ({
       id: `${e.calendar}/${e.id}`,
@@ -99,6 +102,7 @@ export const google = {
       start: e.start,
       end: e.end,
       allDay: e.all_day,
+      free: e.free,
       location: e.location,
       calendar: e.calendar,
       calendarName: names.get(e.calendar),
@@ -120,50 +124,65 @@ const DEMO_CALENDARS: CalendarInfo[] = [
   { id: "demo-me", name: "Personal", primary: true, lifehq: false, color: "#33b679" },
 ];
 
-/** A made-up fortnight: classes on weekdays, Sunday mass, a dinner on Friday. */
-function demoEvents(monday: Date): RawEvent[] {
+/** Made up: classes on weekdays, Sunday mass, a dinner on Friday, and a few days of the year. */
+function demoEvents(from: Date, to: Date): RawEvent[] {
   const events: RawEvent[] = [];
-  const at = (day: number, h: number, m = 0) =>
-    new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day, h, m).toISOString();
-  const classes: [number, number, number, string][] = [
-    [0, 9, 11, "Algorithms"],
-    [0, 11, 13, "Computer networks"],
-    [1, 15, 17, "Cybersecurity"],
-    [1, 17, 19, "Cybersecurity lab"],
-    [2, 9, 13, "Software engineering"],
-    [3, 10, 12, "Algorithms"],
-    [4, 9, 11, "Computer networks"],
-  ];
-  for (const week of [0, 7]) {
-    for (const [day, from, to, title] of classes) {
-      events.push({
-        id: `c${week + day}${from}`,
-        title,
-        start: at(week + day, from),
-        end: at(week + day, to),
-        all_day: false,
-        location: "Uni",
-        calendar: "demo-uni",
-      });
-    }
+  const add = (
+    day: Date,
+    [start, end]: [number, number],
+    title: string,
+    more: Partial<RawEvent>,
+  ) => {
+    const at = (h: number) =>
+      new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, h * 60).toISOString();
     events.push({
-      id: `m${week}`,
-      title: "Mass",
-      start: at(week + 6, 11),
-      end: at(week + 6, 12),
+      id: `${isoDate(day)}-${start}`,
+      title,
+      start: at(start),
+      end: at(end),
       all_day: false,
-      location: "Cathedral",
-      calendar: "demo-me",
-    });
-    events.push({
-      id: `d${week}`,
-      title: "Dinner with Ana",
-      start: at(week + 4, 20, 30),
-      end: at(week + 4, 22, 30),
-      all_day: false,
+      free: false,
       location: "",
       calendar: "demo-me",
+      ...more,
     });
+  };
+  const uni = { location: "Uni", calendar: "demo-uni" };
+  const classes: Record<number, [number, number, string][]> = {
+    1: [
+      [9, 11, "Algorithms"],
+      [11, 13, "Computer networks"],
+    ],
+    2: [
+      [15, 17, "Cybersecurity"],
+      [17, 19, "Cybersecurity lab"],
+    ],
+    3: [[9, 13, "Software engineering"]],
+    4: [[10, 12, "Algorithms"]],
+    5: [[9, 11, "Computer networks"]],
+  };
+  const yearly: Record<string, string> = {
+    "01-06": "Epiphany",
+    "04-23": "Sant Jordi",
+    "06-24": "Sant Joan",
+    "12-25": "Christmas Day",
+  };
+  for (let day = from; day < to; day = addDays(day, 1)) {
+    const summer = day.getMonth() === 6 || day.getMonth() === 7;
+    if (!summer)
+      for (const [start, end, title] of classes[day.getDay()] ?? [])
+        add(day, [start, end], title, uni);
+    if (day.getDay() === 0) add(day, [11, 12], "Mass", { location: "Cathedral" });
+    if (day.getDay() === 5) add(day, [20.5, 22.5], "Dinner with Ana", {});
+    const special = yearly[isoDate(day).slice(5)];
+    if (special)
+      add(day, [0, 24], special, {
+        id: `${isoDate(day)}-day`,
+        all_day: true,
+        free: true,
+        start: isoDate(day),
+        end: isoDate(addDays(day, 1)),
+      });
   }
   return events;
 }

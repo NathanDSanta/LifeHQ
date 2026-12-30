@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Reading from "../../ui/Reading.svelte";
   import { openExternal } from "../../app/external";
   import { copyText } from "../../app/fileActions";
   import Diff from "../../github/Diff.svelte";
@@ -48,7 +49,7 @@
     <LucideIcon name="arrow-left" /> Commits
   </button>
   {#await web.commit(repo, repoPage.item)}
-    <p class="muted">Reading it</p>
+    <Reading />
   {:then c}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div oncontextmenu={(e) => menu(e, c)}>

@@ -15,7 +15,7 @@ LifeHQ is a quiet place to write, with your week arranged around it. Your diary,
 
 **Plan**
 
-- [Your week](Planner): tasks, hobbies, projects and trips around your Google Calendar
+- [Your calendar](Planner): tasks, hobbies, projects and trips around your Google Calendar
 - [Places and map](Places-and-map): place notes with pictures, and a map of them
 - [GitHub](GitHub): boards, tasks that move with your pull requests, and local copies kept up to date
 

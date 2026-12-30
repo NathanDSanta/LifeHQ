@@ -16,7 +16,7 @@ The map's tiles come from OpenFreeMap over the internet. If the map stays grey, 
 
 ## Google Calendar doesn't connect
 
-- **"Access blocked" or "app not verified"**: in the Google Cloud console, add your Google account as a **test user** of your sign-in client, or publish the app. The [Your week](Planner) page has every step.
+- **"Access blocked" or "app not verified"**: in the Google Cloud console, add your Google account as a **test user** of your sign-in client, or publish the app. The [Your calendar](Planner) page has every step.
 - **Signed out every 7 days**: Google does that while the app is still in _Testing_. Press **Publish app** in the Google Auth Platform.
 - **The browser says it can't reach the page after you sign in**: LifeHQ waits 5 minutes for Google's answer on your computer. Press **Connect** again and finish within that time.
 
@@ -56,7 +56,7 @@ On Windows this does not happen (it uses Microsoft Edge's engine).
 - **In your vault**, in `.lifehq/`, so they travel and sync with your notes:
   - `settings.json`: theme, shortcuts, week and GitHub choices
   - `dashboards.json`, `icons.json`, `workspace.json`
-  - `plan-choices.json`: what you pinned or skipped on the Week page
+  - `plan-choices.json`: what you pinned or skipped in the week
   - `github-tasks.json`: which GitHub events already moved which tasks
 - `.lifehq/plan.json` (the planned week), `.lifehq/github.json` (what was read from GitHub) and `.lifehq/timer.json` (the running timer) are in the vault but don't sync: each computer keeps its own.
 

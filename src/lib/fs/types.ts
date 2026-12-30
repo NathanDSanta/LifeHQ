@@ -16,6 +16,8 @@ export interface FileStore {
   rename(from: string, to: string): Promise<void>;
   /** Creates an empty folder (and its parents). */
   mkdir(path: string): Promise<void>;
+  /** When notes were made, in milliseconds, as far as the store knows. */
+  times(): Promise<Record<string, number>>;
   /** Binary files, such as pictures. */
   readBytes(path: string): Promise<Uint8Array>;
   writeBytes(path: string, bytes: Uint8Array): Promise<void>;

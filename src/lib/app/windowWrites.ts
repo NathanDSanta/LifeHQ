@@ -37,6 +37,7 @@ export function announcingStore(store: FileStore): FileStore {
     list: (dir) => store.list(dir),
     read: (path) => store.read(path),
     exists: (path) => store.exists(path),
+    times: () => store.times(),
     readBytes: (path) => store.readBytes(path),
     mkdir: (path) => store.mkdir(path),
     write: (path, content) => store.write(path, content).then(() => note(path)),

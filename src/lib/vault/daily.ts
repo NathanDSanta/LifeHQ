@@ -1,21 +1,4 @@
-import { joinPath } from "../fs/path";
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-export const DIARY_FOLDER = "Diary";
+import { dayNames } from "./dayNames.svelte";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -43,10 +26,9 @@ export function clockTime(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/** Diary/2026/12 December/2026-12-03.md */
+/** The note for a day: the one it has, or where it will be, like Diary/2026/Dec/3rd Dec 26.md. */
 export function dailyPath(date: Date): string {
-  const month = `${pad(date.getMonth() + 1)} ${MONTHS[date.getMonth()]}`;
-  return joinPath(DIARY_FOLDER, String(date.getFullYear()), month, `${isoDate(date)}.md`);
+  return dayNames.path(date);
 }
 
 export function dailyTemplate(date: Date): string {

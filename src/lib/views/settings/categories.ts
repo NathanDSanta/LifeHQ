@@ -38,7 +38,7 @@ export function categories(): Category[] {
     },
     {
       id: "planner",
-      label: "Week",
+      label: "Calendar",
       icon: "calendar-clock",
       blurb: "Your day, Google Calendar, and the trips around events.",
       component: PlannerSettings,

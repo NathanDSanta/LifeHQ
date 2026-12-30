@@ -2,6 +2,7 @@ import { noteTitle, parentOf, joinPath } from "../fs/path";
 import { contactTemplate } from "../notes/contact";
 import { newPlace, placeFileName } from "../places/places";
 import { newProjectFiles } from "../projects/folder";
+import { DIARY_FOLDER, dayNames } from "../vault/dayNames.svelte";
 import { dialog } from "../ui/dialog.svelte";
 import { notify } from "../ui/notify.svelte";
 import { tree } from "../sidebar/tree.svelte";
@@ -39,6 +40,8 @@ export async function openOrCreate(name: string) {
   const clean = name.trim().replace(/\.md$/i, "");
   const found = noteIndex.resolve(clean);
   if (found) return app.open(found);
+  const day = !clean.includes("/") && dayNames.read(joinPath(DIARY_FOLDER, `${clean}.md`));
+  if (day) return app.openDay(new Date(`${day}T12:00`));
   const problem = badName(noteTitle(clean));
   if (problem) return notify.show(problem, "warn");
   const here = workspace.active?.kind === "note" ? parentOf(workspace.activePath ?? "") : "";

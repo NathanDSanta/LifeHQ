@@ -24,6 +24,8 @@ export interface Fixed {
   calendarName?: string;
   location?: string;
   allDay?: boolean;
+  /** Marked "free" in Google: shown, but not planned around. */
+  free?: boolean;
 }
 
 export type BlockKind = "task" | "hobby" | "project" | "ready" | "trip";

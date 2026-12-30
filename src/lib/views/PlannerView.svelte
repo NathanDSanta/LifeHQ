@@ -1,10 +1,17 @@
+<script module lang="ts">
+  /** Where the calendar was left, so coming back to it finds the same page. */
+  const place = $state({ view: "week" as "week" | "month" | "year", anchor: new Date() });
+</script>
+
 <script lang="ts">
   import { flip } from "svelte/animate";
   import { fade } from "svelte/transition";
   import { app } from "../app/state.svelte";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { ui } from "../app/ui.svelte";
-  import { addDays } from "../dashboard/calendar";
+  import { addDays, shiftAnchor, viewDays, viewTitle } from "../dashboard/calendar";
+  import MonthPicker from "../notes/MonthPicker.svelte";
+  import { itemsByDay } from "../planner/days";
   import { hash, priorityLabel, readItems, taskMeta, taskTitle, type Item } from "../planner/items";
   import { planner } from "../planner/plannerStore.svelte";
   import { minutesBetween, planWindow, type Block, type Fixed } from "../planner/schedule";
@@ -18,12 +25,15 @@
   import Popover from "../ui/Popover.svelte";
   import { clockTime, isoDate } from "../vault/daily";
   import { formatDuration, parseDuration } from "../vault/duration";
-  import { findTasks, type Task } from "../vault/tasks";
+  import { diaryDay, findTasks, type Task } from "../vault/tasks";
+  import MonthView from "./calendar/MonthView.svelte";
+  import YearView from "./calendar/YearView.svelte";
 
   /**
-   * The week: your calendar in grey, the trips around it dotted, and the tasks, hobbies and
+   * The calendar. The week: your calendar in grey, the trips around it dotted, and the tasks, hobbies and
    * projects the planner fitted in, in colour. Drag one to put it somewhere yourself; the
-   * rest is planned around it.
+   * rest is planned around it. The planner plans this week and the next; every other week,
+   * month and year shows your calendar and the tasks with a date.
    */
   const FIRST_HOUR = 7;
   const LAST_HOUR = 24;
@@ -31,19 +41,77 @@
   const GUTTER = 56;
   const STEP = 15;
 
-  let week = $state(0);
   let now = $state(new Date());
   let canvas = $state<HTMLElement>();
   let tray = $state(false);
   let details = $state<{ entry: Entry; anchor: Element } | null>(null);
   let times = $state<Element | null>(null);
+  let picking = $state<Element | null>(null);
 
   $effect(() => {
     const timer = setInterval(() => (now = new Date()), 60_000);
     return () => clearInterval(timer);
   });
 
-  const monday = $derived(addDays(planWindow(now).from, week * 7));
+  const VIEWS = ["week", "month", "year"] as const;
+  const view = $derived(place.view);
+  const monday = $derived(viewDays("week", place.anchor)[0]);
+  /** The first day shown, and the one after the last. */
+  const range = $derived.by((): [Date, Date] => {
+    const year = place.anchor.getFullYear();
+    if (view === "year") return [new Date(year, 0, 1), new Date(year + 1, 0, 1)];
+    const shown = viewDays(view, place.anchor);
+    return [shown[0], addDays(shown.at(-1)!, 1)];
+  });
+  const here = $derived(now >= range[0] && now < range[1]);
+  /** Weeks from this one: 0 is this week. */
+  const away = $derived(Math.round((monday.getTime() - planWindow(now).from.getTime()) / 6048e5));
+  const planned = $derived(view === "week" && (away === 0 || away === 1));
+
+  $effect(() => {
+    void planner.google;
+    void planner.look(...range);
+  });
+
+  const events = $derived(planner.eventsSeen);
+  const items = $derived(
+    itemsByDay({ events, blocks: planner.plan?.blocks ?? [], notes: noteIndex.notes }, ...range),
+  );
+  const written = $derived(new Set(noteIndex.notes.flatMap((n) => diaryDay(n.path) ?? [])));
+
+  const title = $derived.by(() => {
+    if (view === "year") return String(place.anchor.getFullYear());
+    if (view === "month") return viewTitle("month", place.anchor);
+    const near = ({ "-1": "Last week", 0: "This week", 1: "Next week" } as const)[away as 0];
+    const year = monday.getFullYear() === now.getFullYear() ? "" : ` ${monday.getFullYear()}`;
+    return near ?? viewTitle("week", monday) + year;
+  });
+  const summary = $derived.by(() => {
+    const month = isoDate(place.anchor).slice(0, 7);
+    const all = [...items].flatMap(([day, list]) =>
+      view !== "month" || day.startsWith(month) ? list : [],
+    );
+    const tasks = all.filter((i) => i.kind === "task").length;
+    const count = (n: number, one: string) => n && `${n} ${n === 1 ? one : `${one}s`}`;
+    return (
+      [count(all.length - tasks, "event"), count(tasks, "task")].filter(Boolean).join(", ") ||
+      "Nothing yet"
+    );
+  });
+
+  function move(step: number) {
+    const year = place.anchor.getFullYear() + step;
+    place.anchor =
+      view === "year"
+        ? new Date(year, place.anchor.getMonth(), 1)
+        : shiftAnchor(view, place.anchor, step);
+  }
+
+  function goTo(day: Date, next = view) {
+    place.anchor = day;
+    place.view = next;
+  }
+
   const days = $derived(Array.from({ length: 7 }, (_, i) => addDays(monday, i)));
 
   interface Entry {
@@ -64,7 +132,7 @@
   /** Everything in the week with its place on the page, side by side where it overlaps. */
   const entries = $derived.by(() => {
     const all = [
-      ...planner.fixed
+      ...events
         .filter((f) => !f.allDay)
         .map((f) => ({ ...f, key: `f:${f.id}`, kind: "fixed", fixed: f })),
       ...(planner.plan?.blocks ?? []).map((b) => ({ ...b, key: b.id, block: b })),
@@ -108,10 +176,10 @@
     });
   });
 
-  const items = $derived(readItems(noteIndex.notes, app.settings.planner.taskMinutes));
+  const wants = $derived(readItems(noteIndex.notes, app.settings.planner.taskMinutes));
   /** How much time each hobby and project gets this week, against what it asks for. */
   const progress = $derived(
-    items
+    wants
       .filter((i) => i.kind !== "task")
       .map((item) => ({
         item,
@@ -253,7 +321,8 @@
     if (done.task) {
       const { path, text } = done.task;
       await editTask(done.task, { on: isoDate(start) });
-      await planner.pin(`t-${hash(`${path}\n${taskTitle(text)}`)}`, start, end);
+      // Further away there is no plan yet: the day is what it will go by.
+      if (planned) await planner.pin(`t-${hash(`${path}\n${taskTitle(text)}`)}`, start, end);
     }
   }
 
@@ -393,7 +462,7 @@
   const dayName = (day: Date) => day.toLocaleDateString(undefined, { weekday: "long" });
 
   function itemOf(block: Block | undefined): Item | undefined {
-    return items.find((i) => i.id === block?.item);
+    return wants.find((i) => i.id === block?.item);
   }
 </script>
 
@@ -409,14 +478,19 @@
 <div class="week" class:grabbing={drag?.moved}>
   <header class="view-head">
     <div>
-      <h1>{week === 0 ? "This week" : "Next week"}</h1>
+      <h1>
+        <button class="title" title="Go to a day" onclick={(e) => (picking = e.currentTarget)}>
+          {title}
+        </button>
+      </h1>
       <p>
-        {#if misses.length}
+        {#if !planned}{summary}
+        {:else if misses.length}
           <button class="link" onclick={(e) => (times = e.currentTarget)}>
             {misses.length === 1 ? "1 thing doesn't fit" : `${misses.length} things don't fit`}
           </button>
         {:else}Everything fits{/if}
-        {#if progress.length}
+        {#if planned && progress.length}
           <span>·</span>
           <button class="link quiet" onclick={(e) => (times = e.currentTarget)}>
             Time for each thing
@@ -430,7 +504,7 @@
         {/if}
       </p>
     </div>
-    {#if loose.length}
+    {#if view === "week" && away >= 0 && loose.length}
       <button class="ghost" aria-pressed={tray} onclick={() => (tray = !tray)}>
         {loose.length}
         {loose.length === 1 ? "task" : "tasks"} without a day
@@ -446,127 +520,166 @@
     >
       <LucideIcon name="refresh-cw" />
     </button>
-    <button
-      class="ghost icon"
-      aria-label="This week"
-      disabled={week === 0}
-      onclick={() => (week = 0)}
-    >
+    {#if !here}<button class="ghost" onclick={() => goTo(new Date())}>Today</button>{/if}
+    <div class="views" role="radiogroup" aria-label="How much to show">
+      {#each VIEWS as v (v)}
+        <button
+          class="ghost"
+          role="radio"
+          aria-checked={view === v}
+          onclick={() => (place.view = v)}
+        >
+          {v[0].toUpperCase() + v.slice(1)}
+        </button>
+      {/each}
+    </div>
+    <button class="ghost icon" aria-label="Previous {view}" onclick={() => move(-1)}>
       <LucideIcon name="chevron-left" />
     </button>
-    <button
-      class="ghost icon"
-      aria-label="Next week"
-      disabled={week === 1}
-      onclick={() => (week = 1)}
-    >
+    <button class="ghost icon" aria-label="Next {view}" onclick={() => move(1)}>
       <LucideIcon name="chevron-right" />
     </button>
   </header>
 
-  <div class="body">
-    <div class="scroll">
-      <div class="days" style:--gutter="{GUTTER}px">
-        {#each days as day (day.getTime())}
-          <button class="ghost" class:today={isToday(day)} onclick={() => app.openDay(day)}>
-            {day.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}
-          </button>
-        {/each}
-      </div>
-      <div
-        class="canvas"
-        bind:this={canvas}
-        style:--gutter="{GUTTER}px"
-        style:height="{(LAST_HOUR - FIRST_HOUR) * 60 * PX}px"
-      >
-        {#each { length: LAST_HOUR - FIRST_HOUR - 1 } as _, i (i)}
-          <span class="hour" style:top="{(i + 1) * 60 * PX}px">
-            {String(FIRST_HOUR + i + 1).padStart(2, "0")}:00
-          </span>
-        {/each}
-        {#each { length: 7 } as _, i (i)}
-          <i class="rule" style:--day={i}></i>
-        {/each}
-        {#each entries as entry (entry.key)}
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div
-            class="entry {entry.kind}"
-            class:past={entry.end < now}
-            class:lifted={drag?.moved && drag.entry?.key === entry.key}
-            class:short={entry.height < 32}
-            class:movable={canMove(entry)}
-            data-key={entry.key}
-            style:--day={entry.day}
-            style:--lane={entry.lane / entry.lanes}
-            style:--share={1 / entry.lanes}
-            style:top="{entry.top}px"
-            style:height="{entry.height - 2}px"
-            title="{entry.title}, {span(entry)}"
-            animate:flip={{ duration: 320, easing: ease }}
-            in:fade={{ duration: 200 }}
-            onpointerdown={(e) => grab(e, entry)}
-            oncontextmenu={(e) => entryMenu(e, entry)}
-          >
-            <button
-              class="face"
-              onclick={(e) => (e.detail === 0 || !canMove(entry)) && show(entry)}
-            >
-              {#if entry.height > 14}<span class="name">{entry.title}</span>{/if}
-              {#if entry.height >= 44 && !isTrip(entry.kind)}<span class="time">
-                  {span(entry)}
-                </span>{/if}
+  {#if view === "month"}
+    <MonthView anchor={place.anchor} {items} {written} {now} onweek={(day) => goTo(day, "week")} />
+  {:else if view === "year"}
+    <YearView
+      year={place.anchor.getFullYear()}
+      {items}
+      {written}
+      {now}
+      onmonth={(month) => goTo(month, "month")}
+      onweek={(day) => goTo(day, "week")}
+    />
+  {:else}
+    <div class="body">
+      <div class="scroll">
+        <div class="days" style:--gutter="{GUTTER}px">
+          {#each days as day (day.getTime())}
+            <button class="ghost" class:today={isToday(day)} onclick={() => app.openDay(day)}>
+              {day.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}
+              {#if written.has(isoDate(day))}<i class="wrote" title="You wrote this day"></i>{/if}
             </button>
-            {#if entry.block?.pinned && entry.kind !== "trip"}
-              <span class="pin" title="Kept at this time"><LucideIcon name="pin" size={12} /></span>
-            {/if}
-            {#if canMove(entry)}
-              <span class="edge" onpointerdown={(e) => grab(e, entry, true)}></span>
-            {/if}
-          </div>
-        {/each}
-        {#if drag?.moved && drag.day >= 0}
-          <div
-            class="entry ghosted {drag.kind}"
-            style:--day={drag.day}
-            style:--lane={0}
-            style:--share={1}
-            style:top="{(drag.start - FIRST_HOUR * 60) * PX}px"
-            style:height="{drag.minutes * PX - 2}px"
-          >
-            <span class="face">
-              <span class="name">{drag.title}</span>
-              <span class="time">
-                {String(Math.floor(drag.start / 60)).padStart(2, "0")}:{String(
-                  drag.start % 60,
-                ).padStart(2, "0")} · {formatDuration(drag.minutes)}
-              </span>
+          {/each}
+          {#each days as day (day.getTime())}
+            <div class="allday">
+              {#each (items.get(isoDate(day)) ?? []).filter((i) => !i.time) as item (item.key)}
+                <button
+                  class="ghost {item.kind}"
+                  class:done={item.done}
+                  title={item.title}
+                  onclick={() => item.path && app.open(item.path, item.line)}
+                >
+                  {item.title}
+                </button>
+              {/each}
+            </div>
+          {/each}
+        </div>
+        <div
+          class="canvas"
+          bind:this={canvas}
+          style:--gutter="{GUTTER}px"
+          style:height="{(LAST_HOUR - FIRST_HOUR) * 60 * PX}px"
+        >
+          {#each { length: LAST_HOUR - FIRST_HOUR - 1 } as _, i (i)}
+            <span class="hour" style:top="{(i + 1) * 60 * PX}px">
+              {String(FIRST_HOUR + i + 1).padStart(2, "0")}:00
             </span>
-          </div>
-        {/if}
-        {#each days as day, i (day.getTime())}
-          {#if isToday(day) && nowTop > 0}
-            <i class="now" style:--day={i} style:top="{nowTop}px"></i>
+          {/each}
+          {#each { length: 7 } as _, i (i)}
+            <i class="rule" style:--day={i}></i>
+          {/each}
+          {#each entries as entry (entry.key)}
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div
+              class="entry {entry.kind}"
+              class:past={entry.end < now}
+              class:lifted={drag?.moved && drag.entry?.key === entry.key}
+              class:short={entry.height < 32}
+              class:movable={canMove(entry)}
+              data-key={entry.key}
+              style:--day={entry.day}
+              style:--lane={entry.lane / entry.lanes}
+              style:--share={1 / entry.lanes}
+              style:top="{entry.top}px"
+              style:height="{entry.height - 2}px"
+              title="{entry.title}, {span(entry)}"
+              animate:flip={{ duration: 320, easing: ease }}
+              in:fade={{ duration: 200 }}
+              onpointerdown={(e) => grab(e, entry)}
+              oncontextmenu={(e) => entryMenu(e, entry)}
+            >
+              <button
+                class="face"
+                onclick={(e) => (e.detail === 0 || !canMove(entry)) && show(entry)}
+              >
+                {#if entry.height > 14}<span class="name">{entry.title}</span>{/if}
+                {#if entry.height >= 44 && !isTrip(entry.kind)}<span class="time">
+                    {span(entry)}
+                  </span>{/if}
+              </button>
+              {#if entry.block?.pinned && entry.kind !== "trip"}
+                <span class="pin" title="Kept at this time">
+                  <LucideIcon name="pin" size={12} />
+                </span>
+              {/if}
+              {#if canMove(entry)}
+                <span class="edge" onpointerdown={(e) => grab(e, entry, true)}></span>
+              {/if}
+            </div>
+          {/each}
+          {#if drag?.moved && drag.day >= 0}
+            <div
+              class="entry ghosted {drag.kind}"
+              style:--day={drag.day}
+              style:--lane={0}
+              style:--share={1}
+              style:top="{(drag.start - FIRST_HOUR * 60) * PX}px"
+              style:height="{drag.minutes * PX - 2}px"
+            >
+              <span class="face">
+                <span class="name">{drag.title}</span>
+                <span class="time">
+                  {String(Math.floor(drag.start / 60)).padStart(2, "0")}:{String(
+                    drag.start % 60,
+                  ).padStart(2, "0")} · {formatDuration(drag.minutes)}
+                </span>
+              </span>
+            </div>
           {/if}
-        {/each}
+          {#each days as day, i (day.getTime())}
+            {#if isToday(day) && nowTop > 0}
+              <i class="now" style:--day={i} style:top="{nowTop}px"></i>
+            {/if}
+          {/each}
+        </div>
       </div>
+      {#if tray && away >= 0 && loose.length}
+        <aside transition:rise>
+          <p class="muted small">Drag one onto the week</p>
+          {#each loose as task (`${task.path}:${task.line}`)}
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div
+              class="loose"
+              onpointerdown={(e) => grabTask(e, task)}
+              oncontextmenu={(e) => contextMenu.show(e, taskMenu(task))}
+            >
+              {taskTitle(task.text)}
+            </div>
+          {/each}
+        </aside>
+      {/if}
     </div>
-    {#if tray && loose.length}
-      <aside transition:rise>
-        <p class="muted small">Drag one onto the week</p>
-        {#each loose as task (`${task.path}:${task.line}`)}
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div
-            class="loose"
-            onpointerdown={(e) => grabTask(e, task)}
-            oncontextmenu={(e) => contextMenu.show(e, taskMenu(task))}
-          >
-            {taskTitle(task.text)}
-          </div>
-        {/each}
-      </aside>
-    {/if}
-  </div>
+  {/if}
 </div>
+
+{#if picking}
+  <Popover anchor={picking} width={280} label="Go to a day" onclose={() => (picking = null)}>
+    <MonthPicker date={place.anchor} onpick={(day) => ((picking = null), goTo(day, "week"))} />
+  </Popover>
+{/if}
 
 {#if details}
   {@const { entry, anchor } = details}
@@ -688,6 +801,27 @@
     flex-wrap: wrap;
     gap: 0 6px;
   }
+  .title {
+    height: auto;
+    min-height: 0;
+    margin: 0 -8px;
+    padding: 0 8px;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .views {
+    display: flex;
+    gap: 4px;
+  }
+  .views button {
+    padding: 0 12px;
+    color: var(--muted);
+  }
+  .views [aria-checked="true"] {
+    background: var(--panel-2);
+    color: var(--text);
+  }
   .quiet {
     color: var(--muted);
   }
@@ -727,6 +861,38 @@
   .days .today {
     color: var(--accent);
     font-weight: 500;
+  }
+  .wrote {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .allday {
+    min-width: 0;
+    padding: 0 4px;
+  }
+  .allday button {
+    display: block;
+    width: 100%;
+    height: 22px;
+    min-height: 0;
+    margin-bottom: 2px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .allday .task {
+    color: var(--accent);
+  }
+  .allday .done {
+    text-decoration: line-through;
+    opacity: 0.6;
   }
   .canvas {
     position: relative;

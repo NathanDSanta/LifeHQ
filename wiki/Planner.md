@@ -1,8 +1,12 @@
-# Your week
+# Your calendar
 
-The **Week** page puts your **tasks**, **hobbies** and **projects** around your **timetable** (from Google Calendar) and the time it takes to **get ready and travel**. Once connected, the plan is also in a **LifeHQ** calendar in Google Calendar, so you can see it on your phone.
+The **Calendar** page has a **Week**, a **Month** and a **Year**. The arrows go as far back or ahead as you like, and clicking the title picks any day. Months and years show your Google calendars, tasks with a date, and a dot on days you wrote about; click a day to see its week, or its number in a month to open its diary.
 
-It covers this week and the next, and plans again by itself a few seconds after you change a note, when you change its settings, and every 15 minutes.
+## The week
+
+It puts your **tasks**, **hobbies** and **projects** around your **timetable** (from Google Calendar) and the time it takes to **get ready and travel**. Once connected, the plan is also in a **LifeHQ** calendar in Google Calendar, so you can see it on your phone.
+
+The plan covers this week and the next; other weeks show your events and dated tasks. It plans again by itself a few seconds after you change a note, when you change its settings, and every 15 minutes.
 
 ## Change the plan
 
@@ -91,12 +95,12 @@ Its tasks with due dates are planned like any task; the weekly blocks list its n
 ## How it decides
 
 1. **Your timetable** comes first: the events of the calendars you picked (all-day events and events marked _free_ don't block time).
-2. **Getting ready and trips** go around them. Settings → Week → **Trips** lists kinds of events: _Uni_ (get ready 30 min, bus 45 min there and back), _Church_ (get ready 20 min, car 15 min)… An event is a kind when it's in that kind's calendar or its title has one of its words. If the event's location names a **place note**, the place's own _getting there_ is used. Classes close together share one trip: the time between them is "away", used for tasks but not hobbies.
+2. **Getting ready and trips** go around them. Settings → Calendar → **Trips** lists kinds of events: _Uni_ (get ready 30 min, bus 45 min there and back), _Church_ (get ready 20 min, car 15 min)… An event is a kind when it's in that kind's calendar or its title has one of its words. If the event's location names a **place note**, the place's own _getting there_ is used. Classes close together share one trip: the time between them is "away", used for tasks but not hobbies.
 3. **What must happen** (tasks, and hobbies or projects with `skippable: no`) is planned next, highest priority first. If it doesn't fit your usual day, it's **squeezed in**: up to an hour before your day starts or after it ends, or in shorter blocks.
 4. **Skippable things** fill what's left, by priority. What doesn't fit is listed at the top of the page.
 5. **The week stays steady**: blocks planned earlier keep their time while it's still free, so planning again only moves what clashes. Things that already happened count towards this week's hobby time.
 
-Settings → Week → **Your day** sets when your day starts and ends, the break kept between blocks, and the length of tasks that don't say.
+Settings → Calendar → **Your day** sets when your day starts and ends, the break kept between blocks, and the length of tasks that don't say.
 
 ## Connect Google Calendar
 
@@ -107,15 +111,15 @@ LifeHQ talks to Google Calendar with **your own** Google sign-in client, so nobo
 3. **Google Auth Platform** (formerly _OAuth consent screen_) → **Get started**: app name _LifeHQ_, your email, audience **External**, then finish.
 4. **Audience**: add your own Gmail address under **Test users**. Then press **Publish app** (_In production_). Without this, Google signs LifeHQ out every 7 days. Google will show an "unverified app" warning when you sign in: it's your own app, so choose **Advanced → Go to LifeHQ**.
 5. **Clients → Create client**: type **Desktop app**, name _LifeHQ_. Copy the **Client ID** and **Client secret**.
-6. In LifeHQ: **Settings → Week**, paste both, **Save client**, then **Connect**. Your browser opens Google's page; pick your account and allow access. LifeHQ makes a calendar called **LifeHQ**.
+6. In LifeHQ: **Settings → Calendar**, paste both, **Save client**, then **Connect**. Your browser opens Google's page; pick your account and allow access. LifeHQ makes a calendar called **LifeHQ**.
 7. Tick the calendars to **plan around** (your uni timetable, your personal calendar).
 
 What LifeHQ may do with your Google account: **see your list of calendars**, **read their events**, and **manage only calendars it created** (the LifeHQ one). It can't change or delete anything in your other calendars. The client secret and sign-in stay on that computer (in the app's config folder), never in the vault.
 
 - **Two computers?** Connect on each if you like, but turn on **This computer writes the plan** on only one of them, so they don't take turns changing the LifeHQ calendar.
 - **Disconnect** signs out; the LifeHQ calendar stays in Google until you delete it there.
-- Changes you make to LifeHQ events in Google are replaced at the next plan: move things on the Week page instead.
+- Changes you make to LifeHQ events in Google are replaced at the next plan: move things in the week instead.
 
 ## Colours
 
-On the Week page and in Google Calendar: tasks are blue (_Blueberry_), hobbies green (_Basil_), projects yellow (_Banana_), getting ready and trips grey (_Graphite_).
+In the week and in Google Calendar: tasks are blue (_Blueberry_), hobbies green (_Basil_), projects yellow (_Banana_), getting ready and trips grey (_Graphite_).

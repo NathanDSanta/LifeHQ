@@ -13,7 +13,7 @@
 
 **Plan**
 
-- [Your week](Planner)
+- [Your calendar](Planner)
 - [Places and map](Places-and-map)
 - [GitHub](GitHub)
 

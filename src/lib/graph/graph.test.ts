@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildGraph, neighboursOf } from "./graph";
 import { createLayout, settle } from "./layout";
+import { graphOf, timeline } from "./timeline";
 
 const notes = [
   { path: "Ideas.md", content: "See [[LifeHQ]] and [[Someday]]" },
@@ -86,5 +87,33 @@ describe("graph layout", () => {
     for (const p of layout.points) p.x = p.y = 0;
     settle(layout, 50);
     for (const point of layout.points) expect(Number.isFinite(point.x)).toBe(true);
+  });
+});
+
+describe("graph timeline", () => {
+  const graph = buildGraph(notes, resolve, { missing: true, orphans: true });
+
+  it("puts notes in the order they were made, and missing ones with their first link", () => {
+    const order = timeline(graph, [...notes.slice(0, 3), notes[3]], {
+      "Ideas.md": Date.parse("2026-12-20"),
+      "Projects/LifeHQ.md": Date.parse("2026-12-01"),
+      "Diary/2026-12-09.md": Date.parse("2026-12-25"),
+    });
+    expect(order.map((m) => m.id)).toEqual([
+      "Projects/LifeHQ.md",
+      "Projects/Sync.md",
+      "Diary/2026-12-09.md",
+      "Ideas.md",
+      "missing:someday",
+    ]);
+  });
+
+  it("copes when nothing is known, and grows link by link", () => {
+    const order = timeline(graph, [{ path: "Ideas.md", content: "" }], {});
+    expect(order).toHaveLength(graph.nodes.length);
+    expect(order.every((m) => Number.isFinite(m.at))).toBe(true);
+    const some = graphOf(graph, new Set(["Ideas.md", "Projects/LifeHQ.md"]));
+    expect(some.links).toHaveLength(1);
+    expect(some.nodes.map((n) => n.degree)).toEqual([1, 1]);
   });
 });

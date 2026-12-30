@@ -6,6 +6,7 @@
   import type { Entry } from "../fs/types";
   import { noteIndex } from "../app/noteIndex.svelte";
   import { parseNote } from "../vault/frontmatter";
+  import { DIARY_FOLDER, dayNames } from "../vault/dayNames.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import { dialog } from "../ui/dialog.svelte";
   import { contextMenu } from "../ui/menu.svelte";
@@ -38,6 +39,8 @@
   async function load(d: string) {
     if (!app.vault) return;
     const listed = await app.vault.list(d);
+    if (`${d}/`.startsWith(`${DIARY_FOLDER}/`))
+      listed.sort((a, b) => Number(b.isDir) - Number(a.isDir) || dayNames.order(a, b));
     for (const e of listed) if (e.isDir) indexed[e.path] = await app.vault.isIndexed(e.path);
     entries = listed;
   }

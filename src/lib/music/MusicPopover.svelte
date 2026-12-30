@@ -8,6 +8,13 @@
   import { music } from "./player.svelte";
 
   /** What's playing, and where it comes from. It opens over the sidebar's Music row. */
+  void music.look();
+
+  /** Other apps with something to play, besides the one shown. */
+  const others = $derived(
+    music.others.filter((o) => music.source !== "other" || o.title !== music.title),
+  );
+
   const anchor =
     document.querySelector("[data-music]") ?? new DOMRect(16, window.innerHeight - 16, 0, 0);
 
@@ -28,7 +35,9 @@
   <div class="now">
     <div class="what">
       <p>{music.title || "Nothing playing"}</p>
-      {#if music.artist}<p class="muted small">{music.artist}</p>{/if}
+      {#if music.artist || music.from}
+        <p class="muted small">{[music.artist, music.from].filter(Boolean).join(" · ")}</p>
+      {/if}
     </div>
     <button class="ghost icon" aria-label="Previous track" onclick={() => music.previous()}>
       <LucideIcon name="skip-back" />
@@ -56,6 +65,16 @@
     </ol>
   {/if}
   <div class="sources">
+    {#each others as other (other.id)}
+      <button
+        class="ghost"
+        title="Use these controls for {other.app}"
+        onclick={() => music.pick(other)}
+      >
+        <LucideIcon name="app-window" />
+        <span class="other">{other.app}: {other.title}</span>
+      </button>
+    {/each}
     <button class="ghost" onclick={() => music.openYoutube()}>
       <LucideIcon name="external-link" /> YouTube Music
     </button>
@@ -127,6 +146,11 @@
     color: var(--soft);
     cursor: pointer;
     transition: background-color var(--quick);
+  }
+  .other {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sources > :hover {
     background: var(--panel-2);

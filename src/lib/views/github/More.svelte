@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Reading from "../../ui/Reading.svelte";
   import type { Pages } from "../../github/pages.svelte";
 
   /** The end of a list: reading, what went wrong, nothing there, or the next page. */
@@ -10,7 +11,7 @@
     {list.error} <button class="link" onclick={list.next}>Try again</button>
   </p>
 {:else if list.busy}
-  <p class="muted">Reading GitHub</p>
+  <Reading text="Reading GitHub" />
 {:else if list.more}
   <button class="ghost" onclick={list.next}>Show more</button>
 {:else if !list.items.length}

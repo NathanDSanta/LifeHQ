@@ -1,4 +1,5 @@
 import { noteTitle } from "../fs/path";
+import { dayNames } from "../vault/dayNames.svelte";
 import type { NoteInfo } from "../vault/vault";
 import { app } from "./state.svelte";
 
@@ -12,6 +13,7 @@ class NoteIndex {
   async reload() {
     if (!app.vault) return;
     const [notes, files] = await Promise.all([app.vault.allNotes(), app.vault.allFiles()]);
+    dayNames.learn(notes.map((n) => n.path));
     this.notes = notes;
     this.files = files;
     this.byTitle = new Map(this.notes.map((n) => [noteTitle(n.path).toLowerCase(), n.path]));
