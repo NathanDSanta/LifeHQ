@@ -26,7 +26,7 @@ The day, the length and the priority light up as LifeHQ understands them. Click 
 The pages are in the sidebar:
 
 - **Tasks**: every task in every note, by when it's due.
-- **Week**: your week, planned around your timetable. Drag anything to move it. See [Your week](Planner).
+- **Calendar**: your week, planned around your timetable, and any month or year. Drag anything in the week to move it. See [Your calendar](Planner).
 - **Map**: your places. See [Places and map](Places-and-map).
 - **Projects**: how far along each one is, with an overview and a board for each. See [GitHub](GitHub).
 - **GitHub**: all your repositories, and what you can do in each.
@@ -48,7 +48,7 @@ Closing the window hides LifeHQ to the tray (the icon near your clock), so the w
 
 - **General**: light or dark, folder colours, and where your notes are.
 - **Shortcuts**: click one, then press the keys you want.
-- **Week**: your day, Google Calendar, and how you get to places.
+- **Calendar**: your day, Google Calendar, and how you get to places.
 - **GitHub**: local copies, your GitHub App, and the states project tasks go through.
 - **Sync**, **Backups** and **Server**.
 - The **Danger zone**: emptying the trash, resetting shortcuts, dashboards or the whole app, and deleting everything. Each one asks first; the last two want you to type a word to be sure.

@@ -8,7 +8,7 @@ export type PageKind = Exclude<TabKind, "note">;
 export const PAGE_INFO: Record<PageKind, { title: string; icon: string }> = {
   today: { title: "Today", icon: "sun" },
   tasks: { title: "Tasks", icon: "square-check" },
-  planner: { title: "Week", icon: "calendar-days" },
+  planner: { title: "Calendar", icon: "calendar-days" },
   map: { title: "Map", icon: "map" },
   projects: { title: "Projects", icon: "kanban" },
   project: { title: "Board", icon: "kanban" },

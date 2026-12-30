@@ -1,5 +1,6 @@
 //! Commands the UI calls through `invoke`. Each one is a thin wrapper over lifehq-core.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use lifehq_core::{find_audio_files, AudioFile, Entry, Vault};
@@ -35,6 +36,11 @@ pub fn vault_set_root(app: AppHandle, state: State<AppState>, path: String) -> C
 #[tauri::command]
 pub fn vault_list(state: State<AppState>, dir: String) -> CmdResult<Vec<Entry>> {
     with_vault(&state, |v| v.list(&dir))
+}
+
+#[tauri::command]
+pub fn vault_times(state: State<AppState>) -> CmdResult<HashMap<String, u64>> {
+    with_vault(&state, |v| v.times())
 }
 
 #[tauri::command]

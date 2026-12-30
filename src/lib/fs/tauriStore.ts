@@ -24,6 +24,9 @@ export class TauriStore implements FileStore {
   mkdir(path: string): Promise<void> {
     return invoke("vault_mkdir", { path });
   }
+  times(): Promise<Record<string, number>> {
+    return invoke("vault_times");
+  }
   async readBytes(path: string): Promise<Uint8Array> {
     return new Uint8Array(await invoke<ArrayBuffer>("vault_read_bytes", { path }));
   }

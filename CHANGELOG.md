@@ -16,10 +16,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Timer**: asks if you're doing what your week says, and starts only if you say yes. Optional breaks, and the time you spent on each thing.
 - **Pick several notes** in the sidebar with Shift+click, to drag or delete them together.
 - **Delete** in the week, with the key or a button.
+- **Month and year** in the calendar (the page that was called Week), and any week, past or to come. Click the title to go to a day. Google events marked "free", such as birthdays, show too; the plan still ignores them.
+- **Diary names**: choose how diary notes are named, or write your own as in Obsidian, and rename the ones you have with their links.
+- **Watch your notes grow**: the graph plays how your notes were made and linked, with a line to drag through time.
+- **Music from other apps**: what Spotify, a browser or a video player is playing shows in LifeHQ, with its controls (Linux and Windows).
 - **Instagram pictures**: a person with an Instagram name and no picture of your own gets theirs when you open the note, if Instagram allows it.
 
 ### Changed
 
+- New diary notes are named like `Diary/2026/Dec/3rd Dec 26.md`. Notes with the old names keep working.
+- The diary in the sidebar is in order of date.
+- Icons move a little when you point at a button, change into each other, and turn while something is being read. The timer's figures roll.
 - The dashboard is first in the sidebar, and Ctrl+1 to Ctrl+7 follow its order.
 - A project opens on its overview instead of its board.
 

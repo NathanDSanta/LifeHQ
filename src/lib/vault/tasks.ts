@@ -1,5 +1,6 @@
 import type { NoteInfo } from "./vault";
-import { DIARY_FOLDER, isoDate } from "./daily";
+import { isoDate } from "./daily";
+import { DIARY_FOLDER, dayNames } from "./dayNames.svelte";
 
 /** A Markdown checkbox line, "- [ ] Buy milk", found somewhere in the vault. */
 export interface Task {
@@ -59,10 +60,10 @@ export function appendTask(content: string, text: string): string {
   return `${content}${sep}- [ ] ${text}\n`;
 }
 
-/** The day a diary note is for, from its file name: ".../2026-12-04.md" → "2026-12-04". */
+/** The day a diary note is for, from its name: "…/4th Dec 26.md" → "2026-12-04". */
 export function diaryDay(path: string): string | null {
   if (!path.startsWith(DIARY_FOLDER + "/")) return null;
-  return /(\d{4}-\d{2}-\d{2})\.md$/.exec(path)?.[1] ?? null;
+  return dayNames.read(path) ?? /(\d{4}-\d{2}-\d{2})\.md$/.exec(path)?.[1] ?? null;
 }
 
 export interface TaskGroups {

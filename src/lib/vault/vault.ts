@@ -76,6 +76,30 @@ export class Vault {
     await this.refreshIndexOf(parentOf(to));
   }
 
+  /**
+   * Renames many notes at once, going over the links only once. A name that's taken is
+   * left alone. Returns what was renamed.
+   */
+  async renameMany(renames: { from: string; to: string }[]): Promise<typeof renames> {
+    const done: typeof renames = [];
+    try {
+      for (const rename of renames) {
+        if (await this.store.exists(rename.to)) continue;
+        await this.store.rename(rename.from, rename.to);
+        done.push(rename);
+      }
+    } finally {
+      // Even if one failed: the links to those that did move must follow them.
+      await this.rewriteLinks(done);
+      const folders = new Set(done.flatMap(({ from, to }) => [parentOf(from), parentOf(to)]));
+      for (const folder of folders) {
+        if (folder && !(await this.store.list(folder)).length) await this.store.remove(folder);
+        else await this.refreshIndexOf(folder);
+      }
+    }
+    return done;
+  }
+
   /** Moves a note or folder into .trash and returns where it went. */
   async trash(path: string): Promise<string> {
     let target = joinPath(TRASH_DIR, path);
@@ -193,6 +217,7 @@ export class Vault {
     });
     if (!pairs.length) return;
     for (const note of await this.allNotes()) {
+      if (!note.content.includes("[[")) continue;
       const next = pairs.reduce((text, [a, b]) => retargetLinks(text, a, b), note.content);
       if (next !== note.content) await this.store.write(note.path, next);
     }

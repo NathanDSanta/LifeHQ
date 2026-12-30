@@ -1,8 +1,9 @@
 <script lang="ts">
   import { app } from "../../app/state.svelte";
+  import { DIARY_FOLDER } from "../../vault/dayNames.svelte";
   import { noteIndex } from "../../app/noteIndex.svelte";
 
-  const notes = $derived(noteIndex.notes.filter((n) => !n.path.startsWith("Diary/")));
+  const notes = $derived(noteIndex.notes.filter((n) => !n.path.startsWith(`${DIARY_FOLDER}/`)));
 </script>
 
 <ul>

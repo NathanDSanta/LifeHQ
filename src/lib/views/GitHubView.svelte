@@ -160,7 +160,7 @@
           disabled={github.busy || localRepos.busy}
           onclick={() => (void github.sync(), void localRepos.update())}
         >
-          <LucideIcon name="refresh-cw" />
+          <span class:spin={github.busy || localRepos.busy}><LucideIcon name="refresh-cw" /></span>
           {github.busy || localRepos.busy ? "Reading" : "Read now"}
         </button>
       </header>

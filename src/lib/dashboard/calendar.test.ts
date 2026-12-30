@@ -30,7 +30,7 @@ describe("calendar", () => {
   it("turns diary stamps into timed events and due tasks into all-day items", () => {
     const notes = [
       {
-        path: "Diary/2026/12 December/2026-12-04.md",
+        path: "Diary/2026/Dec/4th Dec 26.md",
         content: "## 09:14\nCoffee with [[Ana Ruiz|Ana]]\n",
       },
       {

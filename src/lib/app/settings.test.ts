@@ -24,6 +24,14 @@ describe("settings", () => {
     expect(s.planner.gap).toBe(25);
   });
 
+  it("keeps diary names that work and drops those that don't", () => {
+    const named = (diaryNames: unknown) =>
+      parseSettings(JSON.stringify({ design: 2, diaryNames })).diaryNames;
+    expect(named(["YYYY-MM-DD", "nonsense", 4])).toEqual(["YYYY-MM-DD"]);
+    expect(named([])).toEqual(DEFAULT_SETTINGS.diaryNames);
+    expect(named(null)).toEqual(DEFAULT_SETTINGS.diaryNames);
+  });
+
   it("falls back to defaults on broken JSON", () => {
     expect(parseSettings("{oops").theme).toBe(DEFAULT_SETTINGS.theme);
   });

@@ -2,6 +2,12 @@
 
 **Music**, at the bottom of the sidebar, opens a small player. The dashboard has a widget for it too.
 
+## Already playing somewhere else
+
+If another app is playing (Spotify, a browser, a video player), LifeHQ shows it, and play, pause, next and previous work on it. When there are several, the player lists them: click one to switch to it. Playing something from LifeHQ pauses the others.
+
+This works in the desktop app on Linux (players that support MPRIS, which is nearly all) and Windows (what the volume pop-up shows). LifeHQ only reads the app's name, the title, the artist and whether it's playing.
+
 ## Local files
 
 - **Choose a folder** (desktop app): every MP3, FLAC, OGG, Opus, WAV, M4A and AAC file in that folder and its sub-folders is added. LifeHQ remembers the folder.

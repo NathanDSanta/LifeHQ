@@ -1,5 +1,7 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use serde::Serialize;
 
@@ -60,6 +62,34 @@ impl Vault {
         }
         entries.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name)));
         Ok(entries)
+    }
+
+    /// When each note was made, in milliseconds since 1970, as far as its file tells. A
+    /// copied file is new but keeps its last change, so the earlier of the two is used.
+    pub fn times(&self) -> Result<HashMap<String, u64>> {
+        let mut times = HashMap::new();
+        let mut folders = vec![String::new()];
+        while let Some(folder) = folders.pop() {
+            for entry in self.list(&folder)? {
+                if entry.name.starts_with('.') {
+                    continue;
+                }
+                if entry.is_dir {
+                    folders.push(entry.path);
+                } else if entry.name.ends_with(".md") {
+                    let about = fs::metadata(self.resolve(&entry.path)?)?;
+                    let made = [about.created().ok(), about.modified().ok()]
+                        .into_iter()
+                        .flatten()
+                        .min()
+                        .and_then(|t| t.duration_since(UNIX_EPOCH).ok());
+                    if let Some(made) = made {
+                        times.insert(entry.path, made.as_millis() as u64);
+                    }
+                }
+            }
+        }
+        Ok(times)
     }
 
     pub fn read(&self, rel: &str) -> Result<String> {
@@ -152,6 +182,25 @@ mod tests {
         vault.write("Diary/2026/a.md", "hello").unwrap();
         assert_eq!(vault.read("Diary/2026/a.md").unwrap(), "hello");
         assert!(vault.exists("Diary/2026").unwrap());
+    }
+
+    #[test]
+    fn tells_when_notes_were_made() {
+        let (dir, vault) = temp_vault();
+        vault.write("A/old.md", "").unwrap();
+        vault.write("new.md", "").unwrap();
+        vault.write("picture.png", "").unwrap();
+        vault.write(".trash/gone.md", "").unwrap();
+        let long_ago = UNIX_EPOCH + std::time::Duration::from_secs(1_000);
+        let old = fs::File::options()
+            .write(true)
+            .open(dir.path().join("A/old.md"))
+            .unwrap();
+        old.set_modified(long_ago).unwrap();
+        let times = vault.times().unwrap();
+        assert_eq!(times.len(), 2);
+        assert_eq!(times["A/old.md"], 1_000_000);
+        assert!(times["new.md"] > times["A/old.md"]);
     }
 
     #[test]

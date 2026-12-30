@@ -2,6 +2,7 @@
   import { app } from "../app/state.svelte";
   import { ui } from "../app/ui.svelte";
   import { planner } from "../planner/plannerStore.svelte";
+  import Digits from "../ui/Digits.svelte";
   import LucideIcon from "../ui/icons/LucideIcon.svelte";
   import Popover from "../ui/Popover.svelte";
   import { clockTime, isoDate } from "../vault/daily";
@@ -47,7 +48,7 @@
         </button>
       {:else}{run.title}{/if}
     </p>
-    <p class="big" class:still={run.since === null}>{clock(at.worked)}</p>
+    <p class="big" class:still={run.since === null}><Digits value={clock(at.worked)} /></p>
     <p class="muted small">
       {#if run.since === null}Paused
       {:else if at.resting}Break, {clock(at.left ?? 0)} left

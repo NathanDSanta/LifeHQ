@@ -11,7 +11,7 @@ describe("daily notes", () => {
     const { vault, store } = makeVault();
     const day = new Date(2026, 11, 3);
     const path = await vault.openDaily(day);
-    expect(path).toBe("Diary/2026/12 December/2026-12-03.md");
+    expect(path).toBe("Diary/2026/Dec/3rd Dec 26.md");
     await store.write(path, "my words");
     await vault.openDaily(day);
     expect(await store.read(path)).toBe("my words");

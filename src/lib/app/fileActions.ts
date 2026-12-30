@@ -7,6 +7,7 @@ import { noteIcons } from "../sidebar/icons.svelte";
 import { selection } from "../sidebar/selection.svelte";
 import { tree } from "../sidebar/tree.svelte";
 import { dialog } from "../ui/dialog.svelte";
+import { dayNames } from "../vault/dayNames.svelte";
 import { makeLink } from "../vault/links";
 import { workspace } from "../workspace/workspace.svelte";
 import { noteIndex } from "./noteIndex.svelte";
@@ -52,6 +53,24 @@ export async function moveEntry(from: string, to: string): Promise<boolean> {
   await noteIcons.move(from, to);
   await afterChange();
   return true;
+}
+
+/** Gives every day's note the name the current format gives it. */
+export async function renameDays() {
+  await saveAll();
+  const wanted = dayNames.others;
+  let done: typeof wanted = [];
+  try {
+    done = await vault().renameMany(wanted);
+  } catch (error) {
+    notify.show(`Could not rename them all: ${String(error)}`, "error");
+  }
+  for (const { from, to } of done) {
+    workspace.rename(from, to);
+    await noteIcons.move(from, to);
+  }
+  await afterChange();
+  if (done.length) notify.show(`Renamed ${done.length} ${done.length === 1 ? "day" : "days"}`);
 }
 
 export async function renameEntry(path: string, isDir: boolean) {

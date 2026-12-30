@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Reading from "../../ui/Reading.svelte";
   import { fade } from "svelte/transition";
   import { openExternal } from "../../app/external";
   import { copyText } from "../../app/fileActions";
@@ -175,7 +176,7 @@
     {kind === "pulls" ? "Pull requests" : "Issues"}
   </button>
   {#if error}<p class="error">{error}</p>
-  {:else if !talk}<p class="muted">Reading it</p>
+  {:else if !talk}<Reading />
   {:else}
     {@const t = talk}
     <div in:fade={{ duration: 160 }}>
