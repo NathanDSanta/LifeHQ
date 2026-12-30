@@ -1,4 +1,5 @@
 import { CONTACT_FIELDS, readContact, RELATIONSHIP_MAX } from "./contact";
+import { feelings } from "./feelings";
 import { unquote } from "./fields";
 import { noteKind } from "./kind";
 import { category, readPlace } from "../places/places";
@@ -26,7 +27,7 @@ export function noteSummary(path: string, content: string, around: Around): stri
     parts.filter((p): p is string => !!p);
   switch (noteKind(path, content)) {
     case "day":
-      return daySummary(diaryDay(path)!, around);
+      return list(...daySummary(diaryDay(path)!, around), feelings(content).words.join(", "));
     case "person": {
       const c = readContact(path, content);
       const known = CONTACT_FIELDS.some((f) => f.key !== "name" && c[f.key]);

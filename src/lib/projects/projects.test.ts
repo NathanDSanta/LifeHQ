@@ -1,3 +1,4 @@
+import { workByDay } from "./stats";
 import { describe, expect, it } from "vitest";
 import { linkTasks, moves, needs, pullStatus, type Activity, type PullInfo } from "./automate";
 import { boardOf, projectFolder } from "./folder";
@@ -272,5 +273,23 @@ describe("projects as folders", () => {
   });
   it("knows which states need a pull request", () => {
     expect(DEFAULT_STATES.map(needs)).toEqual([null, null, "open", "merged"]);
+  });
+});
+
+describe("a project's last days", () => {
+  it("counts commits and time on their own day, up to today", () => {
+    const today = new Date(2026, 11, 30, 21);
+    const at = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
+    const days = workByDay(
+      [{ date: at(30, 0) }, { date: at(30, 20) }, { date: at(29, 23) }, { date: at(1, 9) }],
+      [{ start: at(28, 10), minutes: 50 }],
+      today,
+      3,
+    );
+    expect(days.map((d) => [d.day.getDate(), d.commits, d.minutes])).toEqual([
+      [28, 0, 50],
+      [29, 1, 0],
+      [30, 2, 0],
+    ]);
   });
 });

@@ -13,6 +13,8 @@
     ago,
     MERGE_METHODS,
     PAGE,
+    talkIcon,
+    talkStatus,
     web,
     type Comment,
     type MergeMethod,
@@ -20,7 +22,6 @@
     type WebCommit,
     type WebFile,
   } from "../../github/web";
-  import { pullStatus } from "../../projects/automate";
   import { localRepos } from "../../repos/repoStore.svelte";
   import { dialog } from "../../ui/dialog.svelte";
   import LucideIcon from "../../ui/icons/LucideIcon.svelte";
@@ -91,20 +92,8 @@
     }
   }
 
-  const statusOf = (t: Talk) =>
-    kind === "issues"
-      ? t.state
-      : pullStatus({ state: t.state, draft: !!t.draft, mergedAt: t.merged_at ?? "" });
+  const statusOf = (t: Talk) => talkStatus(kind, t);
   const LABEL = { open: "Open", draft: "Draft", merged: "Merged", closed: "Closed" };
-  const icon = (t: Talk) =>
-    kind === "issues"
-      ? t.state === "open"
-        ? "circle-dot"
-        : "circle-check"
-      : t.merged_at
-        ? "git-merge"
-        : "git-pull-request";
-
   /** Why it can't be merged yet, if GitHub says so. */
   const problem = $derived.by(() => {
     if (kind !== "pulls" || !talk || talk.state !== "open") return "";
@@ -281,7 +270,7 @@
           oncontextmenu={(e) => menu(e, t)}
         >
           <span class="mark {statusOf(t)}" title={LABEL[statusOf(t)]}>
-            <LucideIcon name={icon(t)} />
+            <LucideIcon name={talkIcon(kind, t)} />
           </span>
           <span class="title">{t.title}</span>
           {#each t.labels ?? [] as label (label.name)}<span class="muted">{label.name}</span>{/each}

@@ -97,12 +97,12 @@ export const gh = {
       : Promise.resolve(
           branch === "tid-7-water"
             ? [demoCommit("9f3c2a1", "wip: water temperature TID-7", 1)]
-            : [],
+            : DEMO_COMMITS,
         ),
   release: (repo: string): Promise<ReleaseInfo | null> =>
     desktop()
       ? invoke("github_release", { repo })
-      : Promise.resolve({ tag: "v0.2.0", name: "Tidepool 0.2", published_at: ago(1), url: "" }),
+      : Promise.resolve({ tag: "v0.2.0", name: "Tidepool 0.2", published_at: ago(12), url: "" }),
   pullPictures: (repo: string, number: number): Promise<Picture[]> =>
     desktop() ? invoke("github_pull_pictures", { repo, number }) : Promise.resolve([]),
 };
@@ -145,6 +145,11 @@ const DEMO_REPOS: RepoInfo[] = [
     topics: [],
   },
 ];
+
+/** A few weeks of work, so the project's chart has something to say. */
+const DEMO_COMMITS = [1, 2, 2, 5, 8, 8, 8, 9, 11, 12, 15, 16, 16, 19, 22, 23, 26].map((days, i) =>
+  demoCommit(`d${i}`, ["fix: tide table edges", "feat: spots list", "docs: harbours"][i % 3], days),
+);
 
 function demoCommit(sha: string, message: string, days: number): Commit {
   return { sha: sha.padEnd(40, "0"), message, date: ago(days), author: "demo", url: "" };

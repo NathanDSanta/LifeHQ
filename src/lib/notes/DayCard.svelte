@@ -5,10 +5,11 @@
   import { planner } from "../planner/plannerStore.svelte";
   import { clockTime, isoDate } from "../vault/daily";
   import { diaryDay, findTasks } from "../vault/tasks";
+  import Feelings from "./Feelings.svelte";
   import { isoWeek } from "./fields";
 
-  /** A day at a glance: what's on, what's planned, and what's due. */
-  let { path }: { path: string } = $props();
+  /** A day at a glance: how it felt, what's on, what's planned, and what's due. */
+  let { path, content }: { path: string; content: string } = $props();
 
   const iso = $derived(diaryDay(path)!);
   const on = (start: string) => isoDate(new Date(start)) === iso;
@@ -23,6 +24,8 @@
   const due = $derived(noteIndex.notes.flatMap(findTasks).filter((t) => t.due === iso && !t.done));
 </script>
 
+<Feelings {path} {content} />
+<h3>What was on</h3>
 <dl>
   {#each rows as row (row.id)}
     <dt>{clockTime(new Date(row.start))}</dt>
@@ -45,6 +48,9 @@
 </p>
 
 <style>
+  h3 {
+    margin: 20px 0 8px;
+  }
   dl {
     display: grid;
     grid-template-columns: 40px 1fr;

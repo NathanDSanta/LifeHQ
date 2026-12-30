@@ -1,14 +1,13 @@
 <script lang="ts">
-  import Reading from "../../ui/Reading.svelte";
   import { fade } from "svelte/transition";
   import { app } from "../../app/state.svelte";
   import { openExternal } from "../../app/external";
   import { noteIndex } from "../../app/noteIndex.svelte";
   import { github } from "../../github/githubStore.svelte";
-  import Html from "../../github/Html.svelte";
   import NewPull from "../../github/NewPull.svelte";
   import { repoPage, SECTIONS } from "../../github/page.svelte";
   import { ago, web } from "../../github/web";
+  import RepoReadme from "../../notes/RepoReadme.svelte";
   import { readProjects } from "../../projects/projects";
   import { describeRepo } from "../../repos/repos";
   import { repoMenu } from "../../repos/repoMenu";
@@ -158,14 +157,7 @@
 {#key section}
   <div class="section" class:wide={section !== "readme"} in:fade={{ duration: 160 }}>
     {#if section === "readme"}
-      {#await github.readme(repo)}
-        <Reading />
-      {:then html}
-        {#if html}<Html {html} base={{ repo, branch: main }} />
-        {:else}<p class="muted">This repository has no README</p>{/if}
-      {:catch error}
-        <p class="error">{error}</p>
-      {/await}
+      <RepoReadme {repo} />
     {:else if section === "changes" && local}<Changes {local} onpull={newPull} />
     {:else if section === "commits"}<Commits {repo} {main} />
     {:else if section === "pulls"}<Talks {repo} kind="pulls" onnew={() => newPull()} />
@@ -208,34 +200,6 @@
   }
   .late {
     color: var(--project);
-  }
-  .sections {
-    display: flex;
-    gap: 4px;
-    margin: 0 0 24px -12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .sections button {
-    flex: none;
-    position: relative;
-    color: var(--muted);
-  }
-  .sections button::after {
-    content: "";
-    position: absolute;
-    inset: auto 12px 0;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transition: transform var(--quick);
-  }
-  .sections [aria-selected="true"] {
-    color: var(--text);
-  }
-  .sections [aria-selected="true"]::after {
-    transform: none;
   }
   .sections i {
     width: 6px;

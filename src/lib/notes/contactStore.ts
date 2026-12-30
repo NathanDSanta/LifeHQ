@@ -2,18 +2,24 @@ import { app } from "../app/state.svelte";
 import { noteIndex } from "../app/noteIndex.svelte";
 import { saveAll } from "../editor/editors";
 import { joinPath } from "../fs/path";
+import { diaryDay } from "../vault/tasks";
 import { galleryOrder, photoFolder, photoName } from "./contact";
 import { setField } from "./fields";
 
 /** Writes one field of a note's frontmatter, after saving anything still being typed. */
-export async function saveField(path: string, key: string, value: string) {
+export async function saveField(path: string, key: string, value: string | string[]) {
   if (!app.vault) return;
   await saveAll();
+  // A day nobody wrote in yet has no file.
+  const day = !(await app.fileStore?.exists(path)) && diaryDay(path);
+  if (day) await app.vault.openDaily(new Date(`${day}T12:00`));
   const content = await app.vault.read(path);
-  const next = setField(content, key, value.trim() ? value.trim() : null);
+  const clean = typeof value === "string" ? value.trim() : value;
+  const next = setField(content, key, clean.length ? clean : null);
   if (next === content) return;
   await app.vault.save(path, next);
   await noteIndex.reload();
+  if (day) app.changed();
 }
 
 /**
