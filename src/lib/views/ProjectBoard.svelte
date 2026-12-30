@@ -5,7 +5,6 @@
   import { github } from "../github/githubStore.svelte";
   import { priorityLabel } from "../planner/items";
   import {
-    addProjectTask,
     mentions,
     numberTasks,
     projectTasks,
@@ -15,6 +14,7 @@
   } from "../projects/projects";
   import { needs } from "../projects/automate";
   import { boardOf } from "../projects/folder";
+  import { addTask } from "../projects/open";
   import MoveTask from "../projects/MoveTask.svelte";
   import { CANCELLED, stateLabel } from "../projects/states";
   import { repoPage } from "../github/page.svelte";
@@ -49,7 +49,7 @@
       ]),
     ),
   );
-  /** Where new tasks are written. */
+  /** Where its tasks are written. */
   const home = $derived(boardOf(path, noteIndex.notes) ?? path);
   let draft = $state("");
   let showCancelled = $state(false);
@@ -148,10 +148,8 @@
   async function add() {
     const text = draft.trim();
     if (!text || !project) return;
-    const { key } = project;
-    const taken = key ? takenIds(key, noteIndex.notes) : [];
     draft = "";
-    await changeNote(home, (content) => addProjectTask(content, text, key, taken));
+    await addTask(project, text);
   }
 
   // Dragging follows the pointer itself: the browser's own dragging doesn't work in every
@@ -214,6 +212,16 @@
         : "",
   );
 
+  const status = $derived(
+    !project?.repo
+      ? ""
+      : !github.status?.signedIn
+        ? "Sign in to GitHub in Settings to follow its pull requests"
+        : checking
+          ? "Checking GitHub"
+          : synced,
+  );
+
   function menu(event: MouseEvent) {
     contextMenu.show(event, [
       { label: "Edit as text", icon: "pencil", run: () => app.open(home, 0) },
@@ -253,31 +261,11 @@
 />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="view board" class:grabbing={dragging} oncontextmenu={menu}>
+<div class="board" class:grabbing={dragging} oncontextmenu={menu}>
   {#if !project}
     <p class="muted">This note isn't a project any more.</p>
   {:else}
-    <header class="view-head">
-      <div>
-        <h1>{project.name}</h1>
-        <p>
-          {[
-            project.repo,
-            project.repo && !github.status?.signedIn
-              ? "sign in to GitHub in Settings to follow its pull requests"
-              : checking
-                ? "Checking GitHub"
-                : synced,
-          ]
-            .filter(Boolean)
-            .join(" · ") || `${tasks.length} tasks`}
-        </p>
-      </div>
-      <button class="ghost" onclick={() => app.open(path)}>
-        <LucideIcon name="rocket" /> Overview
-      </button>
-    </header>
-
+    {#if status}<p class="muted status">{status}</p>{/if}
     <div class="columns">
       {#each columns.filter((c) => c.mark !== CANCELLED.mark || showCancelled) as column, i (column.mark)}
         {@const list = byMark.get(column.mark) ?? []}
@@ -388,22 +376,18 @@
     box-shadow: var(--lift);
     pointer-events: none;
   }
-  .board {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 16px;
-  }
-  .view-head {
-    flex: none;
+  .status {
+    margin-bottom: 12px;
+    font-size: 13px;
   }
   .columns {
-    flex: 1;
-    min-height: 0;
+    min-height: 60vh;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(232px, 1fr);
     gap: 8px;
     margin: 0 -8px;
+    padding-bottom: 8px;
     overflow-x: auto;
   }
   section {
@@ -412,7 +396,6 @@
     gap: 8px;
     min-height: 0;
     padding: 8px;
-    overflow-y: auto;
     border-radius: var(--radius);
     transition: background-color var(--quick);
   }

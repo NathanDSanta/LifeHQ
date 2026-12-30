@@ -64,6 +64,9 @@ export async function renameDays() {
     done = await vault().renameMany(wanted);
   } catch (error) {
     notify.show(`Could not rename them all: ${String(error)}`, "error");
+    // Those that did move must still take their tabs and icons along.
+    const files = new Set(await vault().allFiles());
+    done = wanted.filter(({ from, to }) => files.has(to) && !files.has(from));
   }
   for (const { from, to } of done) {
     workspace.rename(from, to);

@@ -1,3 +1,4 @@
+import { setField } from "../notes/fields";
 import { dailyPath, dailyTemplate, isoDate } from "../vault/daily";
 
 /** Made-up notes for the browser preview. The desktop app starts with whatever is in its folder. */
@@ -54,6 +55,21 @@ export function welcomeNotes(today: Date): Record<string, string> {
       "41.97391, 2.80885",
       "car 10m",
       "Booking a table weeks ahead is a must.",
+    ),
+    ".lifehq/time.json": JSON.stringify(
+      [0, 1, 3, 4, 7, 8, 10, 14, 15, 18, 21, 24].map((days, i) => {
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - days, 0, 5);
+        const minutes = [50, 25, 90, 40][i % 4];
+        const end = new Date(start.getTime() + minutes * 60_000);
+        const project = "Projects/Tidepool/Tidepool.md";
+        return { title: "Tidepool", project, start, end, minutes };
+      }),
+    ),
+    ...Object.fromEntries(
+      [["calm"], ["tired", "proud"], ["calm", "grateful"]].map((felt, i) => {
+        const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i - 1);
+        return [dailyPath(day), `${setField(dailyTemplate(day), "feeling", felt)}A quiet one.\n`];
+      }),
     ),
     [dailyPath(today)]:
       dailyTemplate(today) +

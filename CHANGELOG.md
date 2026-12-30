@@ -16,6 +16,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Timer**: asks if you're doing what your week says, and starts only if you say yes. Optional breaks, and the time you spent on each thing.
 - **Pick several notes** in the sidebar with Shift+click, to drag or delete them together.
 - **Delete** in the week, with the key or a button.
+- **How a day felt**: a list of words in a diary note's properties. Notes from Obsidian with a `feeling` list show theirs.
+- **A project's overview shows its numbers**: a chart of commits and time over four weeks, a ring of its tasks, this week's time, what's due next, open pull requests and the latest release. Tick or add tasks right there.
+- **Tabs in a project**: Overview, Board, README, and GitHub with its pull requests, issues, commits, releases and branches in columns.
 - **Month and year** in the calendar (the page that was called Week), and any week, past or to come. Click the title to go to a day. Google events marked "free", such as birthdays, show too; the plan still ignores them.
 - **Diary names**: choose how diary notes are named, or write your own as in Obsidian, and rename the ones you have with their links.
 - **Watch your notes grow**: the graph plays how your notes were made and linked, with a line to drag through time.
@@ -32,6 +35,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Changing a property that holds a list no longer leaves its old items behind.
+- Open diary pages follow a bulk rename that stops halfway.
 - Dragging cards and notes didn't work in the desktop app on some systems.
 - A missing permission on GitHub was reported as a used-up limit.
 

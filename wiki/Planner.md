@@ -24,7 +24,7 @@ When something in your week begins, LifeHQ asks **Are you doing it now?** The ti
 
 - **25 and 5** or **50 and 10** tell you when to take a break and when to go back, with a soft sound. Breaks don't count as time spent.
 - It pauses by itself if the computer sleeps or LifeHQ is closed.
-- **Finish** writes the time down and offers to tick the task. The time shows in **Time for each thing** and in the project's overview. It's kept in `.lifehq/time.json`.
+- **Finish** writes the time down and offers to tick the task. The time shows in **Time for each thing** and in the project's overview and chart. It's kept in `.lifehq/time.json`.
 
 It asks inside LifeHQ's window: there are no system notifications.
 

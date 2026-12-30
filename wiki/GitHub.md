@@ -91,11 +91,20 @@ These details are saved in the note's properties (`description`, `language`, `st
 
 A project is a **folder** (**Projects → New project** makes one) with:
 
-- its **overview**, a note named like the project: tasks by state, open pull requests, latest commits, the local copy, this week's time and its other notes, above whatever you write
+- its **main note**, named like the project
 - its **board**, a note with `type: board` that shows its tasks in columns
 - any other notes you put there
 
 An older project that is a single note keeps working. **Give it a folder**, in its overview, turns it into one.
+
+Opening a project shows these tabs:
+
+- **Overview**: this week's time, what's due next, open pull requests and the latest release; a chart of the last four weeks (commits up, timed work down); how far its tasks are; what to do next, which you can tick or add to; and what you write about it, below.
+- **Board**: its tasks in columns.
+- **README**: the repository's.
+- **GitHub**: pull requests, issues, commits, releases and branches side by side. Click one to open it on the GitHub page.
+
+The last two show up once the project has a repository.
 
 Click the grey line under its name to set:
 
@@ -148,7 +157,7 @@ The planner skips tasks that are in **Verification** or a later state: they're w
 
 ## The board
 
-Open a project's board from its overview or its note in the sidebar. It has a column for each state, and each card shows the task's id, due date, priority, pull requests (green open, grey draft, blue merged, red closed) and commits. **Drag** a card to another column. When that state means something on GitHub, LifeHQ checks it first:
+Open a project's board from its **Board** tab or its note in the sidebar. It has a column for each state, and each card shows the task's id, due date, priority, pull requests (green open, grey draft, blue merged, red closed) and commits. **Drag** a card to another column. When that state means something on GitHub, LifeHQ checks it first:
 
 - **To Verification**: it needs an open pull request. Pick one, or open it right there.
 - **To Done**: it needs a merged one. Merge it right there, or pick one already merged.

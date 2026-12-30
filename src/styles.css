@@ -429,6 +429,36 @@ code {
   color: var(--muted);
 }
 
+/* Tabs inside a page. */
+.sections {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 24px -12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sections button {
+  flex: none;
+  position: relative;
+  color: var(--muted);
+}
+.sections button::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform var(--quick);
+}
+.sections [aria-selected="true"] {
+  color: var(--text);
+}
+.sections [aria-selected="true"]::after {
+  transform: none;
+}
+
 /* How far along something is. */
 .track {
   display: block;

@@ -29,7 +29,7 @@
   }
 </script>
 
-{#if kind === "day"}<DayCard {path} />
+{#if kind === "day"}<DayCard {path} {content} />
 {:else if kind === "person"}<ContactCard {path} {content} {onphoto} />
 {:else if kind === "place"}<PlaceCard {path} {content} />
 {:else if kind === "project"}<ProjectCard {path} {content} />

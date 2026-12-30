@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "../fs/tauriStore";
+import { pullStatus } from "../projects/automate";
 import { demoCall, demoReadme } from "./demo";
 
 /**
@@ -161,6 +162,21 @@ export const web = {
     },
   ) => call<WebRelease>("POST", at(repo, "releases"), release),
 };
+
+/** Open, draft, merged or closed. */
+export const talkStatus = (kind: "pulls" | "issues", t: Talk) =>
+  kind === "issues"
+    ? t.state
+    : pullStatus({ state: t.state, draft: !!t.draft, mergedAt: t.merged_at ?? "" });
+
+export const talkIcon = (kind: "pulls" | "issues", t: Talk) =>
+  kind === "issues"
+    ? t.state === "open"
+      ? "circle-dot"
+      : "circle-check"
+    : t.merged_at
+      ? "git-merge"
+      : "git-pull-request";
 
 export type MergeMethod = "merge" | "squash" | "rebase";
 

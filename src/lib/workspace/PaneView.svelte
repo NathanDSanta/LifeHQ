@@ -9,7 +9,6 @@
   import GitHubView from "../views/GitHubView.svelte";
   import MapView from "../views/MapView.svelte";
   import PlannerView from "../views/PlannerView.svelte";
-  import ProjectBoard from "../views/ProjectBoard.svelte";
   import ProjectsView from "../views/ProjectsView.svelte";
   import TasksView from "../views/TasksView.svelte";
   import type { Pane } from "./panes";
@@ -25,7 +24,7 @@
 
   const tab = $derived(pane.tabs[pane.active]);
   const note = $derived(tab ? pathOf(tab) : null);
-  /** A board note shows its project's tasks in columns, unless you're editing it as text. */
+  /** A board note shows its project's board, unless you're editing it as text. */
   const board = $derived.by(() => {
     if (!note || ui.asText === note || tab?.kind !== "note") return null;
     const content = noteIndex.notes.find((n) => n.path === note)?.content;
@@ -39,13 +38,13 @@
 <section class="pane" class:dim={split && !focused} onmousedown={() => workspace.focus(col, row)}>
   <div class="content">
     {#if board}
-      {#key board}<ProjectBoard path={board} />{/key}
+      {#key board}<NotePane path={board} {focused} start="board" />{/key}
     {:else if note}
       {#key note}<NotePane path={note} {focused} />{/key}
     {:else if tab?.kind === "dashboard"}
       <DashboardView {tab} {col} {row} index={pane.active} />
     {:else if tab?.kind === "project" && tab.path}
-      {#key tab.path}<ProjectBoard path={tab.path} />{/key}
+      {#key tab.path}<NotePane path={tab.path} {focused} start="board" />{/key}
     {:else if tab?.kind === "github"}<GitHubView repo={tab.repo} />
     {:else if tab?.kind === "tasks"}<TasksView />
     {:else if tab?.kind === "planner"}<PlannerView />

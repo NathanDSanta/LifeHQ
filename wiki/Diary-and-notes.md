@@ -8,6 +8,10 @@
 - Click the date for a month to pick a day from. Days with something written have a dot.
 - The grey line under the date sums the day up: events, when you're home, time planned, tasks due. Click it to see them.
 
+### How it felt
+
+Click the grey line under the date (or **How did it feel?**) and type a word, then **Enter**. Add as many as you like; the ones you use most are offered below. They're a list in the day's properties, `feeling`, the way Obsidian writes it, so older notes with a `feeling` list show theirs. `feelings` works too.
+
 ### How days are named
 
 **Settings → General → Diary notes** changes the names: pick one, or write **your own** the way Obsidian's daily notes do. `YYYY/MMM/Do MMM YY` is `2025/Aug/10th Aug 25`; `/` makes folders, and words go in brackets, like `[Day] D`.
